@@ -145,6 +145,50 @@ class AgentToolConformanceTests(unittest.TestCase):
             self.engine.observe(self.receipt())
         self.assertEqual(self.engine.snapshot("sim:job").stage, Stage.REQUESTED)
 
+    def test_mutated_old_attempt_cannot_invalidate_new_attempt(self):
+        old = self.receipt()
+        self.engine.observe(old)
+        self.engine.retry("sim:job", now_tick=3)
+        before = self.engine.snapshot("sim:job")
+        with self.assertRaisesRegex(ConformanceError, "STALE_OR_FUTURE_ATTEMPT"):
+            self.engine.observe(self.receipt(payload="changed"))
+        self.assertEqual(self.engine.snapshot("sim:job"), before)
+        self.engine.observe(self.receipt(event_id="sim:new", attempt=2,
+                                         observed_tick=4))
+        self.assertEqual(self.engine.verify("sim:job", now_tick=4).stage,
+                         Stage.VERIFIED)
+
+    def test_old_event_id_cannot_be_reassigned_to_new_attempt(self):
+        self.engine.observe(self.receipt())
+        self.engine.retry("sim:job", now_tick=3)
+        before = self.engine.snapshot("sim:job")
+        with self.assertRaisesRegex(ConformanceError, "EVENT_ID_OCCURRENCE_CONFLICT"):
+            self.engine.observe(self.receipt(attempt=2, observed_tick=4))
+        self.assertEqual(self.engine.snapshot("sim:job"), before)
+        self.engine.observe(self.receipt(event_id="sim:new", attempt=2,
+                                         observed_tick=4))
+        self.assertEqual(self.engine.verify("sim:job", now_tick=4).stage,
+                         Stage.VERIFIED)
+
+    def test_cross_task_event_collision_preserves_verified_occurrence(self):
+        self.engine.submit(Task("sim:otherjob", "sim:agent", "read_public",
+                                "sim:source", 10, 2))
+        self.engine.observe(self.receipt())
+        self.engine.observe(self.receipt(event_id="sim:other-event",
+                                         task_id="sim:otherjob"))
+        self.engine.verify("sim:otherjob", now_tick=3)
+        self.engine.decide("sim:otherjob", decision_id="sim:approval",
+                           approver="sim:reviewer", allow=True)
+        original = self.engine.snapshot("sim:job")
+        before = self.engine.snapshot("sim:otherjob")
+        with self.assertRaisesRegex(ConformanceError, "EVENT_ID_OCCURRENCE_CONFLICT"):
+            self.engine.observe(self.receipt(task_id="sim:otherjob"))
+        self.assertEqual(self.engine.snapshot("sim:job"), original)
+        self.assertEqual(self.engine.snapshot("sim:otherjob"), before)
+        accepted = self.engine.accept("sim:otherjob", now_tick=4)
+        self.assertEqual(accepted.stage, Stage.ACCEPTED)
+        self.assertFalse(accepted.external_effect)
+
     def test_retry_limit_is_explicit_and_terminal(self):
         self.assertEqual(self.engine.retry("sim:job", now_tick=3).attempt, 2)
         snap = self.engine.retry("sim:job", now_tick=4)
