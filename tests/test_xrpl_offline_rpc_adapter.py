@@ -106,6 +106,31 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertIn("sim:issuer_alpha", first.transactions[0].asset_identity)
         self.assertIn("sim:issuer_beta", second.transactions[0].asset_identity)
 
+    def test_classic_currency_aliases_preserve_issuer_identity(self):
+        usd_hex = "00" * 12 + "555344" + "00" * 5
+        alpha = {"issuer": "sim:issuer_alpha", "value": "1.5"}
+        def identity(currency, issuer=alpha["issuer"]):
+            return evaluate(page(tx(delivered={**alpha, "currency": currency,
+                                               "issuer": issuer}))).transactions[0].asset_identity
+        expected = "xrpl:synthetic:issued:" + usd_hex + ":sim:issuer_alpha"
+        self.assertEqual(identity("USD"), expected)
+        self.assertEqual(identity(usd_hex), expected)
+        self.assertEqual(identity("ab" * 20), identity("AB" * 20))
+        self.assertIsNotNone(identity("ab" * 20))
+        self.assertNotEqual(identity("USD"), identity("EUR"))
+        self.assertNotEqual(identity("USD"), identity("USD", "sim:issuer_beta"))
+
+    def test_reserved_currency_fields_never_become_issued_delivery(self):
+        for currency in ("XRP", "00" * 20, "00" * 12 + "585250" + "00" * 5):
+            with self.subTest(currency=currency):
+                amt = {"currency": currency, "issuer": "sim:issuer_alpha", "value": "1"}
+                item = evaluate(page(tx(delivered=amt))).transactions[0]
+                self.assertEqual(item.effect_state, "INCONCLUSIVE")
+                self.assertIsNone(item.asset_identity)
+                self.assertIsNone(item.delivered_value)
+        self.assertEqual(evaluate(page(tx(delivered="1"))).transactions[0].asset_identity,
+                         "xrpl:synthetic:native:XRP")
+
     def test_conservative_amount_ranges_reject_unrepresentable_values(self):
         issued = {"currency": "USD", "issuer": "sim:issuer_alpha"}
         for amount in ("1e81", "1e-100", "12345678901234567",

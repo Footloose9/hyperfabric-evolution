@@ -25,10 +25,12 @@ The module is `hyperfabric_public/xrpl_offline_rpc_adapter.py`, exercised by `te
 | Provider comparison | Same-hash claims compare all fields of each fabricated transaction entry using an order-independent canonical JSON SHA-256; known hexadecimal transaction/ledger hash anchors are compared case-insensitively, while other fields preserve their case. Conflicting `tx_json`/`meta` produces `CONFLICT`, even when selected projected fields agree. Matching separately labeled responses are still **unattested source claims** |
 | Transaction results | `tesSUCCESS` and validated `tec...` outcomes are kept separate from intended effect; unsupported codes do not establish success |
 | Payment delivered value | Uses `meta.delivered_amount` only, **not** requested `Amount`/`DeliverMax`; absent, unavailable, zero or invalid values remain `INCONCLUSIVE` |
-| Asset identity | Native XRP has no issuer; a classic issued asset uses full `(currency, issuer)`; MPT uses a distinct **48-hex issuance ID**; numeric magnitudes and precision are bounded conservatively |
+| Asset identity | Native XRP has no issuer; a classic issued asset uses full `(currency, issuer)` with its teaching-subset currency normalized to uppercase 160-bit hex and reserved native encodings refused; MPT uses a distinct **48-hex issuance ID**; numeric magnitudes and precision are bounded conservatively |
 | DEX/AMM and Batch | OfferCreate/deletion is not fill proof; OfferCancel is not a trade; AMM state is not execution price; successful Batch outer transaction is not proof of successful inner transactions |
 
 Each `OfflinePage` and `OfflineTransaction` carries `SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED`. The label `VALIDATED_SUCCESS` applies only to the **fixture's claimed validated result**; it never proves consensus or that the fabricated bytes occurred on a live ledger. `SIMULATED_DELIVERY_METADATA_ONLY` is a parser classification, not an authorization to assert real asset transfer.
+
+The classic-currency projection reuses the public [watch-only identity correction](https://github.com/Footloose9/hyperfabric-evolution/pull/106) at `fbac44987e9673872ee78adb784f9623878e5614`. The projected issued key normalizes supported three-character and hex aliases; the full synthetic source-claim digest still preserves the original currency representation for evidence comparison. This does not claim complete XRPL currency decoding.
 
 ## Explicit negative boundaries
 

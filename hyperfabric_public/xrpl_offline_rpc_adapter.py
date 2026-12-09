@@ -103,6 +103,19 @@ def _positive_decimal(value: object, *, integer: bool) -> bool:
     return len(digits) <= 16 and -96 <= number.adjusted() <= 80
 
 
+def _canonical_xrpl_currency(code: str) -> str:
+    """Map this teaching subset's text codes to the same 160-bit identity."""
+    if len(code) == 3:
+        return "00" * 12 + code.encode("ascii").hex().upper() + "00" * 5
+    return code.upper()
+
+
+_RESERVED_XRPL_CURRENCY = frozenset({
+    "00" * 20,                      # all-zero currency field
+    "00" * 12 + "585250" + "00" * 5,  # standard-format XRP
+})
+
+
 def _delivered(value: object) -> tuple[str, str] | None:
     """Parse only metadata.delivered_amount, never requested DeliverMax/Amount."""
     if isinstance(value, str):
@@ -117,10 +130,11 @@ def _delivered(value: object) -> tuple[str, str] | None:
             value["currency"], value["issuer"], value["value"]
         )
         if (isinstance(currency, str) and _CURRENCY.fullmatch(currency)
-                and currency != "XRP"
                 and isinstance(issuer, str) and _SIM.fullmatch(issuer)
                 and _positive_decimal(amount, integer=False)):
-            return (f"xrpl:synthetic:issued:{currency}:{issuer}", amount)
+            canonical = _canonical_xrpl_currency(currency)
+            if canonical not in _RESERVED_XRPL_CURRENCY:
+                return (f"xrpl:synthetic:issued:{canonical}:{issuer}", amount)
         return None
     if set(value) == {"mpt_issuance_id", "value"}:
         issuance, amount = value["mpt_issuance_id"], value["value"]
