@@ -16,6 +16,14 @@ This policy governs **only this public open-source repository**. It does not gra
 
 Do not use a hard numerical fork-count or package-count limit as a substitute for measuring costs and risks. Do not fork or vendor every interesting project. Community influence and interoperable public interfaces can be more valuable than a downstream patch stack.
 
+## Prioritize reciprocal development leverage
+
+Identify the actual public workload and unmet requirement before choosing an upstream capability. Compare what existing source, specifications, tests and intentional design decisions already establish. Reuse an upstream test or interface before creating an equivalent harness. An apparent failure can be an intentional optimization; establish expected semantics and actual consequences before proposing a fix.
+
+Evaluate opportunities by demonstrated bottleneck removed, named consumers, correctness and security benefit, integration and recurring maintenance cost, rights, realistic upstream acceptance path and measurable before/after behavior. Do not rank by repository popularity, count of features or activity alone. Opportunity value is distinct from immediate action priority, readiness and authority. Missing evidence stays unknown. Follow the [portfolio coverage guidance](RESEARCH_PORTFOLIO_COVERAGE.md); historical discovery labels are not the later action bands.
+
+Prefer a minimal independently reproducible upstream issue or patch when it resolves a shared defect. Preserve exact request/response behavior, negative controls and attribution; measure whether the accepted improvement actually eliminates duplicated downstream work. Record changed consumers and relevant website impact. If upstream already solves the requirement, consume the existing qualified interface instead of creating a fork. Do not publish proprietary implementation, unpublished inventions or private diagnostic context. No external dependency or private adoption is authorized by this assessment.
+
 ## Review stages
 
 **1. Rights and provenance.** Verify the upstream repository identity, default branch, precise commit/tag, main LICENSE and per-directory/component licenses, copyright notices, third-party attribution, patents, trademarks, and dependencies. A license shown in GitHub metadata can be incomplete or ambiguous. GPL/AGPL and specialized licenses need explicit distribution/compatibility review before code is included in a MIT project; Apache-2.0 can require preserving LICENSE and NOTICE. A fork does not waive these obligations.
