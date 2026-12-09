@@ -65,6 +65,25 @@ class AIContributorBootstrapContract(unittest.TestCase):
         self.assertIn("exact base/head", self.guide.lower())
         self.assertIn("public research evidence template", self.page)
 
+    def test_three_research_destinations_and_scope_boundaries(self):
+        parser = _PromptExtractor()
+        parser.feed(self.page)
+        prompt = "".join(parser.parts)
+        for repo in ("hyperfabric-evolution", "agent-conformance-lab",
+                     "pro-se-legal-assistant"):
+            url = "https://github.com/Footloose9/" + repo
+            self.assertIn(url, prompt)
+            self.assertIn('href="' + url + '"', self.page)
+        self.assertIn("Never silently select a different destination", prompt)
+        self.assertIn("COST_AND_EXECUTION_POLICY.md", prompt)
+        self.assertIn("docs/LICENSING_AND_CONTRIBUTIONS.md", prompt)
+        self.assertIn("propose only public research or synthetic test designs", prompt)
+        self.assertIn("Do not automatically propagate, merge or deploy", prompt)
+        self.assertIn("open Issues where enabled", prompt)
+        self.assertIn("Identify affected public website content", prompt)
+        self.assertIn("distinguish accepted source from observed deployment", prompt)
+        self.assertLessEqual(len(prompt.strip()), 12000)
+
     def test_onboarding_link_is_discoverable_without_new_account(self):
         self.assertIn('href="./ai-contribute.html"', self.home)
         self.assertIn("docs/ai-contribute.html", self.contrib)
