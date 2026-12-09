@@ -186,8 +186,12 @@ class SyntheticConformance:
         if not isinstance(evidence, ToolReceipt):
             raise ConformanceError("MALFORMED_RESULT")
         r = self._record(evidence.task_id)
+        if evidence.attempt != r.attempt:
+            raise ConformanceError("STALE_OR_FUTURE_ATTEMPT")
         previous = self._events.get(evidence.event_id)
         if previous is not None:
+            if (previous.task_id, previous.attempt) != (evidence.task_id, evidence.attempt):
+                raise ConformanceError("EVENT_ID_OCCURRENCE_CONFLICT")
             if previous != evidence:
                 if r.stage in (Stage.ACCEPTED, Stage.REFUSED, Stage.CANCELLED):
                     raise ConformanceError("TERMINAL_TASK_IMMUTABLE")
