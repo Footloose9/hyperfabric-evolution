@@ -2,6 +2,7 @@
 *
 !.gitignore
 !README.md
+!AGENTS.md
 !LICENSE
 !CONTRIBUTING.md
 !SECURITY.md
@@ -17,7 +18,6 @@
 !docs/evm_identity_cases.json
 !docs/EXPLORER_PROPOSAL.md
 !docs/WALLET_INTEROP_PROPOSAL.md
-!docs/WATCH_ONLY_SYNTHETIC_OBSERVATIONS.md
 !docs/PUBLIC_COLLABORATION_PROTOCOL.md
 !docs/THREAT_RESEARCH.md
 !docs/BITX_PILOT.md
@@ -34,6 +34,9 @@
 !docs/AI_UPSTREAM_CANDIDATES.md
 !docs/ai_upstream_candidates.json
 !docs/RESEARCH_PORTFOLIO_COVERAGE.md
+!docs/AI_CONTRIBUTOR_BOOTSTRAP.md
+!docs/ai-contribute.html
+!docs/CONTRIBUTION_ASSURANCE_PROTOCOL.md
 !docs/index.html
 !docs/site.css
 !docs/site.js
@@ -59,7 +62,6 @@
 !hyperfabric_public/graphsense_bridge.py
 !hyperfabric_public/evidence_observation.py
 !hyperfabric_public/xrpl_conformance.py
-!hyperfabric_public/watch_only_observation.py
 !hyperfabric_public/bitcoin_utxo.py
 !tests/
 !tests/fixtures/
@@ -73,6 +75,10 @@
 !tests/test_public_portal.py
 !tests/test_upstream_catalog.py
 !tests/test_ai_upstream_candidates.py
+!tests/contribution_integrity.py
+!tests/test_contribution_integrity.py
 !tests/test_xrpl_conformance.py
-!tests/test_watch_only_observation.py
 !tests/capability-gallery.test.cjs
+!docs/WATCH_ONLY_SYNTHETIC_OBSERVATIONS.md
+!hyperfabric_public/watch_only_observation.py
+!tests/test_watch_only_observation.py
