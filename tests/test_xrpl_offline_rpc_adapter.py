@@ -870,6 +870,74 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(compare_synthetic_page_sources(first, disjoint),
                          "NO_SHARED_EVENT")
 
+    def test_page_rejects_contradictory_ledger_identity_in_both_directions(self):
+        for second in (
+            tx(transaction_hash=C, ledger_hash="E" * 64),
+            tx(transaction_hash=C, ledger_index=12),
+        ):
+            with self.subTest(second=second):
+                actual = evaluate(page(tx(), second))
+                self.assertEqual(actual.disposition, "INCONCLUSIVE")
+                self.assertEqual(actual.reason, "CONTRADICTORY_LEDGER_IDENTITY")
+                self.assertEqual(len(actual.transactions), 2)
+
+    def test_disjoint_provider_claims_detect_ledger_and_position_conflicts(self):
+        other_source = replace(SOURCE, provider="sim:provider_beta")
+        first_entry = tx()
+        first_entry["meta"]["TransactionIndex"] = 0
+        first = evaluate(page(first_entry))
+        occupied = tx(transaction_hash=C)
+        occupied["meta"]["TransactionIndex"] = 0
+        for second in (
+            tx(transaction_hash=C, ledger_hash="E" * 64),
+            tx(transaction_hash=C, ledger_index=12),
+            occupied,
+        ):
+            with self.subTest(second=second):
+                other = evaluate(page(second), source=other_source)
+                self.assertEqual(other.disposition, "SIMULATED_PAGE_OBSERVATION")
+                self.assertEqual(compare_synthetic_page_sources(first, other), "CONFLICT")
+                self.assertEqual(compare_synthetic_page_sources(other, first), "CONFLICT")
+
+    def test_shared_transaction_does_not_mask_other_anchor_conflicts(self):
+        other_source = replace(SOURCE, provider="sim:provider_beta")
+        common = tx()
+        first_extra = tx(transaction_hash=C, ledger_hash="E" * 64, ledger_index=12)
+        first_extra["meta"]["TransactionIndex"] = 1
+        first = evaluate(page(common, first_extra))
+        position_conflict = tx(transaction_hash="F" * 64, ledger_hash="e" * 64,
+                               ledger_index=12)
+        position_conflict["meta"]["TransactionIndex"] = 1
+        for extra in (
+            tx(transaction_hash="F" * 64, ledger_hash="D" * 64, ledger_index=12),
+            position_conflict,
+        ):
+            with self.subTest(extra=extra):
+                other = evaluate(page(common, extra), source=other_source)
+                self.assertEqual(first.disposition, "SIMULATED_PAGE_OBSERVATION")
+                self.assertEqual(other.disposition, "SIMULATED_PAGE_OBSERVATION")
+                self.assertEqual(compare_synthetic_page_sources(first, other), "CONFLICT")
+
+    def test_sparse_and_case_normalized_ledger_anchors_remain_compatible(self):
+        other_source = replace(SOURCE, provider="sim:provider_beta")
+        first_entry = tx()
+        first_entry["meta"]["TransactionIndex"] = 0
+        first = evaluate(page(first_entry))
+        later = tx(transaction_hash=C, ledger_hash=B.lower())
+        later["meta"]["TransactionIndex"] = 1
+        for second in (
+            later,
+            tx(transaction_hash=C, ledger_hash=B.lower()),
+            tx(transaction_hash=C, ledger_hash="E" * 64, ledger_index=12),
+        ):
+            with self.subTest(second=second):
+                other = evaluate(page(second), source=other_source)
+                self.assertEqual(other.disposition, "SIMULATED_PAGE_OBSERVATION")
+                self.assertEqual(compare_synthetic_page_sources(first, other),
+                                 "NO_SHARED_EVENT")
+                self.assertEqual(evaluate(page(first_entry, second)).disposition,
+                                 "SIMULATED_PAGE_OBSERVATION")
+
     def test_identical_hash_cannot_mask_distinct_transaction_claims(self):
         first = evaluate()
         self.assertEqual(first.disposition, "SIMULATED_PAGE_OBSERVATION")

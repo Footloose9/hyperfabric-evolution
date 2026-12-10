@@ -866,6 +866,32 @@ def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptOb
     return tuple(output)
 
 
+def _ledger_anchor_conflict(txs: tuple[OfflineTransaction, ...]) -> bool:
+    """Check claimed ledger identity and occupied positions, not consensus."""
+    by_index: dict[int, str] = {}
+    by_hash: dict[str, int] = {}
+    positions: dict[tuple[str, int], str] = {}
+    for t in txs:
+        if (not isinstance(t.ledger_hash, str) or not _HEX64.fullmatch(t.ledger_hash)
+                or type(t.ledger_index) is not int or t.ledger_index <= 0
+                or not isinstance(t.transaction_hash, str)
+                or not _HEX64.fullmatch(t.transaction_hash)):
+            return True
+        ledger = t.ledger_hash.upper()
+        index = t.ledger_index
+        if (by_index.setdefault(index, ledger) != ledger
+                or by_hash.setdefault(ledger, index) != index):
+            return True
+        position = t.transaction_index
+        if position is not None:
+            if type(position) is not int or not 0 <= position <= 0xFFFFFFFF:
+                return True
+            if positions.setdefault((ledger, position), t.transaction_hash.upper()) != (
+                    t.transaction_hash.upper()):
+                return True
+    return False
+
+
 def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> OfflinePage:
     """Read a single fabricated account_tx response; never call network APIs.
 
@@ -963,6 +989,10 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
         return report("INCONCLUSIVE", "DUPLICATED_LEDGER_TRANSACTION_POSITION",
                       lmin=lo, lmax=hi, pagination=pagination,
                       validated=True, txs=assessments)
+    if _ledger_anchor_conflict(assessments):
+        return report("INCONCLUSIVE", "CONTRADICTORY_LEDGER_IDENTITY",
+                      lmin=lo, lmax=hi, pagination=pagination,
+                      validated=True, txs=assessments, batch_receipts=batches)
     return report("SIMULATED_PAGE_OBSERVATION", "SOURCE_STATEMENTS_ONLY_NOT_CONSENSUS",
                   lmin=lo, lmax=hi, pagination=pagination,
                   validated=True, txs=assessments, batch_receipts=batches)
@@ -982,6 +1012,10 @@ def compare_synthetic_page_sources(left: OfflinePage, right: OfflinePage) -> str
     ):
         return "INCONCLUSIVE"
     if left.network != right.network or left.rpc_method != right.rpc_method:
+        return "CONFLICT"
+    # Compare all reported anchors, not only the intersection of tx hashes.
+    # A missing receipt or position is not a contradictory observation.
+    if _ledger_anchor_conflict(left.transactions + right.transactions):
         return "CONFLICT"
     lmap = {_hex_id(t.transaction_hash): t for t in left.transactions
             if t.transaction_hash and t.effect_state != "REFUSE"}
