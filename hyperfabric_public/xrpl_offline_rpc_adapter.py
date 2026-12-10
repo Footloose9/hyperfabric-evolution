@@ -127,6 +127,19 @@ class AccountFundingObservation:
 
 
 @dataclass(frozen=True)
+class AccountSettingObservation:
+    """One reported AccountRoot bit transition, not a permission grant."""
+    disposition: str
+    reason: str
+    account: str | None = None
+    ledger_entry_id: str | None = None
+    setting: str | None = None
+    before_flags: int | None = None
+    after_flags: int | None = None
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -150,6 +163,7 @@ class OfflineTransaction:
     fee_observation: FeeObservation | None = None
     economic_reconciliation: EconomicReconciliation | None = None
     funding_observation: AccountFundingObservation | None = None
+    account_setting_observation: AccountSettingObservation | None = None
 
 
 @dataclass(frozen=True)
@@ -837,6 +851,90 @@ def _account_funding_observation(tx, meta, assessment, balance_state, balances, 
         debit.ledger_entry_id, credit.ledger_entry_id)
 
 
+# AccountSet selectors are enum values, not transaction or ledger bit masks.
+# Narrow reversible subset; irreversible and signer settings are separate work.
+_ACCOUNT_SETTING_SELECTORS = {
+    1: ("REQUIRE_DEST_TAG", 0x00020000),
+    2: ("REQUIRE_AUTH", 0x00040000),
+    3: ("DISALLOW_XRP_ADVISORY", 0x00080000),
+    7: ("GLOBAL_FREEZE", 0x00400000),
+    8: ("DEFAULT_RIPPLE", 0x00800000),
+}
+
+
+def _uint32(value):
+    return type(value) is int and 0 <= value <= 0xFFFFFFFF
+
+
+def _account_setting_observation(tx, meta, assessment, balance_state):
+    """Reconcile supplied command and one explicit stored-bit transition."""
+    if tx.get("TransactionType") != "AccountSet":
+        return None
+
+    def unknown(reason):
+        return AccountSettingObservation("INCONCLUSIVE", reason)
+
+    if assessment.recorded_outcome != "VALIDATED_SUCCESS":
+        return unknown("ACCOUNT_SETTING_REQUIRES_SUCCESS")
+    if (set(tx) - {"TransactionType", "Account", "SetFlag", "ClearFlag",
+                   "Flags", "Fee", "Sequence", "hash", "ledger_index"}
+            or "ParentBatchID" in meta
+            or not _uint32(tx.get("Flags", 0))
+            or tx.get("Flags", 0) not in (0, 0x80000000)
+            or ("Sequence" in tx and
+                (not _uint32(tx["Sequence"]) or tx["Sequence"] == 0))):
+        return unknown("UNSUPPORTED_ACCOUNTSET_CONTEXT")
+    commands = [k for k in ("SetFlag", "ClearFlag") if k in tx]
+    if len(commands) != 1:
+        return unknown("SINGLE_ACCOUNTSET_SELECTOR_REQUIRED")
+    command = commands[0]
+    selector = tx[command]
+    if not _uint32(selector):
+        return unknown("INVALID_ACCOUNTSET_SELECTOR")
+    if selector in (6, 16):
+        return unknown("IRREVERSIBLE_SETTING_NOT_QUALIFIED")
+    if selector not in _ACCOUNT_SETTING_SELECTORS:
+        return unknown("UNSUPPORTED_ACCOUNTSET_SELECTOR")
+    nodes = meta.get("AffectedNodes", [])
+    if len(nodes) != 1 or balance_state != "BOUNDED_BALANCE_OBSERVATIONS":
+        return unknown("ACCOUNT_SETTING_EVIDENCE_AMBIGUOUS")
+    wrapper = nodes[0]
+    if not isinstance(wrapper, dict) or set(wrapper) != {"ModifiedNode"}:
+        return unknown("ACCOUNT_SETTING_MODIFIED_ROOT_REQUIRED")
+    node = wrapper["ModifiedNode"]
+    if (not isinstance(node, dict) or node.get("LedgerEntryType") != "AccountRoot"
+            or not _valid_hex(node.get("LedgerIndex"))
+            or set(node) - {"LedgerEntryType", "LedgerIndex", "FinalFields",
+                            "PreviousFields", "PreviousTxnID", "PreviousTxnLgrSeq"}):
+        return unknown("ACCOUNT_SETTING_ROOT_SHAPE_UNQUALIFIED")
+    before, after = node.get("PreviousFields"), node.get("FinalFields")
+    if (not isinstance(before, dict) or not isinstance(after, dict)
+            or set(before) - {"Flags", "Balance", "Sequence"}
+            or set(after) - {"Account", "Flags", "Balance", "Sequence", "OwnerCount"}
+            or after.get("Account") != tx["Account"]
+            or any("Sequence" in f and (not _uint32(f["Sequence"])
+                   or f["Sequence"] == 0) for f in (before, after))
+            or ("OwnerCount" in after and not _uint32(after["OwnerCount"]))):
+        return unknown("ACCOUNT_SETTING_ACTOR_OR_FIELDS_UNQUALIFIED")
+    prior, final = before.get("Flags"), after.get("Flags")
+    if not _uint32(prior) or not _uint32(final):
+        return unknown("EXPLICIT_UINT32_FLAG_STATES_REQUIRED")
+    setting, mask = _ACCOUNT_SETTING_SELECTORS[selector]
+    # NoFreeze prevents clearing an existing GlobalFreeze. Other historical
+    # preconditions (e.g. RequireAuth and existing lines) are not authenticated.
+    if selector == 7 and command == "ClearFlag" and prior & 0x00200000:
+        return unknown("NOFREEZE_GLOBAL_CLEAR_NOT_QUALIFIED")
+    expected = prior | mask if command == "SetFlag" else prior & ~mask
+    if final != expected:
+        return unknown("ACCOUNT_SETTING_STATE_CONTRADICTION")
+    if prior == final:
+        return unknown("NO_EXPLICIT_FLAG_TRANSITION")
+    return AccountSettingObservation(
+        "SYNTHETIC_ACCOUNT_SETTING_TRANSITION",
+        "REPORTED_COMMAND_AND_STORED_BITS_AGREE",
+        tx["Account"], node["LedgerIndex"].upper(), setting, prior, final)
+
+
 def _reconcile_economic_views(balance_state, balances, reserves):
     # Balance observations are the amount-bearing records. Reserve links
     # merely identify roles of those SAME records within this transaction.
@@ -915,11 +1013,13 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
                 if assessment.recorded_outcome == "VALIDATED_SUCCESS" else ())
     reconciliation = None
     funding = None
+    setting = None
     if assessment.recorded_outcome in ("VALIDATED_SUCCESS", "VALIDATED_FAILED"):
         balance_state, balances = _account_balance_observations(meta)
         fee = _fee_observation(tx, meta, balance_state, balances)
         reconciliation = _reconcile_economic_views(balance_state, balances, reserves)
         funding = _account_funding_observation(tx, meta, assessment, balance_state, balances, fee)
+        setting = _account_setting_observation(tx, meta, assessment, balance_state)
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
@@ -928,7 +1028,7 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
                    amm_reserves=reserves,
                    balance_observations=balances, balance_observation_state=balance_state,
                    fee_observation=fee, economic_reconciliation=reconciliation,
-                   funding_observation=funding)
+                   funding_observation=funding, account_setting_observation=setting)
 
 
 def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:

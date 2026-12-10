@@ -562,6 +562,113 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                 self.assertEqual(got.reason, "ORDINARY_DIRECT_PAYMENT_CONTEXT_UNQUALIFIED")
                 self.assertIsNone(got.destination_entry_id)
 
+    def _setting_item(self, selector=8, before=0, after=0x00800000, clear=False):
+        item = tx(tx_type="AccountSet", delivered=None)
+        item["tx_json"] = {
+            "TransactionType": "AccountSet", "Account": "sim:sender", "Fee": "10",
+            "ClearFlag" if clear else "SetFlag": selector,
+        }
+        item["meta"]["AffectedNodes"] = [{
+            "ModifiedNode": {"LedgerEntryType": "AccountRoot", "LedgerIndex": B,
+                             "PreviousFields": {"Flags": before, "Balance": "1000"},
+                             "FinalFields": {"Account": "sim:sender", "Flags": after,
+                                             "Balance": "990"}}
+        }]
+        return item
+
+    def test_account_setting_selector_mapping_and_exact_transition(self):
+        for selector, name, mask in (
+            (1, "REQUIRE_DEST_TAG", 0x00020000), (2, "REQUIRE_AUTH", 0x00040000),
+            (3, "DISALLOW_XRP_ADVISORY", 0x00080000),
+            (7, "GLOBAL_FREEZE", 0x00400000), (8, "DEFAULT_RIPPLE", 0x00800000),
+        ):
+            for clear in (False, True):
+                with self.subTest(selector=selector, clear=clear):
+                    prior, final = ((mask, 0) if clear else (0, mask))
+                    # Preserve an unrelated stored bit.
+                    prior |= 0x01000000
+                    final |= 0x01000000
+                    obs = evaluate(page(self._setting_item(selector, prior, final, clear))).transactions[0]
+                    setting = obs.account_setting_observation
+                    self.assertEqual(setting.disposition, "SYNTHETIC_ACCOUNT_SETTING_TRANSITION")
+                    self.assertEqual((setting.setting, setting.account, setting.ledger_entry_id,
+                                      setting.before_flags, setting.after_flags),
+                                     (name, "sim:sender", B, prior, final))
+                    self.assertEqual(obs.effect_state, "INCONCLUSIVE")
+                    self.assertEqual(obs.fee_observation.modeled_nonfee_drops, "0")
+
+    def test_account_setting_wrong_mask_unrelated_change_and_noop(self):
+        for prior, final, reason in (
+            (0, 8, "ACCOUNT_SETTING_STATE_CONTRADICTION"),
+            (0, 0x00840000, "ACCOUNT_SETTING_STATE_CONTRADICTION"),
+            (0x00800000, 0x00800000, "NO_EXPLICIT_FLAG_TRANSITION"),
+            (0, 0, "ACCOUNT_SETTING_STATE_CONTRADICTION"),
+        ):
+            with self.subTest(prior=prior, final=final):
+                got = evaluate(page(self._setting_item(8, prior, final))).transactions[0].account_setting_observation
+                self.assertEqual(got.reason, reason)
+                self.assertIsNone(got.ledger_entry_id)
+
+    def test_account_setting_missing_malformed_and_irreversible_flags(self):
+        for before, after in ((False, 0x00800000), (0, True), (-1, 0x00800000),
+                              (0, 2**32), ("0", 0x00800000)):
+            got = evaluate(page(self._setting_item(8, before, after))).transactions[0].account_setting_observation
+            self.assertEqual(got.reason, "EXPLICIT_UINT32_FLAG_STATES_REQUIRED")
+        item = self._setting_item()
+        del item["meta"]["AffectedNodes"][0]["ModifiedNode"]["PreviousFields"]["Flags"]
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "EXPLICIT_UINT32_FLAG_STATES_REQUIRED")
+        for selector in (6, 16):
+            for clear in (False, True):
+                got = evaluate(page(self._setting_item(selector, clear=clear))).transactions[0].account_setting_observation
+                self.assertEqual(got.reason, "IRREVERSIBLE_SETTING_NOT_QUALIFIED")
+        got = evaluate(page(self._setting_item(7, 0x00600000, 0x00200000, True))).transactions[0].account_setting_observation
+        self.assertEqual(got.reason, "NOFREEZE_GLOBAL_CLEAR_NOT_QUALIFIED")
+
+    def test_account_setting_context_and_identity_are_not_inferred(self):
+        for key, value in (("Flags", 0x00040000), ("Delegate", "sim:delegate"),
+                           ("FutureMode", 1), ("ClearFlag", 2)):
+            item = self._setting_item()
+            item["tx_json"][key] = value
+            got = evaluate(page(item)).transactions[0].account_setting_observation
+            self.assertEqual(got.disposition, "INCONCLUSIVE")
+            self.assertIsNone(got.account)
+        for selector in (True, 0x00800000, 2**32, 4):
+            got = evaluate(page(self._setting_item(selector))).transactions[0].account_setting_observation
+            self.assertEqual(got.disposition, "INCONCLUSIVE")
+        item = self._setting_item()
+        item["meta"]["ParentBatchID"] = C
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "UNSUPPORTED_ACCOUNTSET_CONTEXT")
+        item = self._setting_item()
+        root = item["meta"]["AffectedNodes"][0]["ModifiedNode"]
+        root["FinalFields"]["Account"] = "sim:other"
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "ACCOUNT_SETTING_ACTOR_OR_FIELDS_UNQUALIFIED")
+        root["FinalFields"]["Account"] = "sim:sender"
+        root["FinalFields"]["AMMID"] = C
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "ACCOUNT_SETTING_ACTOR_OR_FIELDS_UNQUALIFIED")
+
+    def test_account_setting_failed_unvalidated_and_mixed_lifecycle(self):
+        item = self._setting_item()
+        item["meta"]["TransactionResult"] = "tecNO_PERMISSION"
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "ACCOUNT_SETTING_REQUIRES_SUCCESS")
+        item = self._setting_item()
+        item["validated"] = False
+        self.assertIsNone(evaluate(page(item)).transactions[0].account_setting_observation)
+        item = self._setting_item()
+        node = item["meta"]["AffectedNodes"][0]["ModifiedNode"]
+        node["NewFields"] = {"Flags": 0}
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "ACCOUNT_SETTING_ROOT_SHAPE_UNQUALIFIED")
+        del node["NewFields"]
+        item["meta"]["AffectedNodes"].append(deepcopy(item["meta"]["AffectedNodes"][0]))
+        self.assertEqual(evaluate(page(item)).transactions[0].account_setting_observation.reason,
+                         "ACCOUNT_SETTING_EVIDENCE_AMBIGUOUS")
+        self.assertIsNone(evaluate(page(tx())).transactions[0].account_setting_observation)
+
     def test_account_balance_fee_and_failed_transaction_remain_distinct(self):
         item = tx()
         item["tx_json"]["Fee"] = "10"
