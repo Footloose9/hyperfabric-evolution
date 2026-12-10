@@ -1,12 +1,22 @@
 # XRPL mainnet read-only public pilot — source and release contract
 
-**State:** independent public candidate; source review and PR CI required before a public release. This is a manually queried utility, **not** a wallet, production oracle, transaction client, autonomous system, or a replacement for the existing synthetic evidence graph.
+**State (2026-12-10 UTC):** published, linked, limited noncommercial read-only research preview. The original candidate has passed a bounded hosted-browser test; this is not full operational or assistive-technology acceptance. This is a manually queried utility, **not** a wallet, production oracle, transaction client, autonomous system, or a replacement for the existing synthetic evidence graph.
 
 ## Existing work and dependency boundary
 
-This candidate operates on a separate standalone page `docs/xrpl-live.html` with `docs/xrpl-live.js`. It does **not** edit the public portal's `docs/index.html`, `docs/site.css`, or `docs/site.js`; the website contributor lane owns those. It does not change the existing XRPL evidence-graph source model.
+This preview operates on a separate standalone page `docs/xrpl-live.html` with `docs/xrpl-live.js`. It does **not** edit the public portal's `docs/index.html`, `docs/site.css`, or `docs/site.js`; the website contributor lane owns those. It does not change the existing XRPL evidence-graph source model.
 
-[Issue #16](https://github.com/Footloose9/hyperfabric-evolution/issues/16) requests a broader, offline-first XRPL evidence-source adapter; this browser observer does not satisfy that contract or enable live graph ingestion. [Issue #9](https://github.com/Footloose9/hyperfabric-evolution/issues/9) covers synthetic, wallet-neutral watch-only asset models; this page does not claim those models are implemented. Keep this pilot **draft-only and unmerged** until those interface/source/privacy acceptance conditions have been independently reviewed.
+[Issue #16](https://github.com/Footloose9/hyperfabric-evolution/issues/16) requests a broader, offline-first XRPL evidence-source adapter; this browser observer does not satisfy that contract or enable live graph ingestion. [Issue #9](https://github.com/Footloose9/hyperfabric-evolution/issues/9) covers synthetic, wallet-neutral watch-only asset models; this page does not claim those models are implemented. The original draft-only restriction applied before the bounded preview release; it is not the current source state. The broader adapter and remaining operational acceptance are still open.
+
+## Historical release evidence and current limits
+
+- [PR #37](https://github.com/Footloose9/hyperfabric-evolution/pull/37) merged at `c7cbfa34e04fb1be3a383e971c057b557a3bf13c` as an unlinked noncommercial research preview. [Issue #35 release receipt](https://github.com/Footloose9/hyperfabric-evolution/issues/35#issuecomment-7056971268) records the historical HTML/CSS/JS byte comparison and CORS probe.
+- [PR #41](https://github.com/Footloose9/hyperfabric-evolution/pull/41) added the opt-in hosted-browser check. [Actual Actions job](https://github.com/Footloose9/hyperfabric-evolution/actions/runs/44865257226/job/136727372241) recorded 127 tests and `HOSTED_XRPL_BROWSER_PASS`: three manually triggered public RPC reads, two UI results, zero automatic fetches, 390px mobile layout and no storage. This is a historical browser observation (2026-11-21 UTC), not an assertion that the provider is reachable today.
+- [PR #42](https://github.com/Footloose9/hyperfabric-evolution/pull/42) made the limited preview discoverable from the homepage. [Subsequent browser/source receipt](https://github.com/Footloose9/hyperfabric-evolution/issues/35#issuecomment-7057345424) records navigation without automatic provider requests.
+- At source `5a2f105f1f26d11bb80b14de86651e9486a5bab6`, the current viewer JavaScript blob `0743283d2337ff88b8c3b7626fc6dcb0d2c6ddbf` and viewer CSS blob `670aa3f01344c5fdaaa1617d7f349e28134405cb` match the earlier source `ba0adfded88b4e8ee9f813e5421805191da1053b`. The HTML changed since that earlier source; do not treat historical browser evidence as a new test of every current asset.
+- [Current public preview](https://footloose9.github.io/hyperfabric-evolution/xrpl-live.html). A 2026-12-10 decoded-text readback matched its HTML to accepted source; that is not raw-byte verification or a new live RPC or screen-reader test.
+
+**Outstanding:** physical assistive-technology review, current provider fair-use/operational suitability, and any broader independent consensus or commercial-product qualification remain unresolved. Keep issue #35 open for its remaining scope and #16 open for the distinct offline adapter. Do not rerun resolved historical tests solely to change their dates, or infer a new permission from publication.
 
 ## What is real
 
@@ -32,8 +42,8 @@ A 10-second timeout per request, no automatic retries, no hidden provider fallba
 - Node built-in test suite tests success/failure cases, invalid source claims, hash/index disagreement, absent data, unknown account versus zero, high-value drops precision, unsupported RPC method refusal, and mock-transport request constraints.
 - Standard Python unittest collection invokes JS tests when Node is available and also checks page controls, local script-only source, CSP, no localStorage/sessionStorage, and explicit manual operations.
 - Existing public Python suite and `node --check` must remain passing.
-- Manual browser readback should confirm CORS, visible network/ledger/hash, live ledger source, and accessible failure status. Re-test rate limits and CORS at final publication time.
-- No public merge before independently qualified upstream/network/privacy/source review; a GitHub PR pass is neither production adoption nor validated financial execution.
+- Historical hosted browser and CORS evidence is linked above. Recheck only when source, provider, environment or the claimed scope changes materially; assess accessible failure status and remaining assistive-technology gaps separately.
+- The historical narrow public preview release does not clear the remaining provider/assistive-technology gates or authorize wider deployment. A GitHub PR pass is neither production adoption nor validated financial execution.
 
 ## From public pilot to products
 
