@@ -710,10 +710,12 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                     self.assertEqual((result.actor, result.counterparty, result.side, result.setting),
                                      ("sim:z_actor", "sim:a_peer", side, name))
                     self.assertEqual((result.ledger_entry_id, result.currency,
-                                      result.before_flags, result.after_flags), (C, "USD", prior, final))
+                                      result.before_flags, result.after_flags),
+                                     (C, "0000000000000000000000005553440000000000", prior, final))
                     self.assertEqual(result.low_account, "sim:z_actor" if side == "LOW" else "sim:a_peer")
                     self.assertEqual(result.issuer_asset_identity,
-                                     None if name == "NO_RIPPLE" else "xrpl:synthetic:issued:USD:sim:z_actor")
+                                     None if name == "NO_RIPPLE" else
+                                     "xrpl:synthetic:issued:0000000000000000000000005553440000000000:sim:z_actor")
                     self.assertEqual(obs.effect_state, "INCONCLUSIVE")
                     self.assertEqual(len(obs.balance_observations), 1)
                     item["meta"]["AffectedNodes"].reverse()
@@ -746,6 +748,46 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         item["tx_json"]["LimitAmount"]["value"] = "100.0"
         self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.disposition,
                          "SYNTHETIC_TRUST_SETTING_TRANSITION")
+
+    def test_trust_setting_currency_aliases_and_distinct_issuers(self):
+        canonical = "0000000000000000000000005553440000000000"
+        item = self._trust_setting_item()
+        original = evaluate(page(item)).transactions[0].trust_line_setting_observation
+        self.assertEqual(original.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+        self.assertEqual(original.currency, canonical)
+        self.assertEqual(original.issuer_asset_identity,
+                         "xrpl:synthetic:issued:" + canonical + ":sim:z_actor")
+        for field in ("LowLimit", "HighLimit", "Balance"):
+            changed = deepcopy(item)
+            changed["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"][field]["currency"] = canonical
+            self.assertEqual(evaluate(page(changed)).transactions[0].trust_line_setting_observation,
+                             original)
+        changed = deepcopy(item)
+        changed["tx_json"]["LimitAmount"]["currency"] = canonical
+        self.assertEqual(evaluate(page(changed)).transactions[0].trust_line_setting_observation,
+                         original)
+        # Same currency, different issuing actor: do not merge asset keys.
+        changed = deepcopy(item)
+        changed["tx_json"]["Account"] = "sim:other_issuer"
+        changed["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Account"] = "sim:other_issuer"
+        changed["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"]["LowLimit"]["issuer"] = "sim:other_issuer"
+        other = evaluate(page(changed)).transactions[0].trust_line_setting_observation
+        self.assertEqual(other.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+        self.assertEqual(other.currency, original.currency)
+        self.assertEqual(other.issuer_asset_identity,
+                         "xrpl:synthetic:issued:" + canonical + ":sim:other_issuer")
+        self.assertNotEqual(other.issuer_asset_identity, original.issuer_asset_identity)
+        # Nonstandard currency hex is normalized without ticker guessing.
+        custom = "AB" * 20
+        changed = deepcopy(item)
+        changed["tx_json"]["LimitAmount"]["currency"] = custom.lower()
+        for field in ("LowLimit", "HighLimit", "Balance"):
+            changed["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"][field]["currency"] = custom
+        result = evaluate(page(changed)).transactions[0].trust_line_setting_observation
+        self.assertEqual(result.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+        self.assertEqual(result.currency, custom)
+        self.assertEqual(result.issuer_asset_identity,
+                         "xrpl:synthetic:issued:" + custom + ":sim:z_actor")
 
     def test_trust_setting_root_and_balance_preconditions(self):
         item = self._trust_setting_item()
