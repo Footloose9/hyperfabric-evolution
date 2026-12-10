@@ -116,6 +116,17 @@ class EconomicReconciliation:
 
 
 @dataclass(frozen=True)
+class AccountFundingObservation:
+    """Role links to existing movements, not new amounts or ownership proof."""
+    disposition: str
+    reason: str
+    sender_entry_id: str | None = None
+    destination_entry_id: str | None = None
+    reserve_state: str = "HISTORICAL_RESERVE_NOT_ESTABLISHED"
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -138,6 +149,7 @@ class OfflineTransaction:
     balance_observation_state: str = "NOT_ESTABLISHED"
     fee_observation: FeeObservation | None = None
     economic_reconciliation: EconomicReconciliation | None = None
+    funding_observation: AccountFundingObservation | None = None
 
 
 @dataclass(frozen=True)
@@ -735,6 +747,96 @@ def _fee_observation(tx, meta, balance_state, balances):
                           declared, payer, str(net), str(net + amount))
 
 
+def _account_funding_observation(tx, meta, assessment, balance_state, balances, fee):
+    """Narrow ordinary direct-XRP account creation; no reserve or ownership inference."""
+    if tx.get("TransactionType") != "Payment":
+        return None
+
+    def unknown(reason):
+        return AccountFundingObservation("INCONCLUSIVE", reason)
+
+    nodes = meta.get("AffectedNodes", [])
+    created = [w["CreatedNode"] for w in nodes
+               if isinstance(w, dict) and isinstance(w.get("CreatedNode"), dict)
+               and w["CreatedNode"].get("LedgerEntryType") == "AccountRoot"]
+    if not created:
+        return AccountFundingObservation("NOT_ESTABLISHED", "NO_REPORTED_ACCOUNTROOT_CREATION")
+    if assessment.recorded_outcome != "VALIDATED_SUCCESS":
+        return unknown("ACCOUNT_CREATION_REQUIRES_SUCCESS")
+    if (len(nodes) != 2 or len(created) != 1
+            or balance_state != "BOUNDED_BALANCE_OBSERVATIONS"):
+        return unknown("CREATION_OR_BALANCE_EVIDENCE_AMBIGUOUS")
+    # Positive qualification uses a closed teaching profile, not a list of
+    # known special-payment fields that could miss an unfamiliar extension.
+    if (set(tx) - {"TransactionType", "Account", "Destination", "DeliverMax",
+                   "Fee", "Flags", "Sequence", "SourceTag", "DestinationTag",
+                   "hash", "ledger_index"}
+            or "ParentBatchID" in meta
+            or fee is None or fee.disposition != "SYNTHETIC_FEE_DECOMPOSITION"
+            or fee.rule_payer != tx["Account"]):
+        return unknown("ORDINARY_DIRECT_PAYMENT_CONTEXT_UNQUALIFIED")
+    sender, destination = tx["Account"], tx.get("Destination")
+    if not isinstance(destination, str) or destination == sender:
+        return unknown("DISTINCT_DESTINATION_REQUIRED")
+    if set(created[0]) != {"LedgerEntryType", "LedgerIndex", "NewFields"}:
+        return unknown("CONTRADICTORY_CREATION_NODE_SHAPE")
+    modified = [w["ModifiedNode"] for w in nodes if "ModifiedNode" in w]
+    if (len(modified) != 1 or modified[0].get("LedgerEntryType") != "AccountRoot"
+            or set(modified[0]) - {"LedgerEntryType", "LedgerIndex", "FinalFields",
+                                   "PreviousFields", "PreviousTxnID", "PreviousTxnLgrSeq"}):
+        return unknown("CONTRADICTORY_SENDER_NODE_SHAPE")
+    sender_final, sender_previous = modified[0]["FinalFields"], modified[0]["PreviousFields"]
+    # Only ordinary account fields are supported in this narrow fixture.
+    # AMMID, VaultID, future pseudo-account markers and unsupported changes
+    # cannot silently pass merely because the balance arithmetic agrees.
+    if (set(sender_final) - {"Account", "Balance", "Sequence", "Flags",
+                             "OwnerCount", "AccountTxnID"}
+            or set(sender_previous) - {"Balance", "Sequence", "AccountTxnID"}
+            or any("Sequence" in f and (type(f["Sequence"]) is not int
+                   or not 1 <= f["Sequence"] <= MAX_LEDGER_INDEX)
+                   for f in (sender_final, sender_previous))
+            or any(k in sender_final and (type(sender_final[k]) is not int
+                   or not 0 <= sender_final[k] <= MAX_LEDGER_INDEX)
+                   for k in ("Flags", "OwnerCount"))):
+        return unknown("UNSUPPORTED_SENDER_ACCOUNT_FIELDS")
+    fields = created[0].get("NewFields")
+    # Deliberately narrow fixture subset; pseudo accounts and unsupported
+    # new-account settings are not ordinary direct funding.
+    if (not isinstance(fields, dict)
+            or set(fields) - {"Account", "Balance", "Sequence", "OwnerCount", "Flags"}
+            or any(type(fields.get(k, 0)) is not int or fields.get(k, 0) != 0
+                   for k in ("OwnerCount", "Flags"))
+            or ("Sequence" in fields and (type(fields["Sequence"]) is not int
+                or not 1 <= fields["Sequence"] <= MAX_LEDGER_INDEX))):
+        return unknown("UNSUPPORTED_CREATED_ACCOUNT_FIELDS")
+    if fields.get("Account") != destination:
+        return unknown("CREATED_ACCOUNT_DESTINATION_MISMATCH")
+    if assessment.asset_identity != _NATIVE_KEY:
+        return unknown("NATIVE_DELIVERY_NOT_ESTABLISHED")
+    delivered = _native_balance(assessment.delivered_value)
+    requested = _native_balance(tx.get("DeliverMax"))
+    if delivered is None or delivered == 0 or requested != delivered:
+        return unknown("DIRECT_REQUEST_AND_DELIVERY_MISMATCH")
+    credits = [v for v in balances if v.account == destination
+               and v.asset_identity == _NATIVE_KEY
+               and v.source_kind == "CREATED_ACCOUNT_ROOT"]
+    debits = [v for v in balances if v.account == sender
+              and v.asset_identity == _NATIVE_KEY
+              and v.source_kind == "MODIFIED_ACCOUNT_ROOT"]
+    if len(balances) != 2 or len(credits) != 1 or len(debits) != 1:
+        return unknown("SENDER_AND_CREATION_MOVEMENTS_NOT_ESTABLISHED")
+    credit, debit = credits[0], debits[0]
+    if (credit.before is not None or int(credit.after) != delivered
+            or int(credit.delta) != delivered
+            or int(debit.delta) != -(delivered + int(fee.declared_drops))
+            or int(fee.modeled_nonfee_drops) != -delivered):
+        return unknown("DIRECT_FUNDING_AMOUNT_CONTRADICTION")
+    return AccountFundingObservation(
+        "SYNTHETIC_DIRECT_FUNDING_RECONCILED",
+        "REPORTED_CREATION_DELIVERY_AND_DEBIT_AGREE",
+        debit.ledger_entry_id, credit.ledger_entry_id)
+
+
 def _reconcile_economic_views(balance_state, balances, reserves):
     # Balance observations are the amount-bearing records. Reserve links
     # merely identify roles of those SAME records within this transaction.
@@ -812,10 +914,12 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     reserves = (_amm_reserve_observations(meta)
                 if assessment.recorded_outcome == "VALIDATED_SUCCESS" else ())
     reconciliation = None
+    funding = None
     if assessment.recorded_outcome in ("VALIDATED_SUCCESS", "VALIDATED_FAILED"):
         balance_state, balances = _account_balance_observations(meta)
         fee = _fee_observation(tx, meta, balance_state, balances)
         reconciliation = _reconcile_economic_views(balance_state, balances, reserves)
+        funding = _account_funding_observation(tx, meta, assessment, balance_state, balances, fee)
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
@@ -823,7 +927,8 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
                    if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
                    amm_reserves=reserves,
                    balance_observations=balances, balance_observation_state=balance_state,
-                   fee_observation=fee, economic_reconciliation=reconciliation)
+                   fee_observation=fee, economic_reconciliation=reconciliation,
+                   funding_observation=funding)
 
 
 def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:
