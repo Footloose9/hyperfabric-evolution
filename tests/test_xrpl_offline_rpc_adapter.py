@@ -512,6 +512,56 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.reason,
                          "NATIVE_DELIVERY_NOT_ESTABLISHED")
 
+    def test_funding_rejects_mixed_lifecycle_node_shapes(self):
+        for index, key, value, reason in (
+            (1, "PreviousFields", {"Balance": "200"}, "CONTRADICTORY_CREATION_NODE_SHAPE"),
+            (1, "FinalFields", {"Balance": "200"}, "CONTRADICTORY_CREATION_NODE_SHAPE"),
+            (1, "PreviousFields", {}, "CONTRADICTORY_CREATION_NODE_SHAPE"),
+            (0, "NewFields", {"Balance": "100"}, "CONTRADICTORY_SENDER_NODE_SHAPE"),
+        ):
+            with self.subTest(index=index, key=key):
+                item = self._funding_item()
+                next(iter(item["meta"]["AffectedNodes"][index].values()))[key] = value
+                got = evaluate(page(item)).transactions[0].funding_observation
+                self.assertEqual(got.reason, reason)
+                self.assertIsNone(got.destination_entry_id)
+
+    def test_funding_rejects_pseudo_sender_and_unsupported_sender_fields(self):
+        for section, key, value in (
+            ("FinalFields", "AMMID", "D" * 64),
+            ("FinalFields", "VaultID", "D" * 64),
+            ("FinalFields", "LoanBrokerID", "D" * 64),
+            ("FinalFields", "FuturePseudoID", "D" * 64),
+            ("FinalFields", "Sequence", 0),
+            ("FinalFields", "Sequence", True),
+            ("FinalFields", "Flags", True),
+            ("FinalFields", "OwnerCount", -1),
+            ("PreviousFields", "Sequence", 0),
+            ("PreviousFields", "OwnerCount", 1),
+        ):
+            with self.subTest(section=section, key=key):
+                item = self._funding_item()
+                item["meta"]["AffectedNodes"][0]["ModifiedNode"][section][key] = value
+                got = evaluate(page(item)).transactions[0].funding_observation
+                self.assertEqual(got.reason, "UNSUPPORTED_SENDER_ACCOUNT_FIELDS")
+                self.assertIsNone(got.sender_entry_id)
+
+    def test_funding_closed_context_accepts_ordinary_fields_not_unknown_extensions(self):
+        item = self._funding_item()
+        item["tx_json"].update(Sequence=12, Flags=0x80000000, SourceTag=1, DestinationTag=2)
+        root = item["meta"]["AffectedNodes"][0]["ModifiedNode"]
+        root["FinalFields"].update(Sequence=13, Flags=0, OwnerCount=2)
+        root["PreviousFields"]["Sequence"] = 12
+        self.assertEqual(evaluate(page(item)).transactions[0].funding_observation.disposition,
+                         "SYNTHETIC_DIRECT_FUNDING_RECONCILED")
+        for key in ("FutureFundingMode", "UnknownFeePayer", "TicketSequence"):
+            with self.subTest(key=key):
+                changed = deepcopy(item)
+                changed["tx_json"][key] = 1
+                got = evaluate(page(changed)).transactions[0].funding_observation
+                self.assertEqual(got.reason, "ORDINARY_DIRECT_PAYMENT_CONTEXT_UNQUALIFIED")
+                self.assertIsNone(got.destination_entry_id)
+
     def test_account_balance_fee_and_failed_transaction_remain_distinct(self):
         item = tx()
         item["tx_json"]["Fee"] = "10"

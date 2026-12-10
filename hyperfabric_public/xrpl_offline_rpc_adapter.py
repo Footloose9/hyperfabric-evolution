@@ -766,9 +766,11 @@ def _account_funding_observation(tx, meta, assessment, balance_state, balances, 
     if (len(nodes) != 2 or len(created) != 1
             or balance_state != "BOUNDED_BALANCE_OBSERVATIONS"):
         return unknown("CREATION_OR_BALANCE_EVIDENCE_AMBIGUOUS")
-    if (any(k in tx for k in ("Amount", "SendMax", "Paths", "DeliverMin",
-                             "CredentialIDs", "Delegate", "Sponsor",
-                             "SponsorFlags", "SponsorSignature"))
+    # Positive qualification uses a closed teaching profile, not a list of
+    # known special-payment fields that could miss an unfamiliar extension.
+    if (set(tx) - {"TransactionType", "Account", "Destination", "DeliverMax",
+                   "Fee", "Flags", "Sequence", "SourceTag", "DestinationTag",
+                   "hash", "ledger_index"}
             or "ParentBatchID" in meta
             or fee is None or fee.disposition != "SYNTHETIC_FEE_DECOMPOSITION"
             or fee.rule_payer != tx["Account"]):
@@ -776,6 +778,27 @@ def _account_funding_observation(tx, meta, assessment, balance_state, balances, 
     sender, destination = tx["Account"], tx.get("Destination")
     if not isinstance(destination, str) or destination == sender:
         return unknown("DISTINCT_DESTINATION_REQUIRED")
+    if set(created[0]) != {"LedgerEntryType", "LedgerIndex", "NewFields"}:
+        return unknown("CONTRADICTORY_CREATION_NODE_SHAPE")
+    modified = [w["ModifiedNode"] for w in nodes if "ModifiedNode" in w]
+    if (len(modified) != 1 or modified[0].get("LedgerEntryType") != "AccountRoot"
+            or set(modified[0]) - {"LedgerEntryType", "LedgerIndex", "FinalFields",
+                                   "PreviousFields", "PreviousTxnID", "PreviousTxnLgrSeq"}):
+        return unknown("CONTRADICTORY_SENDER_NODE_SHAPE")
+    sender_final, sender_previous = modified[0]["FinalFields"], modified[0]["PreviousFields"]
+    # Only ordinary account fields are supported in this narrow fixture.
+    # AMMID, VaultID, future pseudo-account markers and unsupported changes
+    # cannot silently pass merely because the balance arithmetic agrees.
+    if (set(sender_final) - {"Account", "Balance", "Sequence", "Flags",
+                             "OwnerCount", "AccountTxnID"}
+            or set(sender_previous) - {"Balance", "Sequence", "AccountTxnID"}
+            or any("Sequence" in f and (type(f["Sequence"]) is not int
+                   or not 1 <= f["Sequence"] <= MAX_LEDGER_INDEX)
+                   for f in (sender_final, sender_previous))
+            or any(k in sender_final and (type(sender_final[k]) is not int
+                   or not 0 <= sender_final[k] <= MAX_LEDGER_INDEX)
+                   for k in ("Flags", "OwnerCount"))):
+        return unknown("UNSUPPORTED_SENDER_ACCOUNT_FIELDS")
     fields = created[0].get("NewFields")
     # Deliberately narrow fixture subset; pseudo accounts and unsupported
     # new-account settings are not ordinary direct funding.
