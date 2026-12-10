@@ -2,6 +2,7 @@
 import unittest
 
 from hyperfabric_public import AssetIdentity
+from hyperfabric_public.identity import canonical_issued_currency
 
 
 class AssetIdentityTests(unittest.TestCase):
@@ -25,6 +26,26 @@ class AssetIdentityTests(unittest.TestCase):
     def test_hex_currency_preserved(self):
         identity = AssetIdentity.issued("4A" * 20, self.issuer_a)
         self.assertIn("4A" * 20, identity.key)
+
+    def test_reserved_hex_issued_currencies_rejected(self):
+        for currency in ("00" * 20, "00" * 12 + "585250" + "00" * 5):
+            with self.subTest(currency=currency), self.assertRaises(ValueError):
+                AssetIdentity.issued(currency, self.issuer_a)
+
+    def test_canonical_currency_preserves_input_contract_and_representation(self):
+        usd_hex = "00" * 12 + "555344" + "00" * 5
+        lower_text_hex = "00" * 12 + "757364" + "00" * 5
+        self.assertEqual(canonical_issued_currency("USD"), usd_hex)
+        self.assertEqual(canonical_issued_currency(usd_hex), usd_hex)
+        self.assertNotEqual(canonical_issued_currency(lower_text_hex), usd_hex)
+        self.assertIsNone(canonical_issued_currency("usd"))
+        self.assertIsNone(canonical_issued_currency("4a" * 20))
+        self.assertEqual(canonical_issued_currency("4a" * 20, allow_lowercase_hex=True),
+                         "4A" * 20)
+        text = AssetIdentity.issued("USD", self.issuer_a)
+        binary = AssetIdentity.issued(usd_hex, self.issuer_a)
+        self.assertEqual(text.key, f"xrpl:issued:USD:{self.issuer_a}")
+        self.assertNotEqual(text, binary)
 
     def test_unknown_issuer_rejected(self):
         with self.assertRaises(ValueError):

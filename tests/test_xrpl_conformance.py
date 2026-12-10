@@ -66,6 +66,18 @@ class XRPLTypedEventConformanceTests(unittest.TestCase):
             "issued", currency="USD", issuer="sim:issuer_one"
         )), "ACCEPT")
 
+    def test_reserved_hex_issued_currencies_refused(self):
+        for currency in ("00" * 20, "00" * 12 + "585250" + "00" * 5):
+            with self.subTest(currency=currency):
+                self.decide(payment(asset=TypedAsset(
+                    "issued", currency=currency, issuer="sim:issuer_one"
+                )), "REFUSE")
+
+    def test_issued_hex_case_contract_preserved(self):
+        self.decide(payment(asset=TypedAsset(
+            "issued", currency="4a" * 20, issuer="sim:issuer_one"
+        )), "ACCEPT")
+
     def test_03_mpt_issuance_identity_accepted_synthetic(self):
         self.decide(payment(asset=TypedAsset(
             "mpt", mpt_issuance_id="C" * 48

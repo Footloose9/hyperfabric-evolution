@@ -83,3 +83,9 @@
 !hyperfabric_public/solana_conformance.py
 !tests/fixtures/solana_synthetic.json
 !tests/test_solana_conformance.py
+!docs/XRPL_OFFLINE_SOURCE_ADAPTER.md
+!hyperfabric_public/xrpl_offline_rpc_adapter.py
+!tests/test_xrpl_offline_rpc_adapter.py
+!docs/WATCH_ONLY_SYNTHETIC_OBSERVATIONS.md
+!hyperfabric_public/watch_only_observation.py
+!tests/test_watch_only_observation.py
