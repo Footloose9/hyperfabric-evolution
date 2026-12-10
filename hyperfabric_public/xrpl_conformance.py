@@ -11,10 +11,11 @@ from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 import re
 
+from .identity import canonical_issued_currency
+
 _HEX_64 = re.compile(r"[0-9A-Fa-f]{64}\Z")
 _HEX_48 = re.compile(r"[0-9A-Fa-f]{48}\Z")
 _ISSUER_SIM = re.compile(r"sim:[a-z][a-z0-9_-]{0,47}\Z")
-_CURRENCY = re.compile(r"(?:[A-Z0-9]{3}|[0-9A-Fa-f]{40})\Z")
 _ERROR_CODE = re.compile(r"tec[A-Z0-9_]+\Z")
 _KINDS = frozenset({"native", "issued", "mpt"})
 _EFFECTS = frozenset({
@@ -112,9 +113,7 @@ def _asset_valid(asset: TypedAsset) -> bool:
                 and asset.mpt_issuance_id is None)
     if asset.kind == "issued":
         return (
-            isinstance(asset.currency, str)
-            and _CURRENCY.fullmatch(asset.currency) is not None
-            and asset.currency.upper() != "XRP"
+            canonical_issued_currency(asset.currency, allow_lowercase_hex=True) is not None
             and isinstance(asset.issuer, str)
             and _ISSUER_SIM.fullmatch(asset.issuer) is not None
             and asset.mpt_issuance_id is None
