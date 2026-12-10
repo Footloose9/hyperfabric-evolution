@@ -6,6 +6,7 @@ zero RPC requests. Positive results are SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED.
 from __future__ import annotations
 
 from copy import deepcopy
+from decimal import Decimal
 from dataclasses import replace
 from hashlib import sha256
 import json
@@ -247,6 +248,65 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(t.recorded_outcome, "VALIDATED_SUCCESS")
         self.assertEqual(t.effect_state, "INCONCLUSIVE")
         self.assertIn("NOT_FILL_PROOF", t.reason)
+
+    def test_offer_reductions_derive_both_exact_asset_quantities(self):
+        item = tx(tx_type="OfferCreate", delivered=None)
+        issued = lambda amount: {"currency": "USD", "issuer": "sim:issuer_a", "value": amount}
+        item["meta"]["AffectedNodes"] = [{"ModifiedNode": {
+            "LedgerEntryType": "Offer", "LedgerIndex": C,
+            "PreviousFields": {"TakerGets": "1000", "TakerPays": issued("1.234567890123456")},
+            "FinalFields": {"TakerGets": "600", "TakerPays": issued("0.234567890123456")},
+        }}]
+        observed = evaluate(page(item)).transactions[0]
+        delta, = observed.offer_reductions
+        self.assertEqual(observed.effect_state, "INCONCLUSIVE")
+        self.assertEqual(delta.disposition, "SYNTHETIC_OFFER_REDUCTION")
+        self.assertEqual(delta.taker_gets_asset, "xrpl:synthetic:native:XRP")
+        self.assertEqual(delta.taker_gets_reduction, "400")
+        self.assertEqual(delta.taker_pays_asset,
+                         "xrpl:synthetic:issued:" + "00" * 12 + "555344" + "00" * 5 + ":sim:issuer_a")
+        self.assertEqual(Decimal(delta.taker_pays_reduction), Decimal("1"))
+        from decimal import localcontext
+        with localcontext() as ctx:
+            ctx.prec = 2
+            self.assertEqual(evaluate(page(item)).transactions[0].offer_reductions,
+                             observed.offer_reductions)
+
+    def test_offer_reductions_do_not_conflate_identity_or_removal(self):
+        item = tx(tx_type="Payment")
+        node = {"LedgerEntryType": "Offer", "LedgerIndex": C,
+                "PreviousFields": {"TakerGets": "1000", "TakerPays": {
+                    "currency": "USD", "issuer": "sim:issuer_a", "value": "10"}},
+                "FinalFields": {"TakerGets": "600", "TakerPays": {
+                    "currency": "USD", "issuer": "sim:issuer_a", "value": "6"}}}
+        for action in ("CreatedNode", "DeletedNode"):
+            item["meta"]["AffectedNodes"] = [{action: deepcopy(node)}]
+            delta, = evaluate(page(item)).transactions[0].offer_reductions
+            self.assertEqual(delta.disposition, "INCONCLUSIVE")
+            self.assertIsNone(delta.taker_gets_reduction)
+        for mutate, reason in (
+            ({"TakerGets": "1000"}, "BOTH_SIDES_MUST_DECREASE"),
+            ({"TakerGets": "1001"}, "BOTH_SIDES_MUST_DECREASE"),
+            ({"TakerGets": "0"}, "MISSING_OR_UNQUALIFIED_OFFER_AMOUNTS"),
+            ({"TakerPays": {"currency": "USD", "issuer": "sim:issuer_b", "value": "6"}},
+             "CONTRADICTORY_OFFER_ASSET_IDENTITY"),
+        ):
+            with self.subTest(mutate=mutate):
+                changed = deepcopy(node)
+                changed["FinalFields"].update(mutate)
+                item["meta"]["AffectedNodes"] = [{"ModifiedNode": changed}]
+                delta, = evaluate(page(item)).transactions[0].offer_reductions
+                self.assertEqual(delta.reason, reason)
+                self.assertIsNone(delta.taker_pays_reduction)
+        item["meta"]["AffectedNodes"] = [{"ModifiedNode": node},
+                                         {"ModifiedNode": deepcopy(node)}]
+        reductions = evaluate(page(item)).transactions[0].offer_reductions
+        self.assertEqual(len(reductions), 2)
+        self.assertTrue(all(x.reason == "DUPLICATED_OFFER_NODE_ID"
+                            and x.taker_gets_reduction is None for x in reductions))
+        item["meta"]["AffectedNodes"] = [{"ModifiedNode": node}]
+        item["meta"]["TransactionResult"] = "tecPATH_DRY"
+        self.assertEqual(evaluate(page(item)).transactions[0].offer_reductions, ())
 
     def test_offer_cancel_does_not_prove_trade(self):
         t = evaluate(page(tx(tx_type="OfferCancel", delivered=None))).transactions[0]
