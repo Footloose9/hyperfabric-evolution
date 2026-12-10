@@ -415,6 +415,103 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                 "FinalFields": {"Account": account, "Balance": after},
                 "PreviousFields": {"Balance": before}}}
 
+    def _funding_item(self):
+        item = tx(delivered="250")
+        item["tx_json"].update(DeliverMax="250", Fee="10")
+        item["meta"]["AffectedNodes"] = [
+            self._native_node("sim:sender", "1000", "740", B),
+            {"CreatedNode": {"LedgerEntryType": "AccountRoot", "LedgerIndex": C,
+                             "NewFields": {"Account": "sim:receiver", "Balance": "250"}}},
+        ]
+        return item
+
+    def test_direct_funding_links_existing_movements_without_reserve_claim(self):
+        item = self._funding_item()
+        obs = evaluate(page(item)).transactions[0]
+        funding = obs.funding_observation
+        self.assertEqual(funding.disposition, "SYNTHETIC_DIRECT_FUNDING_RECONCILED")
+        self.assertEqual((funding.sender_entry_id, funding.destination_entry_id), (B, C))
+        self.assertEqual(funding.reserve_state, "HISTORICAL_RESERVE_NOT_ESTABLISHED")
+        self.assertEqual(len(obs.balance_observations), 2)
+        self.assertEqual(obs.fee_observation.modeled_nonfee_drops, "-250")
+        self.assertIsNone(obs.balance_observations[1].before)
+        item["meta"]["AffectedNodes"].reverse()
+        self.assertEqual(evaluate(page(item)).transactions[0].funding_observation, funding)
+
+    def test_funding_refuses_amount_and_destination_contradictions(self):
+        item = self._funding_item()
+        for section, field, value, reason in (
+            ("tx_json", "DeliverMax", "251", "DIRECT_REQUEST_AND_DELIVERY_MISMATCH"),
+            ("meta", "delivered_amount", "249", "DIRECT_REQUEST_AND_DELIVERY_MISMATCH"),
+            ("tx_json", "Destination", "sim:other", "CREATED_ACCOUNT_DESTINATION_MISMATCH"),
+        ):
+            changed = deepcopy(item)
+            changed[section][field] = value
+            got = evaluate(page(changed)).transactions[0].funding_observation
+            self.assertEqual(got.reason, reason)
+            self.assertIsNone(got.sender_entry_id)
+        for node, section, value in ((0, "FinalFields", "739"), (1, "NewFields", "251")):
+            changed = deepcopy(item)
+            next(iter(changed["meta"]["AffectedNodes"][node].values()))[section]["Balance"] = value
+            got = evaluate(page(changed)).transactions[0].funding_observation
+            self.assertEqual(got.reason, "DIRECT_FUNDING_AMOUNT_CONTRADICTION")
+
+    def test_funding_special_contexts_never_receive_positive_link(self):
+        item = self._funding_item()
+        for key, value in (("SendMax", "250"), ("Paths", []), ("DeliverMin", "250"),
+                           ("Delegate", "sim:delegate"), ("Sponsor", "sim:sponsor"),
+                           ("Flags", 0x00080000), ("Fee", "0"), ("Amount", "250")):
+            with self.subTest(key=key):
+                changed = deepcopy(item)
+                changed["tx_json"][key] = value
+                got = evaluate(page(changed)).transactions[0].funding_observation
+                self.assertEqual(got.disposition, "INCONCLUSIVE")
+                self.assertIsNone(got.destination_entry_id)
+        changed = deepcopy(item)
+        changed["meta"]["ParentBatchID"] = "E" * 64
+        self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.disposition,
+                         "INCONCLUSIVE")
+
+    def test_funding_requires_created_root_and_success(self):
+        item = self._funding_item()
+        changed = deepcopy(item)
+        changed["meta"]["AffectedNodes"][1] = self._native_node(
+            "sim:receiver", "500", "750", C)
+        self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.disposition,
+                         "NOT_ESTABLISHED")
+        changed = deepcopy(item)
+        changed["meta"]["TransactionResult"] = "tecPATH_DRY"
+        self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.reason,
+                         "ACCOUNT_CREATION_REQUIRES_SUCCESS")
+        changed = deepcopy(item)
+        changed["validated"] = False
+        self.assertIsNone(evaluate(page(changed)).transactions[0].funding_observation)
+        changed = deepcopy(item)
+        changed["tx_json"]["TransactionType"] = "AMMCreate"
+        self.assertIsNone(evaluate(page(changed)).transactions[0].funding_observation)
+
+    def test_funding_abstains_on_missing_or_unsupported_creation_evidence(self):
+        item = self._funding_item()
+        for field, value in (("AMMID", "D" * 64), ("Flags", True),
+                             ("OwnerCount", 1), ("Sequence", 0)):
+            with self.subTest(field=field):
+                changed = deepcopy(item)
+                changed["meta"]["AffectedNodes"][1]["CreatedNode"]["NewFields"][field] = value
+                self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.reason,
+                                 "UNSUPPORTED_CREATED_ACCOUNT_FIELDS")
+        changed = deepcopy(item)
+        changed["meta"]["AffectedNodes"].pop(0)
+        self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.reason,
+                         "CREATION_OR_BALANCE_EVIDENCE_AMBIGUOUS")
+        changed = deepcopy(item)
+        changed["meta"]["AffectedNodes"].append(deepcopy(changed["meta"]["AffectedNodes"][1]))
+        self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.reason,
+                         "CREATION_OR_BALANCE_EVIDENCE_AMBIGUOUS")
+        changed = deepcopy(item)
+        changed["meta"]["delivered_amount"] = {"currency": "USD", "issuer": "sim:issuer_a", "value": "250"}
+        self.assertEqual(evaluate(page(changed)).transactions[0].funding_observation.reason,
+                         "NATIVE_DELIVERY_NOT_ESTABLISHED")
+
     def test_account_balance_fee_and_failed_transaction_remain_distinct(self):
         item = tx()
         item["tx_json"]["Fee"] = "10"
