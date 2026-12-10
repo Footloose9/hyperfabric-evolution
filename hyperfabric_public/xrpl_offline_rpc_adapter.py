@@ -73,6 +73,30 @@ class AMMReserveObservation:
 
 
 @dataclass(frozen=True)
+class AccountBalanceObservation:
+    """A reported ledger entry delta, not account ownership or trade profit."""
+    account: str
+    asset_identity: str
+    ledger_entry_id: str
+    before: str | None
+    after: str
+    delta: str
+    source_kind: str
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
+class FeeObservation:
+    disposition: str
+    reason: str
+    declared_drops: str | None = None
+    rule_payer: str | None = None
+    observed_net_drops: str | None = None
+    modeled_nonfee_drops: str | None = None
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -91,6 +115,9 @@ class OfflineTransaction:
     declared_inner_count: int | None = None
     offer_reductions: tuple[OfferReductionObservation, ...] = ()
     amm_reserves: tuple[AMMReserveObservation, ...] = ()
+    balance_observations: tuple[AccountBalanceObservation, ...] = ()
+    balance_observation_state: str = "NOT_ESTABLISHED"
+    fee_observation: FeeObservation | None = None
 
 
 @dataclass(frozen=True)
@@ -541,6 +568,149 @@ def _amm_reserve_observations(meta):
     return tuple(output)
 
 
+def _native_balance(value):
+    if (not isinstance(value, str) or not 0 < len(value) <= 80
+            or re.fullmatch(r"[0-9]+", value) is None):
+        return None
+    number = int(value)
+    return number if number <= 100_000_000_000_000_000 else None
+
+
+def _signed_line_balance(value, currency):
+    if (not isinstance(value, dict) or set(value) != {"currency", "issuer", "value"}
+            or canonical_issued_currency(value["currency"], allow_lowercase_hex=True) != currency
+            or value["issuer"] != _NEUTRAL_BALANCE_ISSUER):
+        return None
+    amount = value["value"]
+    if not isinstance(amount, str) or not 0 < len(amount) <= 80:
+        return None
+    magnitude = amount[1:] if amount.startswith("-") else amount
+    if _DECIMAL_TEXT.fullmatch(magnitude) is None:
+        return None
+    number = Decimal(amount)
+    if number.is_zero():
+        return Decimal(0)
+    return number if _positive_decimal(magnitude, integer=False) else None
+
+
+def _account_balance_observations(meta):
+    # This is intentionally NOT a full balance sheet. A missing entry is not
+    # evidence of zero holdings or a complete set of affected assets.
+    seen_ids, seen_accounts, seen_lines = set(), set(), set()
+    output = []
+    incomplete = False
+    for wrapper in meta.get("AffectedNodes", []):
+        if not isinstance(wrapper, dict) or len(wrapper) != 1:
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        action, node = next(iter(wrapper.items()))
+        if not isinstance(node, dict):
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        key = node.get("LedgerIndex")
+        if not _valid_hex(key) or key.upper() in seen_ids:
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        key = key.upper()
+        seen_ids.add(key)
+        kind = node.get("LedgerEntryType")
+        if kind not in ("AccountRoot", "RippleState"):
+            continue
+        if action not in ("ModifiedNode", "CreatedNode"):
+            incomplete = True
+            continue
+        final = node.get("NewFields" if action == "CreatedNode" else "FinalFields")
+        prev = node.get("PreviousFields") if action == "ModifiedNode" else {}
+        if not isinstance(final, dict) or not isinstance(prev, dict):
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        if kind == "AccountRoot":
+            account = final.get("Account")
+            if (not isinstance(account, str) or _SIM.fullmatch(account) is None
+                    or account in seen_accounts or "Account" in prev):
+                return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+            seen_accounts.add(account)
+            if action == "ModifiedNode" and "Balance" not in prev:
+                continue
+            after = _native_balance(final.get("Balance"))
+            before = _native_balance(prev.get("Balance")) if action == "ModifiedNode" else None
+            if after is None or (action == "ModifiedNode" and before is None):
+                return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+            delta = after - (before if before is not None else 0)
+            if delta:
+                output.append(AccountBalanceObservation(
+                    account, _NATIVE_KEY, key, str(before) if before is not None else None,
+                    str(after), str(delta), "CREATED_ACCOUNT_ROOT" if before is None else "MODIFIED_ACCOUNT_ROOT"))
+            continue
+        # Creation/deletion and default-field omissions need separate lifecycle
+        # qualification. This subset handles explicit modified RippleState.
+        if action != "ModifiedNode":
+            incomplete = True
+            continue
+        if "Balance" not in prev:
+            continue
+        low, high = final.get("LowLimit"), final.get("HighLimit")
+        if (not isinstance(low, dict) or not isinstance(high, dict)
+                or any(name in prev for name in ("LowLimit", "HighLimit"))):
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        a, z = low.get("issuer"), high.get("issuer")
+        currency = canonical_issued_currency(low.get("currency"), allow_lowercase_hex=True)
+        if (not isinstance(a, str) or not isinstance(z, str)
+                or not _SIM.fullmatch(a) or not _SIM.fullmatch(z) or a == z
+                or currency is None
+                or canonical_issued_currency(high.get("currency"), allow_lowercase_hex=True) != currency):
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        line_key = (currency, *sorted((a, z)))
+        if line_key in seen_lines:
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        seen_lines.add(line_key)
+        before = _signed_line_balance(prev.get("Balance"), currency)
+        after = _signed_line_balance(final.get("Balance"), currency)
+        if before is None or after is None:
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
+        # The sign chooses the holder and issuer. A zero crossing is two
+        # different asset identities, never a ticker-level net amount.
+        with localcontext(Context(prec=220)):
+            for holder, issuer, factor in ((a, z, 1), (z, a, -1)):
+                start = max(Decimal(0), before * factor)
+                end = max(Decimal(0), after * factor)
+                delta = end - start
+                if delta:
+                    asset = f"xrpl:synthetic:issued:{currency}:{issuer}"
+                    output.append(AccountBalanceObservation(
+                        holder, asset, key, format(start, "f"), format(end, "f"),
+                        format(delta, "f"), "MODIFIED_RIPPLESTATE_HOLDER"))
+    return ("PARTIAL_BALANCE_OBSERVATIONS" if incomplete else "BOUNDED_BALANCE_OBSERVATIONS",
+            tuple(output))
+
+
+def _fee_observation(tx, meta, balance_state, balances):
+    amount = _native_balance(tx.get("Fee"))
+    if amount is None:
+        return FeeObservation("INCONCLUSIVE", "MISSING_OR_INVALID_DECLARED_FEE")
+    declared = str(amount)
+    def unknown(reason):
+        return FeeObservation("INCONCLUSIVE", reason, declared)
+    # No automatic attribution for delegation, sponsorship or Batch inner
+    # receipts. The declared Fee is not necessarily the amount actually paid.
+    if (any(f in tx for f in ("Delegate", "Sponsor", "SponsorFlags", "SponsorSignature"))
+            or "ParentBatchID" in meta or tx.get("TransactionType") == "Batch"):
+        return unknown("SPECIAL_FEE_PAYER_OR_BATCH_CONTEXT")
+    flags = tx.get("Flags", 0)
+    if (type(flags) is not int or flags not in (0, 0x80000000)
+            or tx.get("TransactionType") not in ("Payment", "OfferCreate", "OfferCancel", "AccountSet", "TrustSet")
+            or amount == 0 or meta.get("TransactionResult") == "tecINSUFF_FEE"):
+        return unknown("UNQUALIFIED_FEE_RULE")
+    if balance_state not in ("BOUNDED_BALANCE_OBSERVATIONS", "PARTIAL_BALANCE_OBSERVATIONS"):
+        return unknown("BALANCE_EVIDENCE_UNQUALIFIED")
+    payer = tx["Account"]
+    matches = [v for v in balances if v.account == payer and v.asset_identity == _NATIVE_KEY
+               and v.source_kind == "MODIFIED_ACCOUNT_ROOT"]
+    if len(matches) != 1 or int(matches[0].before) < amount:
+        return unknown("PAYER_BALANCE_NOT_ESTABLISHED")
+    net = int(matches[0].delta)
+    # This is only a rule-based decomposition of the claimed net change.
+    # It is not independent proof of fee destruction or trade proceeds.
+    return FeeObservation("SYNTHETIC_FEE_DECOMPOSITION", "DECLARED_FEE_RULE_NOT_AUTHENTICATED",
+                          declared, payer, str(net), str(net + amount))
+
+
 def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> OfflineTransaction:
     # Only retain anchors from structurally accepted entries, including tec.
     if assessment.effect_state == "REFUSE" or not isinstance(entry, dict):
@@ -550,13 +720,20 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     count = (len(nested) if assessment.transaction_type == "Batch"
              and isinstance(nested, list) and 2 <= len(nested) <= 8 else None)
     parent = meta.get("ParentBatchID")
+    balance_state, balances = ("NOT_ESTABLISHED", ())
+    fee = None
+    if assessment.recorded_outcome in ("VALIDATED_SUCCESS", "VALIDATED_FAILED"):
+        balance_state, balances = _account_balance_observations(meta)
+        fee = _fee_observation(tx, meta, balance_state, balances)
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
                    offer_reductions=_offer_reductions(meta, assessment.transaction_type)
                    if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
                    amm_reserves=_amm_reserve_observations(meta)
-                   if assessment.recorded_outcome == "VALIDATED_SUCCESS" else ())
+                   if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
+                   balance_observations=balances, balance_observation_state=balance_state,
+                   fee_observation=fee)
 
 
 def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:
