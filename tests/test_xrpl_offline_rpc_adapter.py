@@ -19,6 +19,9 @@ from hyperfabric_public.xrpl_offline_rpc_adapter import (
     assess_synthetic_account_tx,
     compare_synthetic_page_sources,
     _reconcile_economic_views,
+    MAX_SEQUENCE_PAGES,
+    SyntheticPageExchange,
+    assess_synthetic_account_tx_sequence,
 )
 
 A = "A" * 64
@@ -1074,6 +1077,98 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertTrue(modules.isdisjoint(
             {"requests", "urllib", "socket", "subprocess", "http", "ssl", "os"}
         ))
+
+
+class SyntheticSequenceTests(unittest.TestCase):
+    def exchange(self, response, *, source=SOURCE, **changes):
+        request = {
+            "command": "account_tx", "account": source.account,
+            "ledger_index_min": 10, "ledger_index_max": 12,
+            "forward": True, "binary": False, "api_version": 2,
+        }
+        request.update(changes)
+        return SyntheticPageExchange(source, raw(request), raw(response))
+
+    def test_linked_pages_preserve_exact_digests_and_claim_ceiling(self):
+        marker = {"ledger": 11, "seq": 0}
+        first = self.exchange(page(tx(), marker=marker))
+        second = self.exchange(page(tx(transaction_hash=C)), marker={"seq": 0, "ledger": 11})
+        result = assess_synthetic_account_tx_sequence((first, second))
+        self.assertEqual(result.disposition, "CONSISTENT_SYNTHETIC_SEQUENCE")
+        self.assertEqual(result.reason, "CLAIMED_PAGE_END_NOT_HISTORY_PROOF")
+        self.assertEqual(result.request_sha256s, tuple(
+            sha256(x.request_bytes).hexdigest().upper() for x in (first, second)))
+        self.assertEqual(tuple(x.raw_content_sha256 for x in result.pages), tuple(
+            sha256(x.response_bytes).hexdigest().upper() for x in (first, second)))
+
+    def test_wrong_missing_repeated_and_unfinished_markers(self):
+        first = self.exchange(page(tx(), marker="next"))
+        for second, reason in (
+            (self.exchange(page(tx(transaction_hash=C))), "CONTINUATION_MARKER_MISMATCH"),
+            (self.exchange(page(tx(transaction_hash=C)), marker="wrong"), "CONTINUATION_MARKER_MISMATCH"),
+            (self.exchange(page(tx(transaction_hash=C), marker="next"), marker="next"), "CONTINUATION_MARKER_REPEATED"),
+        ):
+            with self.subTest(reason=reason):
+                self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).reason, reason)
+        self.assertEqual(assess_synthetic_account_tx_sequence((first,)).reason,
+                         "CONTINUATION_OUTSTANDING")
+        orphan = self.exchange(page(tx()), marker="next")
+        self.assertEqual(assess_synthetic_account_tx_sequence((orphan,)).reason,
+                         "CONTINUATION_MARKER_MISMATCH")
+
+    def test_fixed_query_and_range_are_not_interchangeable(self):
+        first = self.exchange(page(tx(), marker="next"))
+        for kwargs in ({"forward": False}, {"ledger_index_max": 13},
+                       {"source": replace(SOURCE, provider="sim:provider_beta")}):
+            second = self.exchange(page(tx(transaction_hash=C)), marker="next", **kwargs)
+            self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).reason,
+                             "REQUEST_PROFILE_CHANGED")
+        narrowed = page(tx(transaction_hash=C))
+        narrowed["result"]["ledger_index_min"] = 11
+        second = self.exchange(narrowed, marker="next")
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).reason,
+                         "REPORTED_RANGE_NOT_PINNED")
+
+    def test_cross_page_replay_and_ledger_contradiction(self):
+        first = self.exchange(page(tx(), marker="next"))
+        for entry, reason in (
+            (tx(), "REPEATED_TRANSACTION_ACROSS_PAGES"),
+            (tx(transaction_hash=C, ledger_hash="E" * 64), "CONTRADICTORY_LEDGER_ANCHORS_ACROSS_PAGES"),
+        ):
+            second = self.exchange(page(entry), marker="next")
+            self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).reason, reason)
+
+    def test_page_order_not_internal_array_order(self):
+        early = tx(transaction_hash=C, ledger_hash="E" * 64, ledger_index=10)
+        late = tx(transaction_hash="F" * 64, ledger_hash="D" * 64, ledger_index=12)
+        first = self.exchange(page(late, early, marker="next"))
+        second = self.exchange(page(tx()), marker="next")
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).reason,
+                         "PAGE_LEDGER_ORDER_CONTRADICTION")
+        first = self.exchange(page(late, marker="next"), forward=False)
+        second = self.exchange(page(early), marker="next", forward=False)
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).disposition,
+                         "CONSISTENT_SYNTHETIC_SEQUENCE")
+
+    def test_invalid_profile_capacity_explicit_null_and_provider_failure(self):
+        first = self.exchange(page(tx(), marker="next"))
+        for changes in ({"binary": True}, {"api_version": True}, {"ledger_index_min": -1},
+                        {"tx_type": "Payment"}, {"marker": None}):
+            with self.subTest(changes=changes):
+                invalid = self.exchange(page(tx()), **changes)
+                self.assertEqual(assess_synthetic_account_tx_sequence((invalid,)).disposition, "REFUSE")
+        self.assertEqual(assess_synthetic_account_tx_sequence((first,) * (MAX_SEQUENCE_PAGES + 1)).disposition,
+                         "REFUSE")
+        failure = self.exchange({"result": {"error": "tooBusy"}}, marker="next")
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, failure)).reason,
+                         "PAGE_NOT_QUALIFIED")
+        terminal = self.exchange(page(tx()))
+        self.assertEqual(assess_synthetic_account_tx_sequence((terminal, terminal)).reason,
+                         "EXCHANGE_AFTER_PAGE_END")
+
+    def test_fractional_marker_values_abstain_instead_of_rounding(self):
+        first = self.exchange(page(tx(), marker={"cursor": 0.1}))
+        self.assertEqual(assess_synthetic_account_tx_sequence((first,)).disposition, "REFUSE")
 
 
 if __name__ == "__main__":
