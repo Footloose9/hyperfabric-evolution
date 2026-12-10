@@ -40,17 +40,34 @@ LATER_STAGES = {
 }
 
 
+def _nonblank(value):
+    return type(value) is str and bool(value.strip())
+
+
+def _tick(value):
+    # Pure fictional event ordinals, never a wall-clock scheduler.
+    return type(value) is int and value >= 0
+
+
+def _approval_at(evidence, prefix, when):
+    start = evidence.get(prefix + "_valid_from")
+    end = evidence.get(prefix + "_valid_until")
+    return all(_tick(x) for x in (start, end, when)) and start <= when < end
+
+
 def evaluate_fabricated_transition(case: dict, evidence: dict) -> str:
     """Fail-closed toy contract. Does NOT authenticate any real evidence."""
     track = case.get("track")
-    if track not in TRACK_APPROVAL:
+    if type(track) is not str or track not in TRACK_APPROVAL:
         return "HOLD:UNKNOWN_RELEASE_CLASS"
     prev, dest = case.get("from_state"), case.get("to_state")
-    if (prev, dest) not in VALID_TRANSITIONS:
+    if type(prev) is not str or type(dest) is not str or (prev, dest) not in VALID_TRANSITIONS:
         return "HOLD:INVALID_TRANSITION"
     source_sha = case.get("source_sha")
     artifact_digest = case.get("artifact_digest")
     rollback_digest = case.get("rollback_digest")
+    destination = case.get("destination")
+    now = case.get("event_tick")
     if not isinstance(source_sha, str) or not SHA40.fullmatch(source_sha):
         return "HOLD:INVALID_SOURCE_SHA"
     if not isinstance(artifact_digest, str) or not DIGEST64.fullmatch(artifact_digest):
@@ -67,9 +84,15 @@ def evaluate_fabricated_transition(case: dict, evidence: dict) -> str:
             not evidence["ci_receipt"]):
         return "HOLD:CI_SOURCE_OR_RESULT"
 
+    if not _nonblank(destination) or not destination.startswith("synthetic:"):
+        return "HOLD:INVALID_DESTINATION"
+    if not _tick(now):
+        return "HOLD:INVALID_EVENT_TICK"
+
     if LATER_STAGES[dest] >= LATER_STAGES["STAGED"]:
         if (evidence.get("staged_source_sha") != source_sha or
                 evidence.get("staged_artifact_digest") != artifact_digest or
+                evidence.get("staged_destination") != destination or
                 evidence.get("staging_passed") is not True):
             return "HOLD:STAGE_SOURCE_OR_DIGEST"
 
@@ -79,12 +102,27 @@ def evaluate_fabricated_transition(case: dict, evidence: dict) -> str:
                 evidence.get("approval_source_sha") != source_sha or
                 evidence.get("approval_artifact_digest") != artifact_digest or
                 evidence.get("approval_verified") is not True or
-                not evidence.get("approval_receipt")):
+                evidence.get("approval_destination") != destination or
+                not _nonblank(evidence.get("approval_receipt"))):
+            return "HOLD:APPROVAL_NOT_QUALIFIED"
+
+    # Promotion must be valid at its own event. Subsequent observation or
+    # rollback relies on the historically valid release, not renewed approval.
+    if dest == "PROMOTION_APPROVED":
+        if not _approval_at(evidence, "approval", now):
             return "HOLD:APPROVAL_NOT_QUALIFIED"
 
     if LATER_STAGES[dest] >= LATER_STAGES["RELEASED"]:
+        released_at = evidence.get("released_at")
+        if not _tick(released_at) or released_at > now:
+            return "HOLD:RELEASE_MISMATCH"
+        if not _approval_at(evidence, "approval", released_at):
+            return "HOLD:APPROVAL_NOT_QUALIFIED"
+        if dest == "RELEASED" and released_at != now:
+            return "HOLD:RELEASE_MISMATCH"
         if (evidence.get("released_source_sha") != source_sha or
                 evidence.get("released_artifact_digest") != artifact_digest or
+                evidence.get("released_destination") != destination or
                 evidence.get("deployment_receipt_verified") is not True):
             return "HOLD:RELEASE_MISMATCH"
         # Even an asserted signer-qualified fixture grants no real custody.
@@ -92,19 +130,38 @@ def evaluate_fabricated_transition(case: dict, evidence: dict) -> str:
                 evidence.get("wallet_signer_qualified") is not True):
             return "HOLD:WALLET_SIGNER_NOT_QUALIFIED"
 
-    if (dest == "OBSERVED" or
-            (prev == "OBSERVED" and dest == "ROLLED_BACK")):
+    if dest == "OBSERVED":
         if (evidence.get("observed_source_sha") != source_sha or
-                evidence.get("observed_artifact_digest") != artifact_digest):
+                evidence.get("observed_artifact_digest") != artifact_digest or
+                evidence.get("observed_destination") != destination):
             return "HOLD:OBSERVATION_MISMATCH"
         if evidence.get("observation_fresh") is not True:
             return "HOLD:OBSERVATION_STALE"
 
     if dest == "ROLLED_BACK":
+        # Rollback must be independently authorized for the affected release,
+        # destination and known-good target; stale old observations are not a veto.
+        if (not isinstance(rollback_digest, str) or
+                not DIGEST64.fullmatch(rollback_digest)):
+            return "HOLD:ROLLBACK_UNVERIFIED"
+        rolled_at = evidence.get("rollback_at")
+        if (not _tick(rolled_at) or not released_at <= rolled_at <= now or
+                not _approval_at(evidence, "rollback_approval", rolled_at) or
+                evidence.get("rollback_approval_verified") is not True or
+                evidence.get("rollback_approval_scope") != track or
+                evidence.get("rollback_approval_source_sha") != source_sha or
+                evidence.get("rollback_approval_artifact_digest") != artifact_digest or
+                evidence.get("rollback_approval_destination") != destination or
+                evidence.get("rollback_approval_target_digest") != rollback_digest or
+                not _nonblank(evidence.get("rollback_approval_receipt")) or
+                evidence.get("rollback_approval_receipt") == evidence.get("approval_receipt")):
+            return "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED"
         if (not isinstance(rollback_digest, str) or
                 not DIGEST64.fullmatch(rollback_digest) or
                 evidence.get("rollback_target_digest") != rollback_digest or
                 evidence.get("rollback_observed_digest") != rollback_digest or
+                evidence.get("rollback_observed_destination") != destination or
+                evidence.get("rollback_observation_fresh") is not True or
                 evidence.get("rollback_receipt_verified") is not True):
             return "HOLD:ROLLBACK_UNVERIFIED"
 
@@ -128,6 +185,8 @@ class FabricatedReleasePromotionTests(unittest.TestCase):
             "source_sha": case.get("source_sha", self.fixture["source_sha"]),
             "artifact_digest": case.get("artifact_digest", self.fixture["artifact_digest"]),
             "rollback_digest": case.get("rollback_digest", self.fixture["rollback_digest"]),
+            "destination": case.get("destination", self.fixture["destination"]),
+            "event_tick": case.get("event_tick", self.fixture["event_tick"]),
         }
         return evaluate_fabricated_transition(candidate, data)
 
@@ -135,7 +194,7 @@ class FabricatedReleasePromotionTests(unittest.TestCase):
         ids = [x["id"] for x in self.cases]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertGreaterEqual(len(ids), 25)
-        self.assertEqual(self.fixture["schema"], "hf.public.synthetic.release-promotion.v1")
+        self.assertEqual(self.fixture["schema"], "hf.public.synthetic.release-promotion.v2")
         self.assertTrue(all(x.get("expected", "").startswith(("MODEL_PASS", "HOLD:"))
                             for x in self.cases))
 

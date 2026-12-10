@@ -1,5 +1,5 @@
 {
-  "schema": "hf.public.synthetic.release-promotion.v1",
+  "schema": "hf.public.synthetic.release-promotion.v2",
   "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "rollback_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
@@ -29,7 +29,26 @@
     "rollback_target_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "rollback_observed_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "rollback_receipt_verified": true,
-    "wallet_signer_qualified": false
+    "wallet_signer_qualified": false,
+    "staged_destination": "synthetic:environment-a",
+    "approval_destination": "synthetic:environment-a",
+    "approval_valid_from": 10,
+    "approval_valid_until": 30,
+    "released_at": 20,
+    "released_destination": "synthetic:environment-a",
+    "observed_destination": "synthetic:environment-a",
+    "rollback_at": 20,
+    "rollback_approval_valid_from": 15,
+    "rollback_approval_valid_until": 30,
+    "rollback_approval_verified": true,
+    "rollback_approval_scope": "PUBLIC_PAGES",
+    "rollback_approval_source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "rollback_approval_artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "rollback_approval_destination": "synthetic:environment-a",
+    "rollback_approval_target_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "rollback_approval_receipt": "synthetic-separate-rollback-approval-002",
+    "rollback_observed_destination": "synthetic:environment-a",
+    "rollback_observation_fresh": true
   },
   "cases": [
     {
@@ -402,6 +421,256 @@
       "override": {
         "staging_passed": "true"
       }
+    },
+    {
+      "id": "wrong_staging_destination",
+      "from_state": "CI_PASSED",
+      "to_state": "STAGED",
+      "expected": "HOLD:STAGE_SOURCE_OR_DIGEST",
+      "override": {
+        "staged_destination": "synthetic:environment-b"
+      }
+    },
+    {
+      "id": "wrong_approval_destination",
+      "from_state": "STAGED",
+      "to_state": "PROMOTION_APPROVED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "approval_destination": "synthetic:environment-b"
+      }
+    },
+    {
+      "id": "expired_at_promotion",
+      "from_state": "STAGED",
+      "to_state": "PROMOTION_APPROVED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "approval_valid_until": 20
+      }
+    },
+    {
+      "id": "not_yet_valid",
+      "from_state": "STAGED",
+      "to_state": "PROMOTION_APPROVED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "approval_valid_from": 21
+      }
+    },
+    {
+      "id": "boolean_expiry",
+      "from_state": "STAGED",
+      "to_state": "PROMOTION_APPROVED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "approval_valid_until": true
+      }
+    },
+    {
+      "id": "missing_expiry",
+      "from_state": "STAGED",
+      "to_state": "PROMOTION_APPROVED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "approval_valid_until": null
+      }
+    },
+    {
+      "id": "malformed_approval_receipt",
+      "from_state": "STAGED",
+      "to_state": "PROMOTION_APPROVED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "approval_receipt": {
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "wrong_release_destination",
+      "from_state": "PROMOTION_APPROVED",
+      "to_state": "RELEASED",
+      "expected": "HOLD:RELEASE_MISMATCH",
+      "override": {
+        "released_destination": "synthetic:environment-b"
+      }
+    },
+    {
+      "id": "release_after_expiry",
+      "from_state": "PROMOTION_APPROVED",
+      "to_state": "RELEASED",
+      "expected": "HOLD:APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "released_at": 30
+      },
+      "event_tick": 30
+    },
+    {
+      "id": "release_in_future",
+      "from_state": "PROMOTION_APPROVED",
+      "to_state": "RELEASED",
+      "expected": "HOLD:RELEASE_MISMATCH",
+      "override": {
+        "released_at": 21
+      }
+    },
+    {
+      "id": "historical_release_observation_after_expiry",
+      "from_state": "RELEASED",
+      "to_state": "OBSERVED",
+      "expected": "MODEL_PASS",
+      "override": {},
+      "event_tick": 40
+    },
+    {
+      "id": "wrong_observation_destination",
+      "from_state": "RELEASED",
+      "to_state": "OBSERVED",
+      "expected": "HOLD:OBSERVATION_MISMATCH",
+      "override": {
+        "observed_destination": "synthetic:environment-b"
+      }
+    },
+    {
+      "id": "rollback_without_separate_approval",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_verified": false
+      }
+    },
+    {
+      "id": "rollback_reuses_release_receipt",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_receipt": "synthetic-public-approval-001"
+      }
+    },
+    {
+      "id": "rollback_wrong_scope",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_scope": "PRODUCT_WEB"
+      }
+    },
+    {
+      "id": "rollback_wrong_source",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_source_sha": "dddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "id": "rollback_wrong_artifact",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "id": "rollback_wrong_destination",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_destination": "synthetic:environment-b"
+      }
+    },
+    {
+      "id": "rollback_wrong_approved_target",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_target_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    {
+      "id": "rollback_expired_at_execution",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_approval_valid_until": 20
+      }
+    },
+    {
+      "id": "rollback_before_release",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED",
+      "override": {
+        "rollback_at": 19
+      }
+    },
+    {
+      "id": "rollback_wrong_restored_destination",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_UNVERIFIED",
+      "override": {
+        "rollback_observed_destination": "synthetic:environment-b"
+      }
+    },
+    {
+      "id": "rollback_stale_restoration_readback",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "HOLD:ROLLBACK_UNVERIFIED",
+      "override": {
+        "rollback_observation_fresh": false
+      }
+    },
+    {
+      "id": "rollback_after_release_expiry_and_stale_observation",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "MODEL_PASS",
+      "override": {
+        "observation_fresh": false,
+        "rollback_at": 40,
+        "rollback_approval_valid_from": 35,
+        "rollback_approval_valid_until": 45
+      },
+      "event_tick": 40
+    },
+    {
+      "id": "rollback_after_bad_observation",
+      "from_state": "OBSERVED",
+      "to_state": "ROLLED_BACK",
+      "expected": "MODEL_PASS",
+      "override": {
+        "observed_artifact_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "observation_fresh": false
+      }
+    },
+    {
+      "id": "invalid_destination",
+      "from_state": "SOURCE_REVIEWED",
+      "to_state": "CI_PASSED",
+      "expected": "HOLD:INVALID_DESTINATION",
+      "override": {},
+      "destination": ""
+    },
+    {
+      "id": "invalid_tick",
+      "from_state": "SOURCE_REVIEWED",
+      "to_state": "CI_PASSED",
+      "expected": "HOLD:INVALID_EVENT_TICK",
+      "override": {},
+      "event_tick": true
     }
-  ]
+  ],
+  "destination": "synthetic:environment-a",
+  "event_tick": 20
 }
