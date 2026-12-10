@@ -18,6 +18,7 @@ from hyperfabric_public.xrpl_offline_rpc_adapter import (
     SyntheticCapture,
     assess_synthetic_account_tx,
     compare_synthetic_page_sources,
+    _reconcile_economic_views,
 )
 
 A = "A" * 64
@@ -511,6 +512,80 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         observed = evaluate(page(item)).transactions[0]
         self.assertEqual(observed.balance_observation_state, "AMBIGUOUS_BALANCE_EVIDENCE")
         self.assertEqual(observed.balance_observations, ())
+
+    def test_economic_reconciliation_references_each_pool_movement_once(self):
+        item = tx()
+        nodes = self._reserve_nodes() + self._reserve_nodes(
+            pool="sim:pool_b", issuer="sim:issuer_b", high=True, prefix=2)
+        item["meta"]["AffectedNodes"] = nodes
+        first = evaluate(page(item)).transactions[0]
+        rec = first.economic_reconciliation
+        self.assertEqual(rec.disposition, "SYNTHETIC_VIEWS_RECONCILED")
+        self.assertEqual(len(first.balance_observations), 4)
+        self.assertEqual(len(rec.pool_balance_links), 4)
+        self.assertEqual(len({(x.ledger_entry_id, x.pool_account, x.asset_identity)
+                              for x in rec.pool_balance_links}), 4)
+        for link in rec.pool_balance_links:
+            match, = [v for v in first.balance_observations
+                      if (v.ledger_entry_id, v.account, v.asset_identity) ==
+                         (link.ledger_entry_id, link.pool_account, link.asset_identity)]
+            self.assertIn(match.delta, ("200", "-2.25"))
+        self.assertEqual(len({x.asset_identity for x in rec.pool_balance_links}), 3)
+        self.assertEqual(rec.reason, "SHARED_ENTRY_REFERENCES_NOT_INDEPENDENT_MOVEMENTS")
+        item["meta"]["AffectedNodes"] = list(reversed(nodes))
+        self.assertEqual(evaluate(page(item)).transactions[0].economic_reconciliation, rec)
+        second = deepcopy(item)
+        second["hash"] = C
+        results = evaluate(page(item, second)).transactions
+        self.assertEqual(len(results), 2)
+        self.assertEqual(results[0].economic_reconciliation, results[1].economic_reconciliation)
+        self.assertNotEqual(results[0].transaction_hash, results[1].transaction_hash)
+
+    def test_economic_reconciliation_does_not_invent_missing_reserve_or_fee_effects(self):
+        item = tx()
+        nodes = self._reserve_nodes()
+        item["meta"]["AffectedNodes"] = nodes[:2]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.economic_reconciliation.disposition, "PARTIAL")
+        self.assertEqual(observed.economic_reconciliation.pool_balance_links, ())
+        self.assertEqual(len(observed.balance_observations), 1)
+        item["meta"]["AffectedNodes"] = nodes + [deepcopy(nodes[2])]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.economic_reconciliation.disposition, "INCONCLUSIVE")
+        self.assertEqual(observed.economic_reconciliation.pool_balance_links, ())
+        item["meta"]["AffectedNodes"] = nodes
+        item["meta"]["TransactionResult"] = "tecPATH_DRY"
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.economic_reconciliation.reason, "NO_REPORTED_AMM_RESERVE_VIEWS")
+        self.assertEqual(observed.economic_reconciliation.pool_balance_links, ())
+        item["validated"] = False
+        self.assertIsNone(evaluate(page(item)).transactions[0].economic_reconciliation)
+
+    def test_economic_reconciliation_falsifies_mismatched_identity_and_quantity(self):
+        item = tx()
+        item["meta"]["AffectedNodes"] = self._reserve_nodes()
+        observed = evaluate(page(item)).transactions[0]
+        balances, reserves = observed.balance_observations, observed.amm_reserves
+        state = observed.balance_observation_state
+        for changed, reason in (
+            (replace(balances[0], delta="201"), "RESERVE_BALANCE_QUANTITY_MISMATCH"),
+            (replace(balances[0], after="1201"), "RESERVE_BALANCE_QUANTITY_MISMATCH"),
+            (replace(balances[0], account="sim:other"), "RESERVE_BALANCE_IDENTITY_MISMATCH"),
+        ):
+            with self.subTest(reason=reason):
+                rec = _reconcile_economic_views(state, (changed, balances[1]), reserves)
+                self.assertEqual((rec.disposition, rec.reason), ("CONFLICT", reason))
+                self.assertEqual(rec.pool_balance_links, ())
+        rec = _reconcile_economic_views(state, balances + (balances[0],), reserves)
+        self.assertEqual(rec.reason, "DUPLICATE_BALANCE_MOVEMENT_KEY")
+        rec = _reconcile_economic_views(state, balances, reserves + reserves)
+        self.assertEqual(rec.reason, "CONTRADICTORY_POOL_VIEW_IDENTITY")
+        rec = _reconcile_economic_views(state, balances[1:], reserves)
+        self.assertEqual(rec.disposition, "PARTIAL")
+        self.assertEqual(rec.pool_balance_links, ())
+        rec = _reconcile_economic_views("PARTIAL_BALANCE_OBSERVATIONS", balances, reserves)
+        self.assertEqual(rec.disposition, "PARTIAL")
+        self.assertEqual(len(rec.pool_balance_links), 2)
 
     def test_amm_ledger_changes_do_not_prove_price_or_trade(self):
         for name in ("AMMDeposit", "AMMWithdraw", "AMMVote"):

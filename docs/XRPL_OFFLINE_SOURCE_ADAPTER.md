@@ -72,6 +72,12 @@ Validated tec failures can still have ledger effects, including fees. The ordina
 
 Protocol sources: [transaction metadata](https://xrpl.org/docs/references/protocol/transactions/metadata), [RippleState](https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/ripplestate), [transaction cost](https://xrpl.org/docs/concepts/transactions/transaction-cost), [tec results](https://xrpl.org/docs/references/protocol/transactions/transaction-results/tec-codes), [common transaction fields](https://xrpl.org/docs/references/protocol/transactions/common-fields), [permission delegation](https://xrpl.org/docs/concepts/accounts/permission-delegation), and [Batch](https://xrpl.org/docs/references/protocol/transactions/types/batch). No historical amendment applicability is inferred.
 
+## Cross-view economic reconciliation
+
+The same transaction assessment now includes an `economic_reconciliation` result. It identifies AMM reserve legs as references to existing amount-bearing `balance_observations`, keyed by ledger-entry ID, pool/holder account and full asset identity, within that transaction's existing hash and ledger anchors. This is a role association, not another quantity-bearing movement. Each linked pair must match exact before/after/delta values and source kind; a repeated pool or movement, identity mismatch or quantity contradiction suppresses reconciled links. Missing evidence yields partial or inconclusive status, and a half-observed pool pair is not promoted to a reconciled pair. Links are deterministically ordered. The same ledger-entry ID in different transactions is NOT the same movement.
+
+This deliberately does not sum the reserve view on top of the account-balance view, the Offer-entry reduction view, or the modeled fee remainder. It does not infer ordered paths, counterparties, completeness of the ledger, profit, conservation across unsupported ledger objects, or actual BITx economic results. A qualified synthetic view is only an internally consistent projection of supplied metadata; page-level contradictions and unverified provenance still apply. Failed or unvalidated records cannot establish successful AMM execution.
+
 ## Reproduce
 
 From the public repository root:

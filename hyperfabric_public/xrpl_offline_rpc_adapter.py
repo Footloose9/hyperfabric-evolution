@@ -97,6 +97,24 @@ class FeeObservation:
 
 
 @dataclass(frozen=True)
+class PoolBalanceLink:
+    """A reference to one existing balance observation, not another movement."""
+    amm_id: str
+    pool_account: str
+    ledger_entry_id: str
+    asset_identity: str
+
+
+@dataclass(frozen=True)
+class EconomicReconciliation:
+    """Within one synthetic transaction only; never global economic completeness."""
+    disposition: str
+    reason: str
+    pool_balance_links: tuple[PoolBalanceLink, ...] = ()
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -118,6 +136,7 @@ class OfflineTransaction:
     balance_observations: tuple[AccountBalanceObservation, ...] = ()
     balance_observation_state: str = "NOT_ESTABLISHED"
     fee_observation: FeeObservation | None = None
+    economic_reconciliation: EconomicReconciliation | None = None
 
 
 @dataclass(frozen=True)
@@ -715,6 +734,69 @@ def _fee_observation(tx, meta, balance_state, balances):
                           declared, payer, str(net), str(net + amount))
 
 
+def _reconcile_economic_views(balance_state, balances, reserves):
+    # Balance observations are the amount-bearing records. Reserve links
+    # merely identify roles of those SAME records within this transaction.
+    # Offer reductions and fee decomposition are different views, not
+    # additional account movements. No route ordering or profit is inferred.
+    def decision(state, reason, links=()):
+        return EconomicReconciliation(state, reason, tuple(links))
+    if balance_state not in ("BOUNDED_BALANCE_OBSERVATIONS", "PARTIAL_BALANCE_OBSERVATIONS"):
+        return decision("INCONCLUSIVE", "BALANCE_EVIDENCE_UNQUALIFIED")
+    if not reserves:
+        return decision("INCONCLUSIVE", "NO_REPORTED_AMM_RESERVE_VIEWS")
+    by_key = {}
+    for movement in balances:
+        key = (movement.ledger_entry_id, movement.account, movement.asset_identity)
+        if key in by_key:
+            return decision("CONFLICT", "DUPLICATE_BALANCE_MOVEMENT_KEY")
+        by_key[key] = movement
+    incomplete = balance_state != "BOUNDED_BALANCE_OBSERVATIONS"
+    links, used, pools, accounts = [], set(), set(), set()
+    for reserve in reserves:
+        if reserve.disposition != "SYNTHETIC_PAIRED_RESERVE_DELTAS":
+            incomplete = True
+            continue
+        if (reserve.amm_id in pools or reserve.pool_account in accounts
+                or reserve.pool_account is None or len(reserve.legs) != 2
+                or len({leg.asset_identity for leg in reserve.legs}) != 2
+                or len({leg.ledger_entry_id for leg in reserve.legs}) != 2):
+            return decision("CONFLICT", "CONTRADICTORY_POOL_VIEW_IDENTITY")
+        pools.add(reserve.amm_id)
+        accounts.add(reserve.pool_account)
+        pending = []
+        for leg in reserve.legs:
+            key = (leg.ledger_entry_id, reserve.pool_account, leg.asset_identity)
+            if key in used:
+                return decision("CONFLICT", "BALANCE_MOVEMENT_REUSED_BY_POOLS")
+            movement = by_key.get(key)
+            if movement is None:
+                # A different identity at this same entry is contradictory;
+                # an absent entry is a gap, not an implied zero balance.
+                if any(k[0] == key[0] for k in by_key):
+                    return decision("CONFLICT", "RESERVE_BALANCE_IDENTITY_MISMATCH")
+                incomplete = True
+                continue
+            expected_kind = ("MODIFIED_ACCOUNT_ROOT" if leg.asset_identity == _NATIVE_KEY
+                             else "MODIFIED_RIPPLESTATE_HOLDER")
+            if (movement.source_kind != expected_kind or movement.before is None
+                    or tuple(Decimal(v) for v in (movement.before, movement.after, movement.delta))
+                    != tuple(Decimal(v) for v in (leg.before, leg.after, leg.delta))):
+                return decision("CONFLICT", "RESERVE_BALANCE_QUANTITY_MISMATCH")
+            pending.append((key, PoolBalanceLink(reserve.amm_id, reserve.pool_account,
+                                                leg.ledger_entry_id, leg.asset_identity)))
+        # Never present half of a pool pair as a reconciled pair.
+        if len(pending) == 2:
+            for key, link in pending:
+                used.add(key)
+                links.append(link)
+    links.sort(key=lambda x: (x.amm_id, x.ledger_entry_id, x.asset_identity, x.pool_account))
+    if incomplete or not links:
+        return decision("PARTIAL", "UNRESOLVED_RESERVE_OR_BALANCE_EVIDENCE", links)
+    return decision("SYNTHETIC_VIEWS_RECONCILED",
+                    "SHARED_ENTRY_REFERENCES_NOT_INDEPENDENT_MOVEMENTS", links)
+
+
 def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> OfflineTransaction:
     # Only retain anchors from structurally accepted entries, including tec.
     if assessment.effect_state == "REFUSE" or not isinstance(entry, dict):
@@ -726,18 +808,21 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     parent = meta.get("ParentBatchID")
     balance_state, balances = ("NOT_ESTABLISHED", ())
     fee = None
+    reserves = (_amm_reserve_observations(meta)
+                if assessment.recorded_outcome == "VALIDATED_SUCCESS" else ())
+    reconciliation = None
     if assessment.recorded_outcome in ("VALIDATED_SUCCESS", "VALIDATED_FAILED"):
         balance_state, balances = _account_balance_observations(meta)
         fee = _fee_observation(tx, meta, balance_state, balances)
+        reconciliation = _reconcile_economic_views(balance_state, balances, reserves)
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
                    offer_reductions=_offer_reductions(meta, assessment.transaction_type)
                    if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
-                   amm_reserves=_amm_reserve_observations(meta)
-                   if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
+                   amm_reserves=reserves,
                    balance_observations=balances, balance_observation_state=balance_state,
-                   fee_observation=fee)
+                   fee_observation=fee, economic_reconciliation=reconciliation)
 
 
 def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:
