@@ -280,13 +280,13 @@ class SyntheticConformance:
         r = self._record(task_id)
         if r.stage != Stage.VERIFIED:
             raise ConformanceError("EVIDENCE_NOT_VERIFIED")
-        self._advance_clock(r, now_tick)
         if r.decision is None or not r.decision[2]:
             raise ConformanceError("EXPLICIT_APPROVAL_REQUIRED")
         if r.receipt is None or r.decision[3:] != (
             r.attempt, r.receipt.event_id, r.receipt.digest
         ):
             raise ConformanceError("APPROVAL_EVIDENCE_BINDING_MISMATCH")
+        self._advance_clock(r, now_tick)
         if now_tick > r.task.expires_tick or (
             r.receipt is not None and now_tick > r.receipt.expires_tick
         ):
