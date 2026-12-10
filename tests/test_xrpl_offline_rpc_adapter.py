@@ -405,6 +405,113 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(reserve.legs[1].delta, "-2.25")
         self.assertEqual(evaluate(page(item)).transactions[0].effect_state, "INCONCLUSIVE")
 
+    def _native_node(self, account, before, after, key):
+        return {"ModifiedNode": {"LedgerEntryType": "AccountRoot", "LedgerIndex": key,
+                "FinalFields": {"Account": account, "Balance": after},
+                "PreviousFields": {"Balance": before}}}
+
+    def test_account_balance_fee_and_failed_transaction_remain_distinct(self):
+        item = tx()
+        item["tx_json"]["Fee"] = "10"
+        item["meta"]["AffectedNodes"] = [
+            self._native_node("sim:sender", "1000", "740", B),
+            self._native_node("sim:receiver", "500", "750", C)]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual([v.delta for v in observed.balance_observations], ["-260", "250"])
+        self.assertEqual(observed.fee_observation.declared_drops, "10")
+        self.assertEqual(observed.fee_observation.rule_payer, "sim:sender")
+        self.assertEqual(observed.fee_observation.modeled_nonfee_drops, "-250")
+        item["meta"]["TransactionResult"] = "tecPATH_DRY"
+        item["meta"]["AffectedNodes"] = [self._native_node("sim:sender", "1000", "990", B)]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.recorded_outcome, "VALIDATED_FAILED")
+        self.assertEqual(observed.balance_observations[0].delta, "-10")
+        self.assertEqual(observed.fee_observation.modeled_nonfee_drops, "0")
+
+    def test_account_balance_fee_special_contexts_withhold_attribution(self):
+        item = tx()
+        item["tx_json"]["Fee"] = "10"
+        item["meta"]["AffectedNodes"] = [self._native_node("sim:sender", "1000", "990", B)]
+        for field, value in (("Delegate", "sim:delegate"), ("Sponsor", "sim:sponsor"),
+                             ("SponsorFlags", 1), ("SponsorSignature", {}),
+                             ("Flags", 1), ("Fee", "0"), ("Fee", True)):
+            with self.subTest(field=field, value=value):
+                changed = deepcopy(item)
+                changed["tx_json"][field] = value
+                observed = evaluate(page(changed)).transactions[0]
+                self.assertEqual(observed.balance_observations[0].delta, "-10")
+                self.assertEqual(observed.fee_observation.disposition, "INCONCLUSIVE")
+                self.assertIsNone(observed.fee_observation.rule_payer)
+        changed = deepcopy(item)
+        changed["meta"]["ParentBatchID"] = C
+        self.assertEqual(evaluate(page(changed)).transactions[0].fee_observation.reason,
+                         "SPECIAL_FEE_PAYER_OR_BATCH_CONTEXT")
+        item["meta"]["TransactionResult"] = "tecINSUFF_FEE"
+        self.assertIsNone(evaluate(page(item)).transactions[0].fee_observation.modeled_nonfee_drops)
+
+    def test_trustline_zero_crossing_preserves_two_distinct_issuers(self):
+        item = tx()
+        line = self._reserve_nodes()[2]
+        fields = line["ModifiedNode"]
+        fields["PreviousFields"]["Balance"]["value"] = "2.5"
+        fields["FinalFields"]["Balance"]["value"] = "-3.25"
+        item["meta"]["AffectedNodes"] = [line]
+        observed = evaluate(page(item)).transactions[0].balance_observations
+        self.assertEqual(len(observed), 2)
+        a, b = observed
+        self.assertEqual((a.account, a.delta), ("sim:pool_a", "-2.5"))
+        self.assertEqual((b.account, b.delta), ("sim:issuer_a", "3.25"))
+        self.assertTrue(a.asset_identity.endswith(":sim:issuer_a"))
+        self.assertTrue(b.asset_identity.endswith(":sim:pool_a"))
+        self.assertNotEqual(a.asset_identity, b.asset_identity)
+        from decimal import localcontext
+        with localcontext() as ctx:
+            ctx.prec = 2
+            self.assertEqual(evaluate(page(item)).transactions[0].balance_observations, observed)
+
+    def test_account_balance_missing_and_duplicate_evidence_abstains(self):
+        item = tx()
+        node = self._native_node("sim:sender", "1000", "990", B)
+        for nodes in ([node, deepcopy(node)],
+                      [node, self._native_node("sim:sender", "1000", "990", C)],
+                      [node, self._native_node("sim:receiver", True, "10", C)]):
+            item["meta"]["AffectedNodes"] = nodes
+            observed = evaluate(page(item)).transactions[0]
+            self.assertEqual(observed.balance_observation_state, "AMBIGUOUS_BALANCE_EVIDENCE")
+            self.assertEqual(observed.balance_observations, ())
+        item["meta"]["AffectedNodes"] = [{"CreatedNode": {"LedgerEntryType": "AccountRoot",
+            "LedgerIndex": C, "NewFields": {"Account": "sim:receiver", "Balance": "250"}}}]
+        observed = evaluate(page(item)).transactions[0].balance_observations[0]
+        self.assertIsNone(observed.before)
+        self.assertEqual((observed.source_kind, observed.delta), ("CREATED_ACCOUNT_ROOT", "250"))
+        item["validated"] = False
+        self.assertEqual(evaluate(page(item)).transactions[0].balance_observations, ())
+
+    def test_balance_lifecycle_collision_cannot_qualify_fee_or_delta(self):
+        item = tx()
+        item["tx_json"]["Fee"] = "10"
+        sender = self._native_node("sim:sender", "1000", "990", B)
+        deleted = {"DeletedNode": {"LedgerEntryType": "AccountRoot", "LedgerIndex": C,
+                   "FinalFields": {"Account": "sim:sender", "Balance": "990"}}}
+        item["meta"]["AffectedNodes"] = [sender, deleted]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.balance_observation_state, "AMBIGUOUS_BALANCE_EVIDENCE")
+        self.assertEqual(observed.balance_observations, ())
+        self.assertIsNone(observed.fee_observation.modeled_nonfee_drops)
+        deleted["DeletedNode"]["FinalFields"]["Account"] = "sim:other"
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.balance_observation_state, "PARTIAL_BALANCE_OBSERVATIONS")
+        self.assertEqual(observed.balance_observations[0].delta, "-10")
+        self.assertEqual(observed.fee_observation.reason, "BALANCE_EVIDENCE_UNQUALIFIED")
+        line = self._reserve_nodes()[2]
+        second = deepcopy(line)
+        second["ModifiedNode"]["LedgerIndex"] = C
+        second["ModifiedNode"]["PreviousFields"] = {}
+        item["meta"]["AffectedNodes"] = [line, second]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.balance_observation_state, "AMBIGUOUS_BALANCE_EVIDENCE")
+        self.assertEqual(observed.balance_observations, ())
+
     def test_amm_ledger_changes_do_not_prove_price_or_trade(self):
         for name in ("AMMDeposit", "AMMWithdraw", "AMMVote"):
             with self.subTest(name=name):
