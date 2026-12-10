@@ -313,6 +313,98 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(t.effect_state, "NO_FILL_CLAIM")
         self.assertIn("CANCELLATION", t.reason)
 
+    def _reserve_nodes(self, *, pool="sim:pool_a", issuer="sim:issuer_a",
+                       high=False, prefix=1):
+        ids = [f"{prefix * 10 + n:064X}" for n in range(3)]
+        low, high_account = (issuer, pool) if high else (pool, issuer)
+        balance = lambda amount: {"currency": "USD",
+            "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+            "value": ("-" if high else "") + amount}
+        return [
+            {"ModifiedNode": {"LedgerEntryType": "AMM", "LedgerIndex": ids[0],
+                "FinalFields": {"Account": pool, "Asset": {"currency": "XRP"},
+                                "Asset2": {"currency": "USD", "issuer": issuer}},
+                "PreviousFields": {}}},
+            {"ModifiedNode": {"LedgerEntryType": "AccountRoot", "LedgerIndex": ids[1],
+                "FinalFields": {"Account": pool, "AMMID": ids[0], "Balance": "1200"},
+                "PreviousFields": {"Balance": "1000"}}},
+            {"ModifiedNode": {"LedgerEntryType": "RippleState", "LedgerIndex": ids[2],
+                "FinalFields": {"LowLimit": {"currency": "USD", "issuer": low, "value": "0"},
+                                "HighLimit": {"currency": "USD", "issuer": high_account, "value": "0"},
+                                "Flags": 0x01000000, "Balance": balance("8.25")},
+                "PreviousFields": {"Balance": balance("10.50")}}},
+        ]
+
+    def test_amm_reserve_reconstruction_preserves_low_high_and_issuer_identity(self):
+        item = tx(tx_type="Payment")
+        item["meta"]["AffectedNodes"] = self._reserve_nodes() + self._reserve_nodes(
+            pool="sim:pool_b", issuer="sim:issuer_b", high=True, prefix=2)
+        observed = evaluate(page(item)).transactions[0].amm_reserves
+        self.assertEqual(len(observed), 2)
+        for pool in observed:
+            self.assertEqual(pool.disposition, "SYNTHETIC_PAIRED_RESERVE_DELTAS")
+            native, issued = pool.legs
+            self.assertEqual(native.asset_identity, "xrpl:synthetic:native:XRP")
+            self.assertEqual(native.delta, "200")
+            self.assertEqual(Decimal(issued.delta), Decimal("-2.25"))
+            self.assertEqual(pool.reason, "RESERVE_CHANGE_NOT_TRADE_OR_PRICE_PROOF")
+        self.assertNotEqual(observed[0].legs[1].asset_identity,
+                            observed[1].legs[1].asset_identity)
+        self.assertTrue(observed[0].legs[1].asset_identity.endswith(":sim:issuer_a"))
+        self.assertTrue(observed[1].legs[1].asset_identity.endswith(":sim:issuer_b"))
+        from decimal import localcontext
+        with localcontext() as ctx:
+            ctx.prec = 2
+            self.assertEqual(evaluate(page(item)).transactions[0].amm_reserves,
+                             observed)
+
+    def test_amm_reserve_missing_or_contradictory_evidence_never_infers_zero(self):
+        item = tx()
+        base = self._reserve_nodes()
+        variants = [base[:2], base + [deepcopy(base[2])]]
+        for field, value in (("AMMID", C), ("Account", "sim:other")):
+            changed = deepcopy(base)
+            changed[1]["ModifiedNode"]["FinalFields"][field] = value
+            variants.append(changed)
+        for field, value in (("Flags", 0), ("Flags", True)):
+            changed = deepcopy(base)
+            changed[2]["ModifiedNode"]["FinalFields"][field] = value
+            variants.append(changed)
+        for value in ({"currency": "USD", "issuer": "sim:issuer_a", "value": "8"},
+                      {"currency": "USD", "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji", "value": "-8"},
+                      {"currency": "EUR", "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji", "value": "8"}):
+            changed = deepcopy(base)
+            changed[2]["ModifiedNode"]["FinalFields"]["Balance"] = value
+            variants.append(changed)
+        changed = deepcopy(base)
+        changed[2]["ModifiedNode"]["FinalFields"]["HighLimit"]["issuer"] = "sim:issuer_b"
+        variants.append(changed)
+        for i, nodes in enumerate(variants):
+            with self.subTest(case=i):
+                item["meta"]["AffectedNodes"] = nodes
+                reserve, = evaluate(page(item)).transactions[0].amm_reserves
+                self.assertEqual(reserve.disposition, "INCONCLUSIVE")
+                self.assertEqual(reserve.legs, ())
+        item["meta"]["AffectedNodes"] = base
+        item["meta"]["TransactionResult"] = "tecPATH_DRY"
+        self.assertEqual(evaluate(page(item)).transactions[0].amm_reserves, ())
+
+    def test_amm_two_issued_reserves_use_separate_full_asset_keys(self):
+        item = tx(tx_type="AMMDeposit", delivered=None)
+        nodes = self._reserve_nodes()
+        nodes[0]["ModifiedNode"]["FinalFields"]["Asset"] = {
+            "currency": "USD", "issuer": "sim:issuer_b"}
+        second = self._reserve_nodes(issuer="sim:issuer_b", high=True, prefix=3)[2]
+        nodes = [nodes[0], second, nodes[2]]
+        item["meta"]["AffectedNodes"] = nodes
+        reserve, = evaluate(page(item)).transactions[0].amm_reserves
+        self.assertEqual(reserve.disposition, "SYNTHETIC_PAIRED_RESERVE_DELTAS")
+        self.assertTrue(reserve.legs[0].asset_identity.endswith(":sim:issuer_b"))
+        self.assertTrue(reserve.legs[1].asset_identity.endswith(":sim:issuer_a"))
+        self.assertEqual(reserve.legs[0].delta, "-2.25")
+        self.assertEqual(reserve.legs[1].delta, "-2.25")
+        self.assertEqual(evaluate(page(item)).transactions[0].effect_state, "INCONCLUSIVE")
+
     def test_amm_ledger_changes_do_not_prove_price_or_trade(self):
         for name in ("AMMDeposit", "AMMWithdraw", "AMMVote"):
             with self.subTest(name=name):

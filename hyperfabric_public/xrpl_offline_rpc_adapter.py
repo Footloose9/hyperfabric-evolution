@@ -53,6 +53,26 @@ class OfferReductionObservation:
 
 
 @dataclass(frozen=True)
+class ReserveLegObservation:
+    asset_identity: str
+    ledger_entry_id: str
+    before: str
+    after: str
+    delta: str
+
+
+@dataclass(frozen=True)
+class AMMReserveObservation:
+    """Synthetic paired reserve deltas, not route or execution attribution."""
+    amm_id: str
+    pool_account: str | None
+    disposition: str
+    reason: str
+    legs: tuple[ReserveLegObservation, ...] = ()
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -70,6 +90,7 @@ class OfflineTransaction:
     parent_batch_id: str | None = None
     declared_inner_count: int | None = None
     offer_reductions: tuple[OfferReductionObservation, ...] = ()
+    amm_reserves: tuple[AMMReserveObservation, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -359,6 +380,167 @@ def _offer_reductions(meta: dict, tx_type: str) -> tuple[OfferReductionObservati
     return tuple(observations)
 
 
+_NATIVE_KEY = "xrpl:synthetic:native:XRP"
+_NEUTRAL_BALANCE_ISSUER = "rrrrrrrrrrrrrrrrrrrrBZbvji"  # Public protocol ACCOUNT_ONE.
+_AMM_NODE_FLAG = 0x01000000
+
+
+def _pool_asset(asset):
+    if asset == {"currency": "XRP"}:
+        return _NATIVE_KEY
+    if not isinstance(asset, dict) or set(asset) != {"currency", "issuer"}:
+        return None
+    parsed = _delivered(dict(asset, value="1"))
+    return parsed[0] if parsed else None
+
+
+def _valid_hex(value):
+    return isinstance(value, str) and _HEX64.fullmatch(value) is not None
+
+
+def _reserve_leg(asset, node_id, before, after):
+    if before is None or after is None:
+        return None
+    with localcontext(Context(prec=220)):
+        delta = Decimal(after) - Decimal(before)
+    if not delta:
+        return None
+    return ReserveLegObservation(asset, node_id, before, after, format(delta, "f"))
+
+
+def _issued_reserve(value, currency, pool_is_low):
+    # RippleState.Balance is from the low account's perspective; its issuer
+    # field is neutral, NOT the token's issuing account.
+    if not isinstance(value, dict) or set(value) != {"currency", "issuer", "value"}:
+        return None
+    if (canonical_issued_currency(value["currency"], allow_lowercase_hex=True) != currency
+            or value["issuer"] != _NEUTRAL_BALANCE_ISSUER):
+        return None
+    amount = value["value"]
+    if not isinstance(amount, str):
+        return None
+    if pool_is_low:
+        positive = amount
+    else:
+        if not amount.startswith("-"):
+            return None
+        positive = amount[1:]
+    return positive if _positive_decimal(positive, integer=False) else None
+
+
+def _amm_reserve_observations(meta):
+    # Narrow subset: explicit modified AMM entry AND both modified reserve
+    # nodes in the same metadata. Missing nodes are not zero or unchanged.
+    nodes = []
+    seen = set()
+    ambiguous = False
+    for wrapper in meta.get("AffectedNodes", []):
+        if not isinstance(wrapper, dict) or len(wrapper) != 1:
+            ambiguous = True
+            continue
+        action, node = next(iter(wrapper.items()))
+        if not isinstance(node, dict):
+            ambiguous = True
+            continue
+        if node.get("LedgerEntryType") not in ("AMM", "AccountRoot", "RippleState"):
+            continue
+        key = node.get("LedgerIndex")
+        if not _valid_hex(key):
+            ambiguous = True
+            continue
+        key = key.upper()
+        if key in seen:
+            ambiguous = True
+        seen.add(key)
+        nodes.append((action, key, node))
+    output = []
+    for action, key, node in nodes:
+        if node.get("LedgerEntryType") != "AMM":
+            continue
+        final, previous = node.get("FinalFields"), node.get("PreviousFields", {})
+        pool = final.get("Account") if isinstance(final, dict) else None
+        pool = pool if isinstance(pool, str) and _SIM.fullmatch(pool) else None
+        def unknown(reason):
+            return AMMReserveObservation(key, pool, "INCONCLUSIVE", reason)
+        if ambiguous:
+            output.append(unknown("AMBIGUOUS_RESERVE_NODE_SET"))
+            continue
+        if action != "ModifiedNode" or pool is None or not isinstance(previous, dict):
+            output.append(unknown("UNQUALIFIED_AMM_ANCHOR"))
+            continue
+        pair = (_pool_asset(final.get("Asset")), _pool_asset(final.get("Asset2")))
+        if (None in pair or pair[0] == pair[1]
+                or any(field in previous for field in ("Account", "Asset", "Asset2"))):
+            output.append(unknown("UNQUALIFIED_AMM_ASSET_PAIR"))
+            continue
+        # Two distinct AMM anchors cannot both identify the same pool account.
+        if sum(1 for _, _, candidate in nodes
+               if candidate.get("LedgerEntryType") == "AMM"
+               and isinstance(candidate.get("FinalFields"), dict)
+               and candidate["FinalFields"].get("Account") == pool) != 1:
+            output.append(unknown("AMBIGUOUS_AMM_ACCOUNT"))
+            continue
+        legs = []
+        for asset in pair:
+            candidates = []
+            if asset == _NATIVE_KEY:
+                for kind, entry_id, reserve in nodes:
+                    fields = reserve.get("FinalFields")
+                    if reserve.get("LedgerEntryType") != "AccountRoot" or not isinstance(fields, dict):
+                        continue
+                    ammid = fields.get("AMMID")
+                    if fields.get("Account") != pool and not (
+                            _valid_hex(ammid) and ammid.upper() == key):
+                        continue
+                    prev = reserve.get("PreviousFields")
+                    if (kind != "ModifiedNode" or fields.get("Account") != pool
+                            or not _valid_hex(ammid) or ammid.upper() != key
+                            or not isinstance(prev, dict)
+                            or any(f in prev for f in ("AMMID", "Account"))):
+                        candidates.append(None)
+                        continue
+                    before, after = _delivered(prev.get("Balance")), _delivered(fields.get("Balance"))
+                    candidates.append(_reserve_leg(asset, entry_id, before[1], after[1])
+                                      if before and after and before[0] == after[0] == asset else None)
+            else:
+                _, _, _, currency, issuer = asset.split(":", 4)
+                for kind, entry_id, reserve in nodes:
+                    fields = reserve.get("FinalFields")
+                    if reserve.get("LedgerEntryType") != "RippleState" or not isinstance(fields, dict):
+                        continue
+                    low, high = fields.get("LowLimit"), fields.get("HighLimit")
+                    if not isinstance(low, dict) or not isinstance(high, dict):
+                        continue
+                    endpoints = (low.get("issuer"), high.get("issuer"))
+                    if endpoints not in ((pool, issuer), (issuer, pool)):
+                        continue
+                    currencies = tuple(canonical_issued_currency(limit.get("currency"),
+                                       allow_lowercase_hex=True) for limit in (low, high))
+                    if currency not in currencies:
+                        continue
+                    flags, prev = fields.get("Flags"), reserve.get("PreviousFields")
+                    if (kind != "ModifiedNode" or currencies != (currency, currency)
+                            or type(flags) is not int or not 0 <= flags <= 0xFFFFFFFF
+                            or not flags & _AMM_NODE_FLAG or not isinstance(prev, dict)
+                            or any(f in prev for f in ("LowLimit", "HighLimit", "Flags"))):
+                        candidates.append(None)
+                        continue
+                    pool_is_low = endpoints[0] == pool
+                    before = _issued_reserve(prev.get("Balance"), currency, pool_is_low)
+                    after = _issued_reserve(fields.get("Balance"), currency, pool_is_low)
+                    candidates.append(_reserve_leg(asset, entry_id, before, after))
+            if len(candidates) != 1 or candidates[0] is None:
+                break
+            legs.append(candidates[0])
+        if len(legs) != 2 or legs[0].ledger_entry_id == legs[1].ledger_entry_id:
+            output.append(unknown("MISSING_OR_CONTRADICTORY_RESERVE_LEGS"))
+            continue
+        output.append(AMMReserveObservation(
+            key, pool, "SYNTHETIC_PAIRED_RESERVE_DELTAS",
+            "RESERVE_CHANGE_NOT_TRADE_OR_PRICE_PROOF", tuple(legs)))
+    return tuple(output)
+
+
 def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> OfflineTransaction:
     # Only retain anchors from structurally accepted entries, including tec.
     if assessment.effect_state == "REFUSE" or not isinstance(entry, dict):
@@ -372,6 +554,8 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
                    offer_reductions=_offer_reductions(meta, assessment.transaction_type)
+                   if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
+                   amm_reserves=_amm_reserve_observations(meta)
                    if assessment.recorded_outcome == "VALIDATED_SUCCESS" else ())
 
 
