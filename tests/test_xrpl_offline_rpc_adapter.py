@@ -669,6 +669,149 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                          "ACCOUNT_SETTING_EVIDENCE_AMBIGUOUS")
         self.assertIsNone(evaluate(page(tx())).transactions[0].account_setting_observation)
 
+    def _trust_setting_item(self, command=0x00010000, side="LOW",
+                            prior=0x00030000, final=0x00070000):
+        item = tx(tx_type="TrustSet", delivered=None)
+        actor, peer = "sim:z_actor", "sim:a_peer"
+        low, high = (actor, peer) if side == "LOW" else (peer, actor)
+        item["tx_json"] = {
+            "TransactionType": "TrustSet", "Account": actor, "Flags": command,
+            "Fee": "10", "LimitAmount": {"currency": "USD", "issuer": peer, "value": "100"},
+        }
+        root = self._native_node(actor, "1000", "990", B)
+        root["ModifiedNode"]["FinalFields"]["Flags"] = 0x00040000
+        line = {"ModifiedNode": {"LedgerEntryType": "RippleState", "LedgerIndex": C,
+                "PreviousFields": {"Flags": prior},
+                "FinalFields": {"Flags": final,
+                    "LowLimit": {"currency": "USD", "issuer": low, "value": "100"},
+                    "HighLimit": {"currency": "USD", "issuer": high, "value": "100"},
+                    "Balance": {"currency": "USD", "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji",
+                                "value": "0"}}}}
+        item["meta"]["AffectedNodes"] = [root, line]
+        return item
+
+    def test_trust_setting_side_masks_and_directional_identity(self):
+        for command, name, masks, enable in (
+            (0x00010000, "AUTHORIZE", (0x00040000, 0x00080000), True),
+            (0x00020000, "NO_RIPPLE", (0x00100000, 0x00200000), True),
+            (0x00040000, "NO_RIPPLE", (0x00100000, 0x00200000), False),
+            (0x00100000, "FREEZE", (0x00400000, 0x00800000), True),
+            (0x00200000, "FREEZE", (0x00400000, 0x00800000), False),
+        ):
+            for index, side in enumerate(("LOW", "HIGH")):
+                with self.subTest(command=command, side=side):
+                    mask, other = masks[index], masks[1-index]
+                    prior, final = ((0x30000 | other, 0x30000 | other | mask)
+                                    if enable else (0x30000 | other | mask, 0x30000 | other))
+                    item = self._trust_setting_item(command | 0x80000000, side, prior, final)
+                    obs = evaluate(page(item)).transactions[0]
+                    result = obs.trust_line_setting_observation
+                    self.assertEqual(result.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+                    self.assertEqual((result.actor, result.counterparty, result.side, result.setting),
+                                     ("sim:z_actor", "sim:a_peer", side, name))
+                    self.assertEqual((result.ledger_entry_id, result.currency,
+                                      result.before_flags, result.after_flags), (C, "USD", prior, final))
+                    self.assertEqual(result.low_account, "sim:z_actor" if side == "LOW" else "sim:a_peer")
+                    self.assertEqual(result.issuer_asset_identity,
+                                     None if name == "NO_RIPPLE" else "xrpl:synthetic:issued:USD:sim:z_actor")
+                    self.assertEqual(obs.effect_state, "INCONCLUSIVE")
+                    self.assertEqual(len(obs.balance_observations), 1)
+                    item["meta"]["AffectedNodes"].reverse()
+                    self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation, result)
+
+    def test_trust_setting_wrong_side_unrelated_bits_and_noop(self):
+        for side, prior, final, reason in (
+            ("LOW", 0x30000, 0xB0000, "TRUST_SETTING_STATE_CONTRADICTION"),
+            ("HIGH", 0x30000, 0x70000, "TRUST_SETTING_STATE_CONTRADICTION"),
+            ("LOW", 0x30000, 0x60000, "TRUST_SETTING_STATE_CONTRADICTION"),
+            ("LOW", 0x70000, 0x70000, "NO_EXPLICIT_TRUST_SETTING_TRANSITION"),
+        ):
+            got = evaluate(page(self._trust_setting_item(side=side, prior=prior, final=final))).transactions[0].trust_line_setting_observation
+            self.assertEqual(got.reason, reason)
+            self.assertIsNone(got.actor)
+            self.assertIsNone(got.issuer_asset_identity)
+
+    def test_trust_setting_counterparty_currency_and_limit_must_match(self):
+        for field, value in (("issuer", "sim:other"), ("currency", "EUR"), ("value", "101")):
+            item = self._trust_setting_item()
+            item["tx_json"]["LimitAmount"][field] = value
+            result = evaluate(page(item)).transactions[0].trust_line_setting_observation
+            self.assertEqual(result.disposition, "INCONCLUSIVE")
+            self.assertIsNone(result.ledger_entry_id)
+        item = self._trust_setting_item()
+        item["tx_json"]["LimitAmount"]["issuer"] = item["tx_json"]["Account"]
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUSTSET_LIMIT_OR_COUNTERPARTY_UNQUALIFIED")
+        item = self._trust_setting_item()
+        item["tx_json"]["LimitAmount"]["value"] = "100.0"
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.disposition,
+                         "SYNTHETIC_TRUST_SETTING_TRANSITION")
+
+    def test_trust_setting_root_and_balance_preconditions(self):
+        item = self._trust_setting_item()
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Flags"] = 0
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_AUTH_REQUIREAUTH_NOT_REPORTED")
+        item = self._trust_setting_item(0x00100000, prior=0x30000, final=0x430000)
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Flags"] = 0x00200000
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_FREEZE_NOFREEZE_CONTEXT_UNQUALIFIED")
+        for side, final, balance in (("LOW", 0x130000, "-1"), ("HIGH", 0x230000, "1")):
+            item = self._trust_setting_item(0x00020000, side, 0x30000, final)
+            item["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"]["Balance"]["value"] = balance
+            self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                             "TRUST_NORIPPLE_NEGATIVE_ACTOR_BALANCE")
+        item = self._trust_setting_item()
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Balance"] = "989"
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_SETTING_FEE_ONLY_CONTEXT_UNQUALIFIED")
+
+    def test_trust_setting_refuses_unsupported_flags_and_lifecycle(self):
+        for command in (0x00400000, 0x00800000, 0x00030000, 0, True, 2**32):
+            item = self._trust_setting_item(command)
+            got = evaluate(page(item)).transactions[0].trust_line_setting_observation
+            self.assertEqual(got.disposition, "INCONCLUSIVE")
+        for prior, final in ((True, 0x70000), (0x30000, 2**32),
+                              (0x1030000, 0x1070000), (0x2030000, 0x2070000)):
+            item = self._trust_setting_item(prior=prior, final=final)
+            self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                             "TRUST_SETTING_LINE_STATE_UNQUALIFIED")
+        item = self._trust_setting_item()
+        item["meta"]["AffectedNodes"][1]["ModifiedNode"]["PreviousFields"]["Balance"] = {
+            "currency": "USD", "issuer": "rrrrrrrrrrrrrrrrrrrrBZbvji", "value": "1"}
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_SETTING_NOT_FLAG_ONLY")
+        item = self._trust_setting_item()
+        line = item["meta"]["AffectedNodes"][1].pop("ModifiedNode")
+        line["NewFields"] = line.pop("FinalFields")
+        del line["PreviousFields"]
+        item["meta"]["AffectedNodes"][1]["CreatedNode"] = line
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.disposition,
+                         "INCONCLUSIVE")
+
+    def test_trust_setting_fails_closed_on_outcome_context_and_duplicates(self):
+        for field, value in (("QualityIn", 1), ("Delegate", "sim:delegate"), ("FutureMode", 1)):
+            item = self._trust_setting_item()
+            item["tx_json"][field] = value
+            self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                             "UNSUPPORTED_TRUSTSET_CONTEXT")
+        item = self._trust_setting_item()
+        item["meta"]["ParentBatchID"] = "D" * 64
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "UNSUPPORTED_TRUSTSET_CONTEXT")
+        item = self._trust_setting_item()
+        item["meta"]["TransactionResult"] = "tecNO_PERMISSION"
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_SETTING_REQUIRES_SUCCESS")
+        item = self._trust_setting_item()
+        item["validated"] = False
+        self.assertIsNone(evaluate(page(item)).transactions[0].trust_line_setting_observation)
+        item = self._trust_setting_item()
+        item["meta"]["AffectedNodes"].append(deepcopy(item["meta"]["AffectedNodes"][1]))
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_SETTING_EVIDENCE_AMBIGUOUS")
+        self.assertIsNone(evaluate(page(tx())).transactions[0].trust_line_setting_observation)
+
     def test_account_balance_fee_and_failed_transaction_remain_distinct(self):
         item = tx()
         item["tx_json"]["Fee"] = "10"
