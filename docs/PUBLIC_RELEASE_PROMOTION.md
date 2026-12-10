@@ -34,6 +34,12 @@ The following names describe evidence maturity, **not automatic commands**. Each
 
 `HOLD` and `UNKNOWN` are **decision outcomes**, not fictitious successful states. A failed stage cannot be skipped by asserting a later one. A rollback that was requested but not independently observed is **ROLLBACK_UNVERIFIED**, not `ROLLED_BACK`.
 
+### Fictional model timing and recovery semantics
+
+The maintained offline model binds the selected destination through staging, promotion, release, observation and rollback. Its purely fabricated integer event ordinals are explicit inputs, not wall-clock time or an automated scheduler. An approval window is half-open: valid_from <= event < valid_until. Promotion is checked at its event; release is checked at its recorded execution event. Later observation or recovery does not require renewing historical release approval. All dates, identities and receipts in fixtures are fictional; their equality checks never authenticate a real approver.
+
+Rollback needs a distinct, verified-in-model approval receipt bound to the release class, original source and artifact, destination and exact known-good target, valid at the rollback execution event. Successful restoration requires fresh target/destination readback. Stale or mismatched observations of the original deployment do not themselves veto independently authorized recovery. This is an evidence transition model, not an instruction to execute rollback or a guarantee that a rollback target is safe. The model assumes its supplied receipt verification flags and event ordinals; real systems must obtain those facts independently.
+
 ### Class-specific approval and state transitions
 
 For public Pages, the *reviewed GitHub merge* and existing branch/repository policy define the public publication path. A separately governed product or wallet **cannot inherit** that authorization. Its approver must be authenticated under that product's own policy; the approval receipt must bind selected source, artifact digest, destination, scope and expiry. A human-readable boolean in a public example does not prove authenticated authorization.
@@ -52,7 +58,8 @@ A wallet build introduces further independent obligations: provenance-checked so
 | Missing wallet custody/signing qualification | `HOLD:WALLET_SIGNER_NOT_QUALIFIED` |
 | Deployed bytes differ from expected artifact | `HOLD:OBSERVATION_MISMATCH` |
 | Observation expired or unavailable | `HOLD:OBSERVATION_STALE` |
-| Rollback failed or restored the wrong target | `HOLD:ROLLBACK_UNVERIFIED` |
+| Rollback approval missing, expired or bound to wrong source/artifact/destination/target | `HOLD:ROLLBACK_APPROVAL_NOT_QUALIFIED` |
+| Rollback failed, stale restoration evidence, or wrong target/destination | `HOLD:ROLLBACK_UNVERIFIED` |
 | Illegal lifecycle jump or unknown release class | `HOLD:INVALID_TRANSITION` or `HOLD:UNKNOWN_RELEASE_CLASS` |
 
 See [fabricated offline cases](../tests/fixtures/release_promotion_cases.json) and the [pure unittest model](../tests/test_release_promotion_contract.py). All model inputs are deliberately invented; a `MODEL_PASS` result means **only** that an invented scenario meets its documented assumptions. It **never** means a real person approved a release, that a signature/issuer is authenticated, or that any release occurred.
