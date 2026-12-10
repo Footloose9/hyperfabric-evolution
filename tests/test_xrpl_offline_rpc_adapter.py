@@ -271,6 +271,101 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(t.effect_state, "INCONCLUSIVE")
         self.assertIn("NOT_INNER_SUCCESS", t.reason)
 
+    def test_batch_receipt_linkage_preserves_inner_failure_and_partial_capture(self):
+        outer = tx(tx_type="Batch", delivered=None)
+        outer["tx_json"]["RawTransactions"] = [
+            {"RawTransaction": {"TransactionType": "Payment"}},
+            {"RawTransaction": {"TransactionType": "Payment"}},
+        ]
+        outer["meta"]["TransactionIndex"] = 4
+        child = tx(transaction_hash=C, result="tecPATH_DRY", delivered=None)
+        child["meta"].update(ParentBatchID=A.lower(), TransactionIndex=5)
+        # account_tx ordering need not be ledger execution order.
+        result = evaluate(page(child, outer, marker={"opaque": "more"}))
+        self.assertEqual(result.disposition, "SIMULATED_PAGE_OBSERVATION")
+        self.assertEqual(result.transactions[0].recorded_outcome, "VALIDATED_FAILED")
+        self.assertEqual(result.transactions[0].parent_batch_id, A)
+        self.assertEqual(result.transactions[1].declared_inner_count, 2)
+        link, = result.batch_receipts
+        self.assertEqual(link.parent_hash, A)
+        self.assertEqual(link.child_hashes, (C,))
+        self.assertEqual(link.disposition, "LINKED_SYNTHETIC_RECEIPTS")
+        self.assertEqual(link.reason, "NOT_COMPLETE_BATCH_OR_MEMBERSHIP_PROOF")
+        self.assertEqual(result.pagination, "MARKER_PRESENT_PARTIAL")
+
+    def test_batch_missing_parent_or_order_is_not_membership_proof(self):
+        child = tx(transaction_hash=C)
+        child["meta"]["ParentBatchID"] = A
+        missing = evaluate(page(child))
+        self.assertEqual(missing.batch_receipts[0].reason, "PARENT_NOT_IN_CAPTURE")
+        outer = tx(tx_type="Batch", delivered=None)
+        outer["tx_json"]["RawTransactions"] = [{}, {}]
+        incomplete = evaluate(page(outer, child))
+        self.assertEqual(incomplete.batch_receipts[0].reason,
+                         "TRANSACTION_ORDER_NOT_ESTABLISHED")
+
+    def test_batch_contradictory_links_are_inconclusive(self):
+        outer = tx(tx_type="Batch", delivered=None)
+        outer["tx_json"]["RawTransactions"] = [{}, {}]
+        outer["meta"]["TransactionIndex"] = 4
+        child = tx(transaction_hash=C)
+        child["meta"].update(ParentBatchID=A, TransactionIndex=5)
+        for variant, reason in (
+            ({"ledger_hash": "D" * 64}, "PARENT_CHILD_LEDGER_MISMATCH"),
+            ({"ledger_index": 12}, "PARENT_CHILD_LEDGER_MISMATCH"),
+        ):
+            with self.subTest(variant=variant):
+                changed = deepcopy(child)
+                changed.update(variant)
+                result = evaluate(page(outer, changed))
+                self.assertEqual(result.reason, "CONTRADICTORY_BATCH_RECEIPT_LINK")
+                self.assertEqual(result.batch_receipts[0].reason, reason)
+        for index in (0, 4):
+            changed = deepcopy(child)
+            changed["meta"]["TransactionIndex"] = index
+            result = evaluate(page(outer, changed))
+            self.assertEqual(result.batch_receipts[0].reason,
+                             "CONTRADICTORY_RECEIPT_ORDER")
+        ordinary = tx()
+        ordinary["meta"]["TransactionIndex"] = 4
+        self.assertEqual(evaluate(page(ordinary, child)).batch_receipts[0].reason,
+                         "PARENT_IS_NOT_BATCH")
+        failed = deepcopy(outer)
+        failed["meta"]["TransactionResult"] = "tecFAILED"
+        self.assertEqual(evaluate(page(failed, child)).batch_receipts[0].reason,
+                         "PARENT_NOT_SUCCESSFUL")
+        duplicate_order = deepcopy(child)
+        duplicate_order["hash"] = "D" * 64
+        self.assertEqual(evaluate(page(outer, child, duplicate_order)).batch_receipts[0].reason,
+                         "CONTRADICTORY_RECEIPT_ORDER")
+        extra = deepcopy(child)
+        extra["hash"] = "E" * 64
+        extra["meta"]["TransactionIndex"] = 7
+        duplicate_order["meta"]["TransactionIndex"] = 6
+        self.assertEqual(evaluate(page(outer, child, duplicate_order, extra)).batch_receipts[0].reason,
+                         "RECEIPT_COUNT_EXCEEDS_DECLARATION")
+
+    def test_malformed_batch_receipt_anchors_refused(self):
+        for field, values in (("ParentBatchID", (None, "bad", A, True)),
+                              ("TransactionIndex", (None, -1, True, 1.0, 2**32))):
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    item = tx()
+                    item["meta"][field] = value
+                    result = evaluate(page(item))
+                    self.assertEqual(result.disposition, "INCONCLUSIVE")
+                    self.assertEqual(result.transactions[0].effect_state, "REFUSE")
+
+    def test_parent_batch_hash_case_only_does_not_create_conflict(self):
+        one = tx(transaction_hash=C)
+        one["meta"].update(ParentBatchID=A, TransactionIndex=5)
+        two = deepcopy(one)
+        two["meta"]["ParentBatchID"] = A.lower()
+        self.assertEqual(compare_synthetic_page_sources(
+            evaluate(page(one)),
+            evaluate(page(two), source=replace(SOURCE, provider="sim:provider_beta"))),
+            "MATCHING_SYNTHETIC_CLAIMS_NOT_ATTESTED")
+
     def test_malformed_batch_refused_without_execution_claim(self):
         for raw_inners in ([], [{}], [None] * 9, "bad"):
             with self.subTest(inner=raw_inners):

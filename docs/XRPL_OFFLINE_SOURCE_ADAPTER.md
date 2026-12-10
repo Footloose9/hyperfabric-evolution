@@ -38,11 +38,17 @@ The classic-currency projection reuses the public [watch-only identity correctio
 - The caller's claimed source timestamp, provider name, validation flags and ledger hashes are **not authenticated**.
 - A page's lack of marker does not attest full account history, independent source range, or source agreement.
 - `AffectedNodes` presence or Offer deletion does not establish a traded quantity. A successful OfferCreate can leave an unfilled offer; cancellation or unfunded removal can also delete it.
-- For `Batch`, the outer `tesSUCCESS` can coexist with failed/skipped inner transactions. This pilot does **not** dereference and validate inner transaction receipts.
+- For `Batch`, the outer `tesSUCCESS` can coexist with failed/skipped inner transactions. The decoder now retains reported `ParentBatchID`, `TransactionIndex` and outer declared inner count, and groups only same-capture receipts. It does **not** fetch missing receipts, compute inner transaction hashes, establish raw-declaration membership, verify Batch mode/amendment semantics or certify completeness.
 - The `AccountSet` / `TrustSet` flags do not establish live issuer rights, trust lines or participant control. A valid Payment alone does not prove new-account funding or real-world account ownership.
 - A payment's issuer field in different XRPL contexts can represent a counterparty, not necessarily the canonical issuing account. This pilot retains only the declared metadata identity and makes no independent trust-line reconstruction.
 - `MPT` `mpt_issuance_id` (192-bit) is **not** an interchangeable classic `currency + issuer`. MPT decimal display depends on issuance scale; the parser preserves the raw integer amount string and does not infer user-facing units.
 - This prototype does not track source windows across pages, decode Ripple binary, verify signatures/UNL consensus, check real classic-address checksums, evaluate Batch inner results, derive AMM spot price or confirm a cross-chain bridge.
+
+## Batch receipt reconstruction: first consumer increment
+
+The public [BITx pilot](BITX_PILOT.md) requires separate outer and inner result evidence. The existing account_tx decoder now emits `batch_receipts` observations over already parsed transactions, with no new adapter or network request. An inner receipt's reported parent is linked only when the same capture contains a successful outer Batch, same ledger identity, increasing recorded transaction indices, and no duplicate inner position or count exceeding the declared count. Missing parent/order stays inconclusive; contradictory anchors make the page inconclusive. Receipt ordering is determined by metadata, not array order. A reported failed inner retains its own failure. Missing children may have been skipped, omitted by account filtering, or unavailable; even equal receipt and declaration counts do not prove complete execution or declared membership. This model is synthetic, does not authenticate ledger claims, and is not a numerical BITx reproduction.
+
+Protocol basis: [Batch transaction](https://xrpl.org/docs/references/protocol/transactions/types/batch), [Batch concepts](https://xrpl.org/docs/concepts/transactions/batch-transactions), [XLS-0056 inner transaction metadata](https://xls.xrpl.org/xls/XLS-0056-batch.html) and [transaction metadata](https://xrpl.org/docs/references/protocol/transactions/metadata). These are public reference documents, not evidence of the historical amendment set at the BITx ledger.
 
 ## Reproduce
 
