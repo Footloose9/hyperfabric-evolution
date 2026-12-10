@@ -808,6 +808,43 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
                          "TRUST_SETTING_FEE_ONLY_CONTEXT_UNQUALIFIED")
 
+    def test_trust_setting_unchanged_reserve_bits_can_still_contradict_state(self):
+        # Explicit positive limits require both sides' reserve bits.
+        for missing in (0x10000, 0x20000, 0x30000):
+            item = self._trust_setting_item(prior=0x30000 & ~missing,
+                                            final=0x70000 & ~missing)
+            got = evaluate(page(item)).transactions[0].trust_line_setting_observation
+            self.assertEqual(got.reason, "TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
+            self.assertIsNone(got.ledger_entry_id)
+        # With zero limits, holding the balance still requires its side's reserve.
+        for balance, missing in (("1", 0x10000), ("-1", 0x20000)):
+            item = self._trust_setting_item(prior=0x30000 & ~missing,
+                                            final=0x70000 & ~missing)
+            item["tx_json"]["LimitAmount"]["value"] = "0"
+            line = item["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"]
+            line["LowLimit"]["value"] = line["HighLimit"]["value"] = "0"
+            line["Balance"]["value"] = balance
+            got = evaluate(page(item)).transactions[0].trust_line_setting_observation
+            self.assertEqual(got.reason, "TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
+        # Freeze on either side requires its reserve even with zero limits/balance.
+        for side, freeze, missing in (("LOW", 0x400000, 0x10000),
+                                      ("HIGH", 0x800000, 0x20000)):
+            prior = 0x30000 & ~missing
+            item = self._trust_setting_item(0x100000, side, prior, prior | freeze)
+            item["tx_json"]["LimitAmount"]["value"] = "0"
+            line = item["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"]
+            line["LowLimit"]["value"] = line["HighLimit"]["value"] = "0"
+            got = evaluate(page(item)).transactions[0].trust_line_setting_observation
+            self.assertEqual(got.reason, "TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
+        # Authorization alone does not require a reserve; keep a supported
+        # positive control with a zero-limit low side and positive peer limit.
+        item = self._trust_setting_item(prior=0x20000, final=0x60000)
+        item["tx_json"]["LimitAmount"]["value"] = "0"
+        item["meta"]["AffectedNodes"][1]["ModifiedNode"]["FinalFields"]["LowLimit"]["value"] = "0"
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Flags"] |= 0x800000
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.disposition,
+                         "SYNTHETIC_TRUST_SETTING_TRANSITION")
+
     def test_trust_setting_refuses_unsupported_flags_and_lifecycle(self):
         for command in (0x00400000, 0x00800000, 0x00030000, 0, True, 2**32):
             item = self._trust_setting_item(command)

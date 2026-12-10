@@ -1074,6 +1074,14 @@ def _trust_line_setting_observation(tx, meta, assessment, balance_state):
         return unknown("TRUST_SETTING_STATE_CONTRADICTION")
     if prior == final:
         return unknown("NO_EXPLICIT_TRUST_SETTING_TRANSITION")
+    # Necessary reserve-bit consistency after a reported TrustSet. Do not
+    # infer reserve sufficiency, the peer's default rippling setting, or a
+    # historical owner count from these sparse claims.
+    if ((low[2] > 0 or balance > 0 or final & 0x00400000)
+            and not final & 0x00010000
+            or (high[2] > 0 or balance < 0 or final & 0x00800000)
+            and not final & 0x00020000):
+        return unknown("TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
     asset = (f"xrpl:synthetic:issued:{currency}:{actor}"
              if setting in ("AUTHORIZE", "FREEZE") else None)
     return TrustLineSettingObservation(
