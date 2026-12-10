@@ -7,7 +7,7 @@ account ownership, a trading fill, or a financial authorization.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
@@ -53,6 +53,19 @@ class OfflineTransaction:
     delivered_value: str | None = None
     provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
     synthetic_entry_sha256: str | None = None
+    transaction_index: int | None = None
+    parent_batch_id: str | None = None
+    declared_inner_count: int | None = None
+
+
+@dataclass(frozen=True)
+class BatchReceiptObservation:
+    """Reported same-page parent linkage, never membership or execution proof."""
+    parent_hash: str
+    child_hashes: tuple[str, ...]
+    disposition: str
+    reason: str
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
 
 
 @dataclass(frozen=True)
@@ -70,6 +83,7 @@ class OfflinePage:
     source_validated_claim: bool
     transactions: tuple[OfflineTransaction, ...]
     provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+    batch_receipts: tuple[BatchReceiptObservation, ...] = ()
 
 
 def _utc(value: object) -> bool:
@@ -188,6 +202,15 @@ def _tx(entry: object, *, min_index: int, max_index: int,
         return incomplete("INVALID_TRANSACTION_ANCHOR", effect="REFUSE")
     if "AffectedNodes" in meta and not isinstance(meta["AffectedNodes"], list):
         return incomplete("MALFORMED_AFFECTED_NODES", effect="REFUSE")
+    if ("TransactionIndex" in meta and
+            (type(meta["TransactionIndex"]) is not int or
+             not 0 <= meta["TransactionIndex"] <= 0xFFFFFFFF)):
+        return incomplete("INVALID_TRANSACTION_INDEX", effect="REFUSE")
+    if "ParentBatchID" in meta:
+        parent = meta["ParentBatchID"]
+        if (not isinstance(parent, str) or not _HEX64.fullmatch(parent)
+                or parent.upper() == h.upper() or typ == "Batch"):
+            return incomplete("INVALID_PARENT_BATCH_ID", effect="REFUSE")
     if result != "tesSUCCESS" and (
         not isinstance(result, str) or not _TEC.fullmatch(result)
     ):
@@ -198,6 +221,10 @@ def _tx(entry: object, *, min_index: int, max_index: int,
     normalized_entry = dict(entry)
     normalized_entry["hash"] = h.upper()
     normalized_entry["ledger_hash"] = lh.upper()
+    if "ParentBatchID" in meta:
+        normalized_meta = dict(meta)
+        normalized_meta["ParentBatchID"] = meta["ParentBatchID"].upper()
+        normalized_entry["meta"] = normalized_meta
     if "hash" in tx:
         normalized_tx = dict(tx)
         normalized_tx["hash"] = tx["hash"].upper()
@@ -253,6 +280,61 @@ def _tx(entry: object, *, min_index: int, max_index: int,
     )
 
 
+def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> OfflineTransaction:
+    # Only retain anchors from structurally accepted entries, including tec.
+    if assessment.effect_state == "REFUSE" or not isinstance(entry, dict):
+        return assessment
+    meta, tx = entry["meta"], entry["tx_json"]
+    nested = tx.get("RawTransactions")
+    count = (len(nested) if assessment.transaction_type == "Batch"
+             and isinstance(nested, list) and 2 <= len(nested) <= 8 else None)
+    parent = meta.get("ParentBatchID")
+    return replace(assessment, transaction_index=meta.get("TransactionIndex"),
+                   parent_batch_id=parent.upper() if parent else None,
+                   declared_inner_count=count)
+
+
+def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:
+    """Link only observed receipts; account_tx is not a complete ledger."""
+    by_hash = {t.transaction_hash.upper(): t for t in txs
+               if t.transaction_hash is not None}
+    groups = {t.transaction_hash.upper(): [] for t in txs
+              if t.transaction_type == "Batch" and t.transaction_hash is not None}
+    for t in txs:
+        if t.parent_batch_id is not None:
+            groups.setdefault(t.parent_batch_id, []).append(t)
+    output = []
+    for key, children in sorted(groups.items()):
+        outer = by_hash.get(key)
+        ids = tuple(sorted(t.transaction_hash.upper() for t in children))
+        state, reason = "INCONCLUSIVE", "PARENT_NOT_IN_CAPTURE"
+        if outer is not None:
+            if outer.transaction_type != "Batch":
+                state, reason = "CONFLICT", "PARENT_IS_NOT_BATCH"
+            elif children and outer.recorded_outcome != "VALIDATED_SUCCESS":
+                state, reason = "CONFLICT", "PARENT_NOT_SUCCESSFUL"
+            elif not children:
+                reason = "NO_INNER_RECEIPTS_IN_CAPTURE"
+            elif any((t.ledger_index != outer.ledger_index or
+                      t.ledger_hash.upper() != outer.ledger_hash.upper())
+                     for t in children):
+                state, reason = "CONFLICT", "PARENT_CHILD_LEDGER_MISMATCH"
+            elif (outer.declared_inner_count is not None and
+                  len(children) > outer.declared_inner_count):
+                state, reason = "CONFLICT", "RECEIPT_COUNT_EXCEEDS_DECLARATION"
+            elif outer.transaction_index is None or any(
+                    t.transaction_index is None for t in children):
+                reason = "TRANSACTION_ORDER_NOT_ESTABLISHED"
+            elif (len({t.transaction_index for t in children}) != len(children)
+                  or any(t.transaction_index <= outer.transaction_index
+                         for t in children)):
+                state, reason = "CONFLICT", "CONTRADICTORY_RECEIPT_ORDER"
+            else:
+                state, reason = "LINKED_SYNTHETIC_RECEIPTS", "NOT_COMPLETE_BATCH_OR_MEMBERSHIP_PROOF"
+        output.append(BatchReceiptObservation(key, ids, state, reason))
+    return tuple(output)
+
+
 def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> OfflinePage:
     """Read a single fabricated account_tx response; never call network APIs.
 
@@ -267,9 +349,10 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
               if isinstance(raw_bytes, bytes) else None)
 
     def report(state, reason, *, lmin=None, lmax=None, pagination="UNKNOWN",
-               validated=False, txs=()):
+               validated=False, txs=(), batch_receipts=()):
         return OfflinePage(state, reason, digest, provider, network, method,
-                           observed, lmin, lmax, pagination, validated, tuple(txs))
+                           observed, lmin, lmax, pagination, validated, tuple(txs),
+                           batch_receipts=tuple(batch_receipts))
 
     if (not isinstance(capture, SyntheticCapture)
             or capture.network != "xrpl:synthetic"
@@ -312,8 +395,9 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
         return report("REFUSE", "INVALID_PAGINATION_MARKER")
     pagination = "MARKER_PRESENT_PARTIAL" if marker is not None else "PAGE_END_ONLY"
     assessments = tuple(
-        _tx(item, min_index=lo, max_index=hi,
-            page_validated=result["validated"]) for item in txs
+        _with_receipt_anchors(_tx(item, min_index=lo, max_index=hi,
+                                  page_validated=result["validated"]), item)
+        for item in txs
     )
     hashes = [item.transaction_hash.upper() for item in assessments
               if item.transaction_hash is not None]
@@ -336,9 +420,21 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
         return report("INCONCLUSIVE", "TRANSACTION_VALIDATION_NOT_ESTABLISHED",
                       lmin=lo, lmax=hi, pagination=pagination,
                       validated=True, txs=assessments)
+    batches = _batch_receipts(assessments)
+    if any(item.disposition == "CONFLICT" for item in batches):
+        return report("INCONCLUSIVE", "CONTRADICTORY_BATCH_RECEIPT_LINK",
+                      lmin=lo, lmax=hi, pagination=pagination,
+                      validated=True, txs=assessments, batch_receipts=batches)
+    # Position uniqueness is ledger-wide, not scoped to a single Batch.
+    positions = [(t.ledger_hash.upper(), t.transaction_index) for t in assessments
+                 if t.transaction_index is not None]
+    if len(positions) != len(set(positions)):
+        return report("INCONCLUSIVE", "DUPLICATED_LEDGER_TRANSACTION_POSITION",
+                      lmin=lo, lmax=hi, pagination=pagination,
+                      validated=True, txs=assessments)
     return report("SIMULATED_PAGE_OBSERVATION", "SOURCE_STATEMENTS_ONLY_NOT_CONSENSUS",
                   lmin=lo, lmax=hi, pagination=pagination,
-                  validated=True, txs=assessments)
+                  validated=True, txs=assessments, batch_receipts=batches)
 
 
 def _hex_id(value: str | None) -> str | None:
