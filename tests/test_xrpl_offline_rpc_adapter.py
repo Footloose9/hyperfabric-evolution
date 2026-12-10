@@ -345,6 +345,19 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(evaluate(page(outer, child, duplicate_order, extra)).batch_receipts[0].reason,
                          "RECEIPT_COUNT_EXCEEDS_DECLARATION")
 
+    def test_batch_receipt_position_cannot_collide_with_unrelated_transaction(self):
+        outer = tx(tx_type="Batch", delivered=None)
+        outer["tx_json"]["RawTransactions"] = [{}, {}]
+        outer["meta"]["TransactionIndex"] = 4
+        child = tx(transaction_hash=C)
+        child["meta"].update(ParentBatchID=A, TransactionIndex=5)
+        unrelated = tx(transaction_hash="D" * 64)
+        unrelated["meta"]["TransactionIndex"] = 5
+        result = evaluate(page(outer, child, unrelated))
+        self.assertEqual(result.disposition, "INCONCLUSIVE")
+        self.assertEqual(result.reason, "DUPLICATED_LEDGER_TRANSACTION_POSITION")
+        self.assertEqual(result.batch_receipts, ())
+
     def test_malformed_batch_receipt_anchors_refused(self):
         for field, values in (("ParentBatchID", (None, "bad", A, True)),
                               ("TransactionIndex", (None, -1, True, 1.0, 2**32))):

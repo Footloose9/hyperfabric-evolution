@@ -425,6 +425,13 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
         return report("INCONCLUSIVE", "CONTRADICTORY_BATCH_RECEIPT_LINK",
                       lmin=lo, lmax=hi, pagination=pagination,
                       validated=True, txs=assessments, batch_receipts=batches)
+    # Position uniqueness is ledger-wide, not scoped to a single Batch.
+    positions = [(t.ledger_hash.upper(), t.transaction_index) for t in assessments
+                 if t.transaction_index is not None]
+    if len(positions) != len(set(positions)):
+        return report("INCONCLUSIVE", "DUPLICATED_LEDGER_TRANSACTION_POSITION",
+                      lmin=lo, lmax=hi, pagination=pagination,
+                      validated=True, txs=assessments)
     return report("SIMULATED_PAGE_OBSERVATION", "SOURCE_STATEMENTS_ONLY_NOT_CONSENSUS",
                   lmin=lo, lmax=hi, pagination=pagination,
                   validated=True, txs=assessments, batch_receipts=batches)
