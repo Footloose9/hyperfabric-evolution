@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation, localcontext
 from hashlib import sha256
 import json
 import re
@@ -40,6 +40,19 @@ class SyntheticCapture:
 
 
 @dataclass(frozen=True)
+class OfferReductionObservation:
+    """Synthetic ledger-entry amount reductions; not net account transfers."""
+    offer_id: str | None
+    disposition: str
+    reason: str
+    taker_gets_asset: str | None = None
+    taker_gets_reduction: str | None = None
+    taker_pays_asset: str | None = None
+    taker_pays_reduction: str | None = None
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -56,6 +69,7 @@ class OfflineTransaction:
     transaction_index: int | None = None
     parent_batch_id: str | None = None
     declared_inner_count: int | None = None
+    offer_reductions: tuple[OfferReductionObservation, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -280,6 +294,71 @@ def _tx(entry: object, *, min_index: int, max_index: int,
     )
 
 
+def _offer_reductions(meta: dict, tx_type: str) -> tuple[OfferReductionObservation, ...]:
+    # The existing delivery parser supplies bounded positive amounts and full
+    # canonical asset identities. This first subset excludes MPT Offer amounts.
+    observations = []
+    seen = set()
+    duplicate = False
+    for wrapper in meta.get("AffectedNodes", []):
+        if not isinstance(wrapper, dict):
+            continue
+        for action, node in wrapper.items():
+            if not isinstance(node, dict) or node.get("LedgerEntryType") != "Offer":
+                continue
+            key = node.get("LedgerIndex")
+            if not isinstance(key, str) or not _HEX64.fullmatch(key):
+                observations.append(OfferReductionObservation(
+                    None, "INCONCLUSIVE", "INVALID_OFFER_ID"))
+                continue
+            key = key.upper()
+            if key in seen:
+                duplicate = True
+            seen.add(key)
+            def unknown(reason):
+                return OfferReductionObservation(key, "INCONCLUSIVE", reason)
+            if len(wrapper) != 1 or action not in ("CreatedNode", "ModifiedNode", "DeletedNode"):
+                observations.append(unknown("INVALID_OFFER_NODE_WRAPPER"))
+                continue
+            if action != "ModifiedNode":
+                observations.append(unknown("CREATION_OR_DELETION_NOT_REDUCTION_PROOF"))
+                continue
+            if tx_type not in ("Payment", "OfferCreate"):
+                observations.append(unknown("UNSUPPORTED_REDUCTION_CONTEXT"))
+                continue
+            previous, final = node.get("PreviousFields"), node.get("FinalFields")
+            if not isinstance(previous, dict) or not isinstance(final, dict):
+                observations.append(unknown("MISSING_OFFER_AMOUNT_FIELDS"))
+                continue
+            values = [_delivered(fields.get(side)) for side in ("TakerGets", "TakerPays")
+                      for fields in (previous, final)]
+            if any(value is None or ":mpt:" in value[0] for value in values):
+                observations.append(unknown("MISSING_OR_UNQUALIFIED_OFFER_AMOUNTS"))
+                continue
+            gets_before, gets_after, pays_before, pays_after = values
+            if (gets_before[0] != gets_after[0] or pays_before[0] != pays_after[0]
+                    or gets_before[0] == pays_before[0]):
+                observations.append(unknown("CONTRADICTORY_OFFER_ASSET_IDENTITY"))
+                continue
+            # Bounded issued values have at most 16 significant digits and
+            # adjusted exponents -96..80. 220 digits cover exact subtraction
+            # across that range, independent of caller decimal context.
+            with localcontext(Context(prec=220)):
+                gets = Decimal(gets_before[1]) - Decimal(gets_after[1])
+                pays = Decimal(pays_before[1]) - Decimal(pays_after[1])
+            if gets <= 0 or pays <= 0:
+                observations.append(unknown("BOTH_SIDES_MUST_DECREASE"))
+                continue
+            observations.append(OfferReductionObservation(
+                key, "SYNTHETIC_OFFER_REDUCTION", "ENTRY_DELTA_NOT_NET_TRANSFER",
+                gets_before[0], format(gets, "f"), pays_before[0], format(pays, "f")))
+    if duplicate:
+        return tuple(OfferReductionObservation(
+            item.offer_id, "INCONCLUSIVE", "DUPLICATED_OFFER_NODE_ID")
+            for item in observations)
+    return tuple(observations)
+
+
 def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> OfflineTransaction:
     # Only retain anchors from structurally accepted entries, including tec.
     if assessment.effect_state == "REFUSE" or not isinstance(entry, dict):
@@ -291,7 +370,9 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     parent = meta.get("ParentBatchID")
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
-                   declared_inner_count=count)
+                   declared_inner_count=count,
+                   offer_reductions=_offer_reductions(meta, assessment.transaction_type)
+                   if assessment.recorded_outcome == "VALIDATED_SUCCESS" else ())
 
 
 def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:

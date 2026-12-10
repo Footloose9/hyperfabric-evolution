@@ -50,6 +50,12 @@ The public [BITx pilot](BITX_PILOT.md) requires separate outer and inner result 
 
 Protocol basis: [Batch transaction](https://xrpl.org/docs/references/protocol/transactions/types/batch), [Batch concepts](https://xrpl.org/docs/concepts/transactions/batch-transactions), [XLS-0056 inner transaction metadata](https://xls.xrpl.org/xls/XLS-0056-batch.html) and [transaction metadata](https://xrpl.org/docs/references/protocol/transactions/metadata). These are public reference documents, not evidence of the historical amendment set at the BITx ledger.
 
+## Offer-entry reduction reconstruction: bounded second consumer increment
+
+The public BITx question distinguishes Offer consumption from deletion, cancellation and unfunded removal. The decoder now preserves a per-transaction `offer_reductions` tuple for successful synthetic Payment/OfferCreate records. A ModifiedNode Offer with explicit positive previous and final amounts on both TakerGets and TakerPays, unchanged distinct full asset identities, and strict reduction on both sides yields exact decimal differences. Native XRP remains drops; classic issued amounts retain their own issuer and currency. The bounded subtraction is independent of the ambient decimal precision. No deleted or created Offer is interpreted as a reduction, even if its fields appear suggestive; MPT, zero-ended, missing, malformed, duplicate, unsupported transaction context or contradictory observations remain inconclusive. Duplicated Offer IDs suppress all quantitative Offer claims for that transaction. A failed transaction emits no reductions.
+
+These are **reported entry-quantity reductions**, not independently authenticated fills, net account debits/credits, route output, realized price, transfer fees or proof of complete event history. Existing transaction effect classifications remain unchanged. The separate typed claim contract is not automatically promoted from a reduction. References: [Offer entry](https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/offer), [transaction metadata](https://xrpl.org/docs/references/protocol/transactions/metadata), [look up transaction results](https://xrpl.org/docs/concepts/transactions/finality-of-results/look-up-transaction-results).
+
 ## Reproduce
 
 From the public repository root:
