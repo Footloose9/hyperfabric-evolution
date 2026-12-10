@@ -57,6 +57,18 @@ class AgentToolConformanceTests(unittest.TestCase):
             self.engine.accept("sim:job", now_tick=4)
         self.assertEqual(self.engine.snapshot("sim:job").stage, Stage.VERIFIED)
 
+    def test_refused_unapproved_accept_does_not_advance_clock(self):
+        self.verified()
+        before = self.engine.snapshot("sim:job")
+        with self.assertRaisesRegex(ConformanceError, "EXPLICIT_APPROVAL_REQUIRED"):
+            self.engine.accept("sim:job", now_tick=100)
+        self.assertEqual(self.engine.snapshot("sim:job"), before)
+        self.engine.decide("sim:job", decision_id="sim:approval",
+                           approver="sim:reviewer", allow=True)
+        accepted = self.engine.accept("sim:job", now_tick=4)
+        self.assertEqual(accepted.stage, Stage.ACCEPTED)
+        self.assertFalse(accepted.external_effect)
+
     def test_declared_approver_and_explicit_denial(self):
         self.verified()
         with self.assertRaisesRegex(ConformanceError, "UNKNOWN_APPROVER"):
