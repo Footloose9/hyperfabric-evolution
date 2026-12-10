@@ -62,18 +62,48 @@
   function isObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
+  /* Reject undeclared own fields, including nonenumerable and symbol keys.
+     This is a fictional record-shape check, not protocol authentication. */
+  function hasExactOwnFields(record, required) {
+    var actual = Reflect.ownKeys(record);
+    return actual.length === required.length && required.every(function (field) {
+      return own(record, field);
+    });
+  }
+  /* Identity fields must be inert data, not changing or throwing getters.
+     This checks synthetic input shape, not adversarial Proxy authentication. */
+  function hasOnlyOwnDataProperties(record) {
+    try {
+      return Reflect.ownKeys(record).every(function (field) {
+        var descriptor = Object.getOwnPropertyDescriptor(record, field);
+        return descriptor && own(descriptor, "value");
+      });
+    } catch (_error) {
+      return false;
+    }
+  }
   function validate(record) {
     if (!isObject(record)) {
       return { ok: false, reason: "An input must be a declared synthetic record." };
     }
+    if (!hasOnlyOwnDataProperties(record)) {
+      return { ok: false, reason: "Synthetic identities must use inert own data properties, not accessors." };
+    }
+    if (!own(record, "network") || !own(record, "kind")) {
+      return { ok: false, reason: "Synthetic identities need their own network and kind." };
+    }
     if (record.network === "xrpl:synthetic") {
       if (record.kind === "native") {
-        if (record.currency !== "XRP" || own(record, "issuer")) {
+        if (!own(record, "currency") || record.currency !== "XRP" || own(record, "issuer")) {
           return { ok: false, reason: "Native XRP is XRP without an issuer. An issuer field is invalid." };
+        }
+        if (!hasExactOwnFields(record, ["network", "kind", "currency"])) {
+          return { ok: false, reason: "Native XRP fixtures must contain exactly network, kind and currency." };
         }
         return { ok: true, key: "xrpl:synthetic/native:XRP" };
       }
-      if (record.kind !== "issued" || typeof record.currency !== "string" ||
+      if (record.kind !== "issued" || !own(record, "currency") || !own(record, "issuer") ||
+          typeof record.currency !== "string" ||
           !CURRENCY.test(record.currency) ||
           typeof record.issuer !== "string" || !SYNTHETIC_ID.test(record.issuer)) {
         return {
@@ -81,16 +111,23 @@
           reason: "An XRPL issued asset needs a valid synthetic currency and an explicit fictional issuer."
         };
       }
+      if (!hasExactOwnFields(record, ["network", "kind", "currency", "issuer"])) {
+        return { ok: false, reason: "XRPL issued-asset fixtures cannot carry undeclared identity or authority fields." };
+      }
       return { ok: true, key: "xrpl:synthetic/issued:" + record.currency + "/" + record.issuer };
     }
     if (record.network === "eip155:synthetic") {
-      if (record.kind !== "contract" || typeof record.symbol !== "string" ||
+      if (record.kind !== "contract" || !own(record, "symbol") || !own(record, "contract") ||
+          typeof record.symbol !== "string" ||
           !CURRENCY.test(record.symbol) ||
           typeof record.contract !== "string" || !SYNTHETIC_ID.test(record.contract)) {
         return {
           ok: false,
           reason: "An EVM synthetic contract requires its network, fictional contract and symbol."
         };
+      }
+      if (!hasExactOwnFields(record, ["network", "kind", "symbol", "contract"])) {
+        return { ok: false, reason: "EVM synthetic contract fixtures cannot carry foreign or undeclared fields." };
       }
       return { ok: true, key: "eip155:synthetic/contract:" + record.contract };
     }
