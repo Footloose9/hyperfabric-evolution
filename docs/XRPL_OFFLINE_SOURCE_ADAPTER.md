@@ -17,7 +17,7 @@ The module is `hyperfabric_public/xrpl_offline_rpc_adapter.py`, exercised by `te
 | Chain and method | `xrpl:synthetic` and `account_tx` only; no cross-chain conversion |
 | Provenance | Provider label, captured UTC and SHA-256 of **unmodified response bytes**; no fake transaction hash derivation |
 | Limits | Max 128 KiB response, 32 transactions; refuses empty, oversized, duplicate-key and malformed JSON |
-| Ledger | Page min/max and each transaction ledger index/hash; requires in-range numeric index and a 64-hex hash shape |
+| Ledger | Page min/max and each transaction ledger index/hash; requires a positive unsigned 32-bit ledger index in the reported range and a 64-hex hash shape |
 | Finality | Validated status must be an actual JSON boolean at page and transaction levels. A page claiming validation while any included transaction claims `validated=false` is **INCONCLUSIVE**, not corroborated finality; reported success/failure is **not independently attested finality** |
 | Pagination | `MARKER_PRESENT_PARTIAL` or `PAGE_END_ONLY`; no marker does **not** prove all ledger history was available |
 | Provider failures | `tooBusy` and other provider errors return `INCONCLUSIVE`; no indefinite retries or zero-filled values |
@@ -42,7 +42,7 @@ The classic-currency projection reuses the public [watch-only identity correctio
 - The `AccountSet` / `TrustSet` flags do not establish live issuer rights, trust lines or participant control. A valid Payment alone does not prove new-account funding or real-world account ownership.
 - A payment's issuer field in different XRPL contexts can represent a counterparty, not necessarily the canonical issuing account. This pilot retains only the declared metadata identity and makes no independent trust-line reconstruction.
 - `MPT` `mpt_issuance_id` (192-bit) is **not** an interchangeable classic `currency + issuer`. MPT decimal display depends on issuance scale; the parser preserves the raw integer amount string and does not infer user-facing units.
-- This prototype does not track source windows across pages, decode Ripple binary, verify signatures/UNL consensus, check real classic-address checksums, evaluate Batch inner results, derive AMM spot price or confirm a cross-chain bridge.
+- This prototype does not authenticate source coverage across pages, decode Ripple binary, verify signatures/UNL consensus, check real classic-address checksums, evaluate Batch inner results, derive AMM spot price or confirm a cross-chain bridge.
 
 ## Batch receipt reconstruction: first consumer increment
 
@@ -77,6 +77,14 @@ Protocol sources: [transaction metadata](https://xrpl.org/docs/references/protoc
 The same transaction assessment now includes an `economic_reconciliation` result. It identifies AMM reserve legs as references to existing amount-bearing `balance_observations`, keyed by ledger-entry ID, pool/holder account and full asset identity, within that transaction's existing hash and ledger anchors. This is a role association, not another quantity-bearing movement. Each linked pair must match exact before/after/delta values and source kind; a repeated pool or movement, identity mismatch or quantity contradiction suppresses reconciled links. Missing evidence yields partial or inconclusive status, and a half-observed pool pair is not promoted to a reconciled pair. Links are deterministically ordered. The same ledger-entry ID in different transactions is NOT the same movement.
 
 This deliberately does not sum the reserve view on top of the account-balance view, the Offer-entry reduction view, or the modeled fee remainder. It does not infer ordered paths, counterparties, completeness of the ledger, profit, conservation across unsupported ledger objects, or actual BITx economic results. A qualified synthetic view is only an internally consistent projection of supplied metadata; page-level contradictions and unverified provenance still apply. Failed or unvalidated records cannot establish successful AMM execution.
+
+## Bounded multi-page synthetic continuity
+
+The existing adapter also accepts a tuple of up to eight explicitly supplied fictional request/response exchanges via `assess_synthetic_account_tx_sequence`. It hashes exact request bytes, reuses the existing single-page decoder and preserves each assessed page and its response digest. No requests are sent. The teaching profile admits only explicit API-v2 JSON-mode `account_tx`, a pinned positive unsigned 32-bit ledger range, explicit direction and the same fictional account/provider/network across all exchanges. Unknown filters, floating marker values, explicit null markers and unsupported marker shapes are refused conservatively; this is not a general XRPL request parser.
+
+The first request must omit a marker, each next request must carry the preceding response's opaque marker (canonical JSON object key order is irrelevant), and the last response must omit it. Repeated cursors, extra exchanges after page end, repeated responses or transactions, range drift, provider failure, contradictory ledger anchors and reversed inter-page ledger order remain inconclusive. Same-ledger page boundaries are allowed, and individual pages need not be internally sorted. Empty intermediate pages do not reset ordering. A chain ending with an outstanding marker is incomplete. A successful result is only `CONSISTENT_SYNTHETIC_SEQUENCE` / `CLAIMED_PAGE_END_NOT_HISTORY_PROOF`. It does not establish that all qualifying events were included, a request actually occurred, the provider is independent, its marker remains valid, or that a ledger is authentic. No cross-page Batch membership or aggregate economic proof is inferred.
+
+Protocol basis: [account_tx request and response](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/account_tx) and [markers and pagination](https://xrpl.org/docs/references/http-websocket-apis/api-conventions/markers-and-pagination). The [ledger header specification](https://xrpl.org/docs/references/protocol/ledger-data/ledger-header) defines the ledger index as an unsigned 32-bit integer. Fixed identical returned ranges are a deliberately stricter fixture condition, not a claim that every valid XRPL server response uses identical ranges.
 
 ## Reproduce
 

@@ -18,6 +18,7 @@ from .identity import canonical_issued_currency
 
 MAX_CAPTURE_BYTES = 128 * 1024
 MAX_PAGE_ENTRIES = 32
+MAX_LEDGER_INDEX = 0xFFFFFFFF
 _HEX64 = re.compile(r"[0-9A-Fa-f]{64}\Z")
 _HEX48 = re.compile(r"[0-9A-Fa-f]{48}\Z")
 _DECIMAL_TEXT = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,3})?\Z")
@@ -873,7 +874,8 @@ def _ledger_anchor_conflict(txs: tuple[OfflineTransaction, ...]) -> bool:
     positions: dict[tuple[str, int], str] = {}
     for t in txs:
         if (not isinstance(t.ledger_hash, str) or not _HEX64.fullmatch(t.ledger_hash)
-                or type(t.ledger_index) is not int or t.ledger_index <= 0
+                or type(t.ledger_index) is not int
+                or not 1 <= t.ledger_index <= MAX_LEDGER_INDEX
                 or not isinstance(t.transaction_hash, str)
                 or not _HEX64.fullmatch(t.transaction_hash)):
             return True
@@ -940,7 +942,8 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
         result.get("ledger_index_min"), result.get("ledger_index_max"),
         result.get("transactions"),
     )
-    if (type(lo) is not int or type(hi) is not int or lo <= 0 or hi < lo
+    if (type(lo) is not int or type(hi) is not int
+            or not 1 <= lo <= hi <= MAX_LEDGER_INDEX
             or type(result.get("validated")) is not bool
             or not isinstance(txs, list) or len(txs) > MAX_PAGE_ENTRIES):
         return report("REFUSE", "INVALID_RANGE_VALIDATION_OR_CAPACITY")
@@ -1045,3 +1048,164 @@ def compare_synthetic_page_sources(left: OfflinePage, right: OfflinePage) -> str
     if left.provider == right.provider:
         return "NOT_INDEPENDENT"
     return "MATCHING_SYNTHETIC_CLAIMS_NOT_ATTESTED"
+
+
+# A fixed, deliberately narrow synthetic request profile; no RPC is performed.
+MAX_SEQUENCE_PAGES = 8
+MAX_REQUEST_BYTES = 8192
+MAX_MARKER_BYTES = 4096
+_SEQUENCE_REQUEST_FIELDS = frozenset({
+    "command", "account", "ledger_index_min", "ledger_index_max",
+    "forward", "binary", "api_version",
+})
+
+
+@dataclass(frozen=True)
+class SyntheticPageExchange:
+    capture: SyntheticCapture
+    request_bytes: bytes
+    response_bytes: bytes
+
+
+@dataclass(frozen=True)
+class SyntheticPageSequence:
+    disposition: str
+    reason: str
+    request_sha256s: tuple[str, ...] = ()
+    pages: tuple[OfflinePage, ...] = ()
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+def _sequence_marker(value: object) -> str:
+    """Compare opaque JSON markers without interpreting server semantics.
+
+    Conservative teaching subset: strings or objects, no fractional numbers.
+    This avoids conflating distinct number lexemes through floating rounding.
+    """
+    if not (type(value) is str and 0 < len(value) <= 512
+            or type(value) is dict and 0 < len(value) <= 24):
+        raise ValueError("unsupported marker")
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if type(item) is dict:
+            pending.extend(item.values())
+        elif type(item) is list:
+            pending.extend(item)
+        elif type(item) not in (str, int, bool, type(None)):
+            raise ValueError("unsupported marker value")
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=True, allow_nan=False)
+    if len(encoded) > MAX_MARKER_BYTES:
+        raise ValueError("marker capacity")
+    return encoded
+
+
+def assess_synthetic_account_tx_sequence(
+        exchanges: tuple[SyntheticPageExchange, ...]) -> SyntheticPageSequence:
+    """Check supplied exchanges from initial request to claimed page end.
+
+    Even an internally consistent sequence is not proof of complete history,
+    a real request, provider authenticity, or ledger consensus.
+    """
+    requests: list[str] = []
+    pages: list[OfflinePage] = []
+
+    def report(reason, disposition="INCONCLUSIVE"):
+        return SyntheticPageSequence(disposition, reason, tuple(requests),
+                                     tuple(pages))
+
+    if type(exchanges) is not tuple or not 1 <= len(exchanges) <= MAX_SEQUENCE_PAGES:
+        return report("INVALID_SEQUENCE_CAPACITY", "REFUSE")
+    profile = None
+    expected_marker = None
+    seen_markers: set[str] = set()
+    seen_responses: set[str] = set()
+    seen_transactions: set[str] = set()
+    all_transactions: list[OfflineTransaction] = []
+    previous_boundary = None
+    for number, exchange in enumerate(exchanges):
+        if (type(exchange) is not SyntheticPageExchange
+                or type(exchange.capture) is not SyntheticCapture
+                or type(exchange.request_bytes) is not bytes
+                or not 0 < len(exchange.request_bytes) <= MAX_REQUEST_BYTES
+                or type(exchange.response_bytes) is not bytes
+                or not 0 < len(exchange.response_bytes) <= MAX_CAPTURE_BYTES):
+            return report("INVALID_EXCHANGE", "REFUSE")
+        requests.append(sha256(exchange.request_bytes).hexdigest().upper())
+        page = assess_synthetic_account_tx(exchange.response_bytes, exchange.capture)
+        pages.append(page)
+        if page.disposition != "SIMULATED_PAGE_OBSERVATION":
+            return report("PAGE_NOT_QUALIFIED")
+        try:
+            request = json.loads(exchange.request_bytes.decode("utf-8"),
+                                 object_pairs_hook=_no_duplicate_keys,
+                                 parse_constant=_reject_constant)
+            result = json.loads(exchange.response_bytes.decode("utf-8"),
+                                object_pairs_hook=_no_duplicate_keys,
+                                parse_constant=_reject_constant)["result"]
+            if (type(request) is not dict or
+                    set(request) - {"marker"} != _SEQUENCE_REQUEST_FIELDS
+                    or request["command"] != "account_tx"
+                    or request["account"] != exchange.capture.account
+                    or type(request["api_version"]) is not int
+                    or request["api_version"] != 2
+                    or request["binary"] is not False
+                    or type(request["forward"]) is not bool
+                    or type(request["ledger_index_min"]) is not int
+                    or type(request["ledger_index_max"]) is not int
+                    or not 1 <= request["ledger_index_min"] <= request["ledger_index_max"] <= MAX_LEDGER_INDEX):
+                return report("INVALID_FIXED_REQUEST_PROFILE", "REFUSE")
+            incoming = (_sequence_marker(request["marker"])
+                        if "marker" in request else None)
+            outgoing = (_sequence_marker(result["marker"])
+                        if "marker" in result else None)
+        except (ValueError, TypeError, KeyError, UnicodeError, RecursionError):
+            return report("INVALID_REQUEST_OR_MARKER", "REFUSE")
+        current_profile = (
+            exchange.capture.network, exchange.capture.provider,
+            exchange.capture.method, exchange.capture.account,
+            request["ledger_index_min"], request["ledger_index_max"],
+            request["forward"],
+        )
+        if number == 0:
+            profile = current_profile
+        elif current_profile != profile:
+            return report("REQUEST_PROFILE_CHANGED")
+        if (page.ledger_index_min, page.ledger_index_max) != (
+                request["ledger_index_min"], request["ledger_index_max"]):
+            return report("REPORTED_RANGE_NOT_PINNED")
+        if number and expected_marker is None:
+            return report("EXCHANGE_AFTER_PAGE_END")
+        if incoming != expected_marker:
+            return report("CONTINUATION_MARKER_MISMATCH")
+        if outgoing is not None:
+            if outgoing in seen_markers:
+                return report("CONTINUATION_MARKER_REPEATED")
+            seen_markers.add(outgoing)
+        if page.raw_content_sha256 in seen_responses:
+            return report("REPEATED_RESPONSE_BYTES")
+        seen_responses.add(page.raw_content_sha256)
+        for transaction in page.transactions:
+            key = transaction.transaction_hash.upper()
+            if key in seen_transactions:
+                return report("REPEATED_TRANSACTION_ACROSS_PAGES")
+            seen_transactions.add(key)
+        all_transactions.extend(page.transactions)
+        if _ledger_anchor_conflict(tuple(all_transactions)):
+            return report("CONTRADICTORY_LEDGER_ANCHORS_ACROSS_PAGES")
+        indices = [t.ledger_index for t in page.transactions]
+        if indices:
+            forward = request["forward"]
+            start = min(indices) if forward else max(indices)
+            end = max(indices) if forward else min(indices)
+            if previous_boundary is not None and (
+                    (forward and start < previous_boundary)
+                    or (not forward and start > previous_boundary)):
+                return report("PAGE_LEDGER_ORDER_CONTRADICTION")
+            previous_boundary = end
+        expected_marker = outgoing
+    if expected_marker is not None:
+        return report("CONTINUATION_OUTSTANDING")
+    return report("CLAIMED_PAGE_END_NOT_HISTORY_PROOF",
+                  "CONSISTENT_SYNTHETIC_SEQUENCE")
