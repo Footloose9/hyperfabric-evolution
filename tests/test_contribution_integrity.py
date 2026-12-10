@@ -768,5 +768,83 @@ class DirectoryObjectAdmissionTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "object-view environment"):
                     verify_pr_diff(self.root, self.base, good)
 
+
+class WorkflowSourceSelectionTests(unittest.TestCase):
+    def test_exact_base_source_selection(self):
+        import shlex
+        import shutil
+        import textwrap
+
+        if os.name != "posix" or not shutil.which("bash") or not shutil.which("python3"):
+            self.skipTest("requires POSIX bash and python3 for hosted workflow reproduction")
+        workflow = (Path(__file__).resolve().parents[1] / ".github" /
+                    "workflows" / "tests.yml").read_text(encoding="utf-8")
+        marker = "      - name: Check PR Git-object hygiene (not publication approval)\n"
+        self.assertEqual(workflow.count(marker), 1)
+        step = workflow.split(marker, 1)[1].split("\n      - name:", 1)[0]
+        self.assertEqual(step.count("        run: |\n"), 1)
+        shell = textwrap.dedent(step.split("        run: |\n", 1)[1])
+
+        with tempfile.TemporaryDirectory(prefix="public_workflow_source_") as temp:
+            root = Path(temp) / "repo"
+            root.mkdir()
+            # Relocate only the fixed runner scratch path for isolated tests.
+            scratch = Path(temp) / "extracted_guard.py"
+            self.assertEqual(shell.count("/tmp/hf_contribution_integrity.py"), 2)
+            shell = shell.replace("/tmp/hf_contribution_integrity.py",
+                                  shlex.quote(str(scratch)))
+            git(root, "init", "-q")
+            git(root, "config", "user.name", "Fictional Test Author")
+            git(root, "config", "user.email", "test@example.invalid")
+            (root / "README.md").write_text("Synthetic control\n", encoding="utf-8")
+            git(root, "add", ".")
+            git(root, "commit", "-qm", "missing base guard")
+            missing = git(root, "rev-parse", "HEAD")
+            guard = root / "tests" / "contribution_integrity.py"
+            guard.parent.mkdir()
+            def commit_guard(source):
+                guard.write_text(source, encoding="utf-8")
+                git(root, "add", ".")
+                git(root, "commit", "-qm", "fictional guard")
+                return git(root, "rev-parse", "HEAD")
+            good = commit_guard('print("TRUSTED_PASS")\n')
+            bad = commit_guard('print("TRUSTED_REFUSE")\nraise SystemExit(1)\n')
+            head = commit_guard('print("PR_SENTINEL")\n')
+            tree = git(root, "rev-parse", "HEAD^{tree}")
+            blob = git(root, "rev-parse", "HEAD:tests/contribution_integrity.py")
+            git(root, "checkout", "-q", "--detach", good)
+            foreign = commit_guard('print("FOREIGN_SENTINEL")\n')
+            git(root, "checkout", "-q", "--detach", head)
+            cases = (
+                ("valid base", good, 0, "TRUSTED_PASS"),
+                ("base refuses", bad, 1, "TRUSTED_REFUSE"),
+                ("missing verifier", missing, 1, "HOLD:"),
+                ("unresolvable base", "0" * 40, 1, "HOLD:"),
+                ("empty base", "", 1, "HOLD:"),
+                ("unset base", None, 1, "HOLD:"),
+                ("abbreviated base", good[:10], 1, "HOLD:"),
+                ("symbolic revision", "HEAD", 1, "HOLD:"),
+                ("tree ID", tree, 1, "HOLD:"),
+                ("blob ID", blob, 1, "HOLD:"),
+                ("non-ancestor commit", foreign, 1, "HOLD:"),
+            )
+            for label, base, expected, marker in cases:
+                with self.subTest(case=label):
+                    scratch.unlink(missing_ok=True)
+                    env = os.environ.copy()
+                    env.pop("BASE_SHA", None)
+                    if base is not None:
+                        env["BASE_SHA"] = base
+                    result = subprocess.run(
+                        ["bash", "-c", shell], cwd=root, env=env,
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    output = result.stdout + result.stderr
+                    self.assertEqual(result.returncode, expected, output)
+                    self.assertIn(marker, output)
+                    self.assertNotIn("PR_SENTINEL", output)
+                    self.assertNotIn("FOREIGN_SENTINEL", output)
+
+
 if __name__ == "__main__":
     unittest.main()
