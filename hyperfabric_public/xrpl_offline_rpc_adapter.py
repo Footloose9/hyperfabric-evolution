@@ -18,6 +18,7 @@ from .identity import canonical_issued_currency
 
 MAX_CAPTURE_BYTES = 128 * 1024
 MAX_PAGE_ENTRIES = 32
+MAX_LEDGER_INDEX = 0xFFFFFFFF
 _HEX64 = re.compile(r"[0-9A-Fa-f]{64}\Z")
 _HEX48 = re.compile(r"[0-9A-Fa-f]{48}\Z")
 _DECIMAL_TEXT = re.compile(r"[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]{1,3})?\Z")
@@ -873,7 +874,8 @@ def _ledger_anchor_conflict(txs: tuple[OfflineTransaction, ...]) -> bool:
     positions: dict[tuple[str, int], str] = {}
     for t in txs:
         if (not isinstance(t.ledger_hash, str) or not _HEX64.fullmatch(t.ledger_hash)
-                or type(t.ledger_index) is not int or t.ledger_index <= 0
+                or type(t.ledger_index) is not int
+                or not 1 <= t.ledger_index <= MAX_LEDGER_INDEX
                 or not isinstance(t.transaction_hash, str)
                 or not _HEX64.fullmatch(t.transaction_hash)):
             return True
@@ -940,7 +942,8 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
         result.get("ledger_index_min"), result.get("ledger_index_max"),
         result.get("transactions"),
     )
-    if (type(lo) is not int or type(hi) is not int or lo <= 0 or hi < lo
+    if (type(lo) is not int or type(hi) is not int
+            or not 1 <= lo <= hi <= MAX_LEDGER_INDEX
             or type(result.get("validated")) is not bool
             or not isinstance(txs, list) or len(txs) > MAX_PAGE_ENTRIES):
         return report("REFUSE", "INVALID_RANGE_VALIDATION_OR_CAPACITY")
@@ -1151,7 +1154,7 @@ def assess_synthetic_account_tx_sequence(
                     or type(request["forward"]) is not bool
                     or type(request["ledger_index_min"]) is not int
                     or type(request["ledger_index_max"]) is not int
-                    or not 0 < request["ledger_index_min"] <= request["ledger_index_max"]):
+                    or not 1 <= request["ledger_index_min"] <= request["ledger_index_max"] <= MAX_LEDGER_INDEX):
                 return report("INVALID_FIXED_REQUEST_PROFILE", "REFUSE")
             incoming = (_sequence_marker(request["marker"])
                         if "marker" in request else None)

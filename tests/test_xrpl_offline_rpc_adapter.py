@@ -20,6 +20,7 @@ from hyperfabric_public.xrpl_offline_rpc_adapter import (
     compare_synthetic_page_sources,
     _reconcile_economic_views,
     MAX_SEQUENCE_PAGES,
+    MAX_LEDGER_INDEX,
     SyntheticPageExchange,
     assess_synthetic_account_tx_sequence,
 )
@@ -1165,6 +1166,53 @@ class SyntheticSequenceTests(unittest.TestCase):
         terminal = self.exchange(page(tx()))
         self.assertEqual(assess_synthetic_account_tx_sequence((terminal, terminal)).reason,
                          "EXCHANGE_AFTER_PAGE_END")
+
+    def test_ledger_index_domain_in_request_response_and_comparison(self):
+        last = MAX_LEDGER_INDEX
+        at_limit = page(tx(ledger_index=last))
+        at_limit["result"].update(ledger_index_min=last, ledger_index_max=last)
+        good = self.exchange(at_limit, ledger_index_min=last, ledger_index_max=last)
+        self.assertEqual(assess_synthetic_account_tx_sequence((good,)).disposition,
+                         "CONSISTENT_SYNTHETIC_SEQUENCE")
+        for index in (0, -1, last + 1, 10**50):
+            with self.subTest(index=index):
+                outside = page(tx(ledger_index=index))
+                outside["result"].update(ledger_index_min=index, ledger_index_max=index)
+                self.assertEqual(evaluate(outside).disposition, "REFUSE")
+        bad_request = self.exchange(page(tx()), ledger_index_max=last + 1)
+        self.assertEqual(assess_synthetic_account_tx_sequence((bad_request,)).reason,
+                         "INVALID_FIXED_REQUEST_PROFILE")
+        outside = page(tx(ledger_index=last + 1))
+        outside["result"].update(ledger_index_min=last + 1, ledger_index_max=last + 1)
+        bad_response = self.exchange(outside, ledger_index_min=last + 1, ledger_index_max=last + 1)
+        self.assertEqual(assess_synthetic_account_tx_sequence((bad_response,)).reason,
+                         "PAGE_NOT_QUALIFIED")
+        observed = evaluate(page(tx()))
+        forged = replace(observed, transactions=(
+            replace(observed.transactions[0], ledger_index=last + 1),))
+        self.assertEqual(compare_synthetic_page_sources(forged, forged), "CONFLICT")
+
+    def test_empty_intermediate_page_cannot_reset_ledger_order(self):
+        late = tx(ledger_hash="E" * 64, ledger_index=12)
+        early = tx(transaction_hash=C, ledger_hash="D" * 64, ledger_index=10)
+        first = self.exchange(page(late, marker="one"))
+        empty = page(marker="two")
+        empty["result"]["transactions"] = []
+        middle = self.exchange(empty, marker="one")
+        last = self.exchange(page(early), marker="two")
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, middle, last)).reason,
+                         "PAGE_LEDGER_ORDER_CONTRADICTION")
+
+    def test_opaque_marker_type_and_multi_step_cycle(self):
+        first = self.exchange(page(tx(), marker={"cursor": True}))
+        second = self.exchange(page(tx(transaction_hash=C)), marker={"cursor": 1})
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, second)).reason,
+                         "CONTINUATION_MARKER_MISMATCH")
+        first = self.exchange(page(tx(), marker="one"))
+        middle = self.exchange(page(tx(transaction_hash=C), marker="two"), marker="one")
+        last = self.exchange(page(tx(transaction_hash="E" * 64), marker="one"), marker="two")
+        self.assertEqual(assess_synthetic_account_tx_sequence((first, middle, last)).reason,
+                         "CONTINUATION_MARKER_REPEATED")
 
     def test_fractional_marker_values_abstain_instead_of_rounding(self):
         first = self.exchange(page(tx(), marker={"cursor": 0.1}))
