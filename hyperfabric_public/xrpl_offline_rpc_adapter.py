@@ -613,9 +613,8 @@ def _account_balance_observations(meta):
         kind = node.get("LedgerEntryType")
         if kind not in ("AccountRoot", "RippleState"):
             continue
-        if action not in ("ModifiedNode", "CreatedNode"):
-            incomplete = True
-            continue
+        if action not in ("ModifiedNode", "CreatedNode", "DeletedNode"):
+            return "AMBIGUOUS_BALANCE_EVIDENCE", ()
         final = node.get("NewFields" if action == "CreatedNode" else "FinalFields")
         prev = node.get("PreviousFields") if action == "ModifiedNode" else {}
         if not isinstance(final, dict) or not isinstance(prev, dict):
@@ -626,6 +625,9 @@ def _account_balance_observations(meta):
                     or account in seen_accounts or "Account" in prev):
                 return "AMBIGUOUS_BALANCE_EVIDENCE", ()
             seen_accounts.add(account)
+            if action == "DeletedNode":
+                incomplete = True
+                continue
             if action == "ModifiedNode" and "Balance" not in prev:
                 continue
             after = _native_balance(final.get("Balance"))
@@ -638,13 +640,8 @@ def _account_balance_observations(meta):
                     account, _NATIVE_KEY, key, str(before) if before is not None else None,
                     str(after), str(delta), "CREATED_ACCOUNT_ROOT" if before is None else "MODIFIED_ACCOUNT_ROOT"))
             continue
-        # Creation/deletion and default-field omissions need separate lifecycle
-        # qualification. This subset handles explicit modified RippleState.
-        if action != "ModifiedNode":
-            incomplete = True
-            continue
-        if "Balance" not in prev:
-            continue
+        # Resolve line identity even for lifecycle-only or non-balance
+        # records, so duplicate identities cannot evade the evidence check.
         low, high = final.get("LowLimit"), final.get("HighLimit")
         if (not isinstance(low, dict) or not isinstance(high, dict)
                 or any(name in prev for name in ("LowLimit", "HighLimit"))):
@@ -660,6 +657,13 @@ def _account_balance_observations(meta):
         if line_key in seen_lines:
             return "AMBIGUOUS_BALANCE_EVIDENCE", ()
         seen_lines.add(line_key)
+        # Creation/deletion and default-field omissions need separate lifecycle
+        # qualification. This subset handles explicit modified RippleState.
+        if action != "ModifiedNode":
+            incomplete = True
+            continue
+        if "Balance" not in prev:
+            continue
         before = _signed_line_balance(prev.get("Balance"), currency)
         after = _signed_line_balance(final.get("Balance"), currency)
         if before is None or after is None:
@@ -697,7 +701,7 @@ def _fee_observation(tx, meta, balance_state, balances):
             or tx.get("TransactionType") not in ("Payment", "OfferCreate", "OfferCancel", "AccountSet", "TrustSet")
             or amount == 0 or meta.get("TransactionResult") == "tecINSUFF_FEE"):
         return unknown("UNQUALIFIED_FEE_RULE")
-    if balance_state not in ("BOUNDED_BALANCE_OBSERVATIONS", "PARTIAL_BALANCE_OBSERVATIONS"):
+    if balance_state != "BOUNDED_BALANCE_OBSERVATIONS":
         return unknown("BALANCE_EVIDENCE_UNQUALIFIED")
     payer = tx["Account"]
     matches = [v for v in balances if v.account == payer and v.asset_identity == _NATIVE_KEY

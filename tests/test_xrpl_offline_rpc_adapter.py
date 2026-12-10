@@ -487,6 +487,31 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         item["validated"] = False
         self.assertEqual(evaluate(page(item)).transactions[0].balance_observations, ())
 
+    def test_balance_lifecycle_collision_cannot_qualify_fee_or_delta(self):
+        item = tx()
+        item["tx_json"]["Fee"] = "10"
+        sender = self._native_node("sim:sender", "1000", "990", B)
+        deleted = {"DeletedNode": {"LedgerEntryType": "AccountRoot", "LedgerIndex": C,
+                   "FinalFields": {"Account": "sim:sender", "Balance": "990"}}}
+        item["meta"]["AffectedNodes"] = [sender, deleted]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.balance_observation_state, "AMBIGUOUS_BALANCE_EVIDENCE")
+        self.assertEqual(observed.balance_observations, ())
+        self.assertIsNone(observed.fee_observation.modeled_nonfee_drops)
+        deleted["DeletedNode"]["FinalFields"]["Account"] = "sim:other"
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.balance_observation_state, "PARTIAL_BALANCE_OBSERVATIONS")
+        self.assertEqual(observed.balance_observations[0].delta, "-10")
+        self.assertEqual(observed.fee_observation.reason, "BALANCE_EVIDENCE_UNQUALIFIED")
+        line = self._reserve_nodes()[2]
+        second = deepcopy(line)
+        second["ModifiedNode"]["LedgerIndex"] = C
+        second["ModifiedNode"]["PreviousFields"] = {}
+        item["meta"]["AffectedNodes"] = [line, second]
+        observed = evaluate(page(item)).transactions[0]
+        self.assertEqual(observed.balance_observation_state, "AMBIGUOUS_BALANCE_EVIDENCE")
+        self.assertEqual(observed.balance_observations, ())
+
     def test_amm_ledger_changes_do_not_prove_price_or_trade(self):
         for name in ("AMMDeposit", "AMMWithdraw", "AMMVote"):
             with self.subTest(name=name):
