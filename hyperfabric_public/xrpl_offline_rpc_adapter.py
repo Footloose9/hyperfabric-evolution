@@ -156,6 +156,7 @@ class TrustLineSettingObservation:
     before_flags: int | None = None
     after_flags: int | None = None
     provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+    amendment_context: str | None = None
 
 
 @dataclass(frozen=True)
@@ -962,7 +963,19 @@ _TRUST_SETTING_COMMANDS = {
     0x00040000: ("NO_RIPPLE", 0x00100000, 0x00200000, False),
     0x00100000: ("FREEZE", 0x00400000, 0x00800000, True),
     0x00200000: ("FREEZE", 0x00400000, 0x00800000, False),
+    0x00400000: ("DEEP_FREEZE", 0x02000000, 0x04000000, True),
+    0x00800000: ("DEEP_FREEZE", 0x02000000, 0x04000000, False),
+    # Only coherent same-direction combinations of the two freeze commands.
+    0x00500000: ("FREEZE_AND_DEEP_FREEZE", 0x02400000, 0x04800000, True),
+    0x00A00000: ("FREEZE_AND_DEEP_FREEZE", 0x02400000, 0x04800000, False),
 }
+_FREEZE_SETTINGS = frozenset({"FREEZE", "DEEP_FREEZE", "FREEZE_AND_DEEP_FREEZE"})
+
+
+def _consistent_deep_freeze(flags):
+    """Both sides must independently satisfy deep freeze implies freeze."""
+    return ((not flags & 0x02000000 or bool(flags & 0x00400000))
+            and (not flags & 0x04000000 or bool(flags & 0x00800000)))
 
 
 def _trust_limit(value):
@@ -981,7 +994,7 @@ def _trust_limit(value):
 
 
 def _trust_line_setting_observation(tx, meta, assessment, balance_state):
-    """Reconcile a single flag on an existing line with unchanged reported limits."""
+    """Reconcile a supported flag operation with unchanged reported limits."""
     if tx.get("TransactionType") != "TrustSet":
         return None
 
@@ -1056,20 +1069,26 @@ def _trust_line_setting_observation(tx, meta, assessment, balance_state):
         return unknown("TRUST_SETTING_LIMIT_MISMATCH")
     balance = _signed_line_balance(lf.get("Balance"), currency)
     prior, final = lb.get("Flags"), lf.get("Flags")
-    # Known ordinary masks only: no AMM, deep-freeze or future flag context.
+    # Known ordinary and DeepFreeze masks only; AMM and other extensions abstain.
     if (balance is None or not _uint32(prior) or not _uint32(final)
-            or (prior | final) & ~0x00FF0000):
+            or (prior | final) & ~0x06FF0000
+            or not _consistent_deep_freeze(prior)
+            or not _consistent_deep_freeze(final)):
         return unknown("TRUST_SETTING_LINE_STATE_UNQUALIFIED")
     setting, low_mask, high_mask, enable = _TRUST_SETTING_COMMANDS[command]
     if setting == "AUTHORIZE" and not root_flags & 0x00040000:
         return unknown("TRUST_AUTH_REQUIREAUTH_NOT_REPORTED")
-    if setting == "FREEZE" and root_flags & 0x00200000:
+    if setting in _FREEZE_SETTINGS and root_flags & 0x00200000:
         return unknown("TRUST_FREEZE_NOFREEZE_CONTEXT_UNQUALIFIED")
     if setting == "NO_RIPPLE" and enable and (
             (side == "LOW" and balance < 0) or (side == "HIGH" and balance > 0)):
         return unknown("TRUST_NORIPPLE_NEGATIVE_ACTOR_BALANCE")
     mask = low_mask if side == "LOW" else high_mask
     expected = prior | mask if enable else prior & ~mask
+    # A valid reported final state is insufficient if the command itself
+    # would produce an invalid state (e.g. clearing ordinary freeze alone).
+    if not _consistent_deep_freeze(expected):
+        return unknown("TRUST_SETTING_FREEZE_DEPENDENCY_CONTRADICTION")
     if final != expected:
         return unknown("TRUST_SETTING_STATE_CONTRADICTION")
     if prior == final:
@@ -1083,11 +1102,15 @@ def _trust_line_setting_observation(tx, meta, assessment, balance_state):
             and not final & 0x00020000):
         return unknown("TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
     asset = (f"xrpl:synthetic:issued:{currency}:{actor}"
-             if setting in ("AUTHORIZE", "FREEZE") else None)
+             if setting == "AUTHORIZE" or setting in _FREEZE_SETTINGS else None)
+    # DeepFreeze command flags depend on the amendment even when the
+    # operation changes only ordinary freeze and no deep bit is present.
+    amendment = ("DEEPFREEZE_RULES_CONDITIONAL_ACTIVATION_UNVERIFIED"
+                 if command & 0x00C00000 or (prior | final) & 0x06000000 else None)
     return TrustLineSettingObservation(
         "SYNTHETIC_TRUST_SETTING_TRANSITION", "REPORTED_SIDE_AND_STORED_BITS_AGREE",
         actor, peer, line["LedgerIndex"].upper(), currency, low[1], high[1], side,
-        setting, asset, prior, final)
+        setting, asset, prior, final, amendment_context=amendment)
 
 
 def _reconcile_economic_views(balance_state, balances, reserves):
