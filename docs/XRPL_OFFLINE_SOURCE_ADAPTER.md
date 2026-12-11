@@ -116,6 +116,14 @@ The [Amendments entry](https://xrpl.org/docs/references/protocol/ledger-data/led
 
 All results retain HISTORICAL_RULE_APPLICABILITY_NOT_AUTHENTICATED. No cryptographic header validation, state membership proof, network authentication, historical activation or real permission is established. Existing transaction and DeepFreeze observations are not overwritten. No RPC calls or new economic movements are produced. A future authenticated source adapter must prove parent state separately.
 
+## Historical parent FeeSettings evidence
+
+The offline `assess_synthetic_parent_fee_settings` reuses the exact parent receipt join used by the amendment observer. Its synthetic envelope substitutes `fee_settings_response` for `amendments_response`. It qualifies one reported FeeSettings singleton at the parent hash, not transaction-time fee sufficiency or reserve requirements. The [FeeSettings protocol entry](https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/feesettings) has two formats determined by the last modification, not the current XRPFees amendment status.
+
+Complete legacy fields are BaseFee (hexadecimal UInt64), ReferenceFeeUnits (positive UInt32 in this teaching subset), ReserveBase and ReserveIncrement (UInt32). Complete modern fields are BaseFeeDrops, ReserveBaseDrops and ReserveIncrementDrops (bounded native amount strings). Mixed, incomplete or unknown schemas abstain. Both formats yield exact integer drops, retaining the representation, legacy reference units, optional previous-transaction anchors and source digests. No interpretation of reference units as drops, no float arithmetic, and no substitution of modern settings for historical values. The legacy UInt64 representation is retained without claiming that every representable fee is economically valid. Native amounts reuse the existing bounded parser.
+
+The reported parent values remain subject to HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED. Same-ledger fee-setting changes, historical fee scaling, state membership, reserve exceptions and real spendability are not established. No economic movements are added and existing amendment observations remain unchanged.
+
 ## Bounded multi-page synthetic continuity
 
 The existing adapter also accepts a tuple of up to eight explicitly supplied fictional request/response exchanges via `assess_synthetic_account_tx_sequence`. It hashes exact request bytes, reuses the existing single-page decoder and preserves each assessed page and its response digest. No requests are sent. The teaching profile admits only explicit API-v2 JSON-mode `account_tx`, a pinned positive unsigned 32-bit ledger range, explicit direction and the same fictional account/provider/network across all exchanges. Unknown filters, floating marker values, explicit null markers and unsupported marker shapes are refused conservatively; this is not a general XRPL request parser.

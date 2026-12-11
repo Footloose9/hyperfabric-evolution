@@ -18,6 +18,7 @@ from hyperfabric_public.xrpl_offline_rpc_adapter import (
     SyntheticCapture,
     assess_synthetic_account_tx,
     assess_synthetic_parent_amendment,
+    assess_synthetic_parent_fee_settings,
     compare_synthetic_page_sources,
     _reconcile_economic_views,
     MAX_SEQUENCE_PAGES,
@@ -97,6 +98,97 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         return assess_synthetic_parent_amendment(
             raw(page() if item is None else item), source, A,
             raw(self._parent_amendment_context() if context is None else context), query)
+
+    def _parent_fee_context(self, legacy=False):
+        ctx = self._parent_amendment_context()
+        response = ctx.pop("amendments_response")
+        ctx["fee_settings_response"] = response
+        response["node"] = {
+            "LedgerEntryType": "FeeSettings", "Flags": 0,
+            "index": "4BC50C9B0D8515D3EAAE1E74B29A95804346C491EE1A95BF25E4AAB854A6A651",
+            **({"BaseFee": "000000000000000A", "ReferenceFeeUnits": 10,
+                "ReserveBase": 1000000, "ReserveIncrement": 200000} if legacy else
+               {"BaseFeeDrops": "10", "ReserveBaseDrops": "1000000",
+                "ReserveIncrementDrops": "200000"}),
+        }
+        return ctx
+
+    def _fee_settings(self, ctx, item=None):
+        return assess_synthetic_parent_fee_settings(
+            raw(page() if item is None else item), SOURCE, A, raw(ctx))
+
+    def test_parent_fee_settings_formats_preserve_exact_drops_and_provenance(self):
+        for legacy in (False, True):
+            ctx = self._parent_fee_context(legacy)
+            node = ctx["fee_settings_response"]["node"]
+            node["PreviousTxnID"], node["PreviousTxnLgrSeq"] = A.lower(), 9
+            out = self._fee_settings(ctx)
+            self.assertEqual(out.disposition, "REPORTED_PARENT_FEE_SETTINGS")
+            self.assertEqual((out.base_fee_drops, out.reserve_base_drops,
+                              out.reserve_increment_drops), (10, 1000000, 200000))
+            self.assertEqual(out.encoding, "LEGACY_HEX_UINT64" if legacy else "NATIVE_DROPS")
+            self.assertEqual(out.reference_fee_units, 10 if legacy else None)
+            self.assertEqual((out.parent_hash, out.parent_index), (C, 10))
+            self.assertEqual((out.previous_txn_id, out.previous_txn_ledger), (A, 9))
+            self.assertEqual(out.context_sha256, sha256(raw(ctx)).hexdigest().upper())
+            self.assertEqual(out.applicability, "HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED")
+        ctx = self._parent_fee_context(True)
+        ctx["fee_settings_response"]["node"]["BaseFee"] = "10"
+        self.assertEqual(self._fee_settings(ctx).base_fee_drops, 16)
+        ctx["fee_settings_response"]["node"]["BaseFee"] = "FFFFFFFFFFFFFFFF"
+        self.assertEqual(self._fee_settings(ctx).base_fee_drops, 2**64 - 1)
+
+    def test_parent_fee_settings_rejects_mixed_missing_or_unknown_fields(self):
+        for legacy in (False, True):
+            ctx = self._parent_fee_context(legacy)
+            node = ctx["fee_settings_response"]["node"]
+            node["BaseFeeDrops" if legacy else "BaseFee"] = "10"
+            self.assertEqual(self._fee_settings(ctx).reason, "FEE_SETTINGS_FORMAT_UNQUALIFIED")
+            ctx = self._parent_fee_context(legacy)
+            del ctx["fee_settings_response"]["node"]["ReserveBase" if legacy else "ReserveBaseDrops"]
+            self.assertEqual(self._fee_settings(ctx).reason, "FEE_SETTINGS_FORMAT_UNQUALIFIED")
+        ctx = self._parent_fee_context()
+        ctx["fee_settings_response"]["node"]["FutureFee"] = "10"
+        self.assertEqual(self._fee_settings(ctx).reason, "FEE_SETTINGS_FORMAT_UNQUALIFIED")
+
+    def test_parent_fee_settings_rejects_numeric_type_and_range_confusion(self):
+        for legacy, key, value in (
+            (True, "BaseFee", "0xA"), (True, "BaseFee", "1" * 17),
+            (True, "BaseFee", 10), (True, "BaseFee", "-A"),
+            (True, "ReferenceFeeUnits", 0), (True, "ReferenceFeeUnits", True),
+            (True, "ReserveBase", 2**32), (True, "ReserveIncrement", -1),
+            (False, "BaseFeeDrops", 10), (False, "BaseFeeDrops", "1e1"),
+            (False, "ReserveBaseDrops", False), (False, "ReserveIncrementDrops", "-1"),
+            (False, "ReserveBaseDrops", "100000000000000001"),
+            (False, "BaseFeeDrops", {"currency": "USD", "issuer": "sim:issuer", "value": "10"}),
+        ):
+            with self.subTest(legacy=legacy, key=key, value=value):
+                ctx = self._parent_fee_context(legacy)
+                ctx["fee_settings_response"]["node"][key] = value
+                out = self._fee_settings(ctx)
+                self.assertEqual(out.disposition, "INCONCLUSIVE")
+                self.assertIsNone(out.base_fee_drops)
+
+    def test_parent_fee_settings_reuses_strict_parent_join(self):
+        for section, key, value in (
+            ("fee_settings_response", "ledger_hash", B),
+            ("fee_settings_response", "ledger_index", 11),
+            ("transaction_ledger", "parent_hash", A),
+            ("parent_ledger", "validated", 1),
+        ):
+            ctx = self._parent_fee_context()
+            ctx[section][key] = value
+            self.assertEqual(self._fee_settings(ctx).disposition, "INCONCLUSIVE")
+        for key, value in (("index", A), ("LedgerEntryType", "Amendments"),
+                           ("Flags", False), ("PreviousTxnLgrSeq", 11)):
+            ctx = self._parent_fee_context()
+            ctx["fee_settings_response"]["node"][key] = value
+            self.assertEqual(self._fee_settings(ctx).reason, "FEE_SETTINGS_ENTRY_UNQUALIFIED")
+        other = tx(transaction_hash="F" * 64, ledger_hash="E" * 64, ledger_index=10)
+        self.assertEqual(self._fee_settings(self._parent_fee_context(), page(tx(), other)).reason,
+                         "PARENT_PAGE_LEDGER_CONTRADICTION")
+        self.assertEqual(self._fee_settings(self._parent_amendment_context()).reason,
+                         "PARENT_CONTEXT_SOURCE_MISMATCH")
 
     def test_parent_amendment_membership_distinguishes_majority_and_absence(self):
         ctx = self._parent_amendment_context()
