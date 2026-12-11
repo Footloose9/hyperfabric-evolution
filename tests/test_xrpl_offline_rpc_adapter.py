@@ -17,6 +17,7 @@ from hyperfabric_public.xrpl_offline_rpc_adapter import (
     MAX_PAGE_ENTRIES,
     SyntheticCapture,
     assess_synthetic_account_tx,
+    assess_synthetic_parent_amendment,
     compare_synthetic_page_sources,
     _reconcile_economic_views,
     MAX_SEQUENCE_PAGES,
@@ -77,6 +78,109 @@ def evaluate(item=None, *, source=SOURCE):
 
 
 class OfflineXRPLSourceTests(unittest.TestCase):
+    def _parent_amendment_context(self):
+        return {
+            "network": SOURCE.network, "provider": SOURCE.provider,
+            "transaction_ledger": {"ledger_index": 11, "ledger_hash": B,
+                                   "parent_hash": C, "validated": True},
+            "parent_ledger": {"ledger_index": 10, "ledger_hash": C, "validated": True},
+            "amendments_response": {"ledger_index": 10, "ledger_hash": C,
+                                    "validated": True, "node": {
+                "LedgerEntryType": "Amendments", "Flags": 0,
+                "index": "7DB0788C020F02780A673DC74757F23823FA3014C1866E72CC4CD8B226CD6EF4",
+                "Amendments": ["D" * 64],
+                "Majorities": [{"Majority": {"Amendment": "E" * 64, "CloseTime": 100}}],
+            }},
+        }
+
+    def _amendment(self, context=None, query="D" * 64, item=None, source=SOURCE):
+        return assess_synthetic_parent_amendment(
+            raw(page() if item is None else item), source, A,
+            raw(self._parent_amendment_context() if context is None else context), query)
+
+    def test_parent_amendment_membership_distinguishes_majority_and_absence(self):
+        ctx = self._parent_amendment_context()
+        out = self._amendment(ctx)
+        self.assertEqual(out.disposition, "REPORTED_ENABLED_IN_PARENT")
+        self.assertEqual((out.transaction_hash, out.ledger_hash, out.parent_hash, out.parent_index),
+                         (A, B, C, 10))
+        self.assertEqual(out.page_sha256, sha256(raw(page())).hexdigest().upper())
+        self.assertEqual(out.context_sha256, sha256(raw(ctx)).hexdigest().upper())
+        self.assertEqual(out.applicability, "HISTORICAL_RULE_APPLICABILITY_NOT_AUTHENTICATED")
+        self.assertFalse(out.majority_reported)
+        pending = self._amendment(ctx, "E" * 64)
+        self.assertEqual(pending.disposition, "REPORTED_ABSENT_FROM_PARENT_LIST")
+        self.assertTrue(pending.majority_reported)
+        absent = self._amendment(ctx, "F" * 64)
+        self.assertEqual(absent.disposition, "REPORTED_ABSENT_FROM_PARENT_LIST")
+        self.assertFalse(absent.majority_reported)
+        node = ctx["amendments_response"]["node"]
+        del node["Amendments"]
+        del node["Majorities"]
+        self.assertEqual(self._amendment(ctx).disposition, "REPORTED_ABSENT_FROM_PARENT_LIST")
+
+    def test_parent_amendment_rejects_wrong_source_or_ledger_join(self):
+        for section, key, value in (
+            (None, "network", "xrpl:mainnet"), (None, "provider", "sim:other"),
+            ("transaction_ledger", "ledger_hash", "F" * 64),
+            ("transaction_ledger", "parent_hash", "F" * 64),
+            ("transaction_ledger", "ledger_index", 12),
+            ("parent_ledger", "ledger_index", 11),
+            ("parent_ledger", "ledger_hash", B),
+            ("amendments_response", "ledger_hash", B),
+            ("amendments_response", "ledger_index", 11),
+            ("amendments_response", "validated", 1),
+            ("parent_ledger", "validated", False),
+        ):
+            with self.subTest(section=section, key=key):
+                ctx = self._parent_amendment_context()
+                (ctx if section is None else ctx[section])[key] = value
+                out = self._amendment(ctx)
+                self.assertEqual(out.disposition, "INCONCLUSIVE")
+                self.assertIsNone(out.parent_hash)
+                self.assertEqual(out.applicability, "HISTORICAL_RULE_APPLICABILITY_NOT_AUTHENTICATED")
+
+    def test_parent_amendment_rejects_conflicting_page_anchors(self):
+        for index, ledger in ((10, "F" * 64), (12, C)):
+            other = tx(transaction_hash="F" * 64, ledger_hash=ledger, ledger_index=index)
+            self.assertEqual(self._amendment(item=page(tx(), other)).reason,
+                             "PARENT_PAGE_LEDGER_CONTRADICTION")
+        self.assertEqual(self._amendment(item=page(tx(), tx())).reason,
+                         "TRANSACTION_PAGE_UNQUALIFIED")
+        item = page(tx())
+        item["result"]["transactions"][0]["validated"] = False
+        self.assertEqual(self._amendment(item=item).reason, "TRANSACTION_PAGE_UNQUALIFIED")
+        self.assertEqual(self._amendment(item=page(tx(transaction_hash="F" * 64))).reason,
+                         "TRANSACTION_ANCHOR_UNQUALIFIED")
+
+    def test_parent_amendment_rejects_bad_singleton_and_conflicting_vectors(self):
+        for key, value in (
+            ("index", A), ("LedgerEntryType", "FeeSettings"), ("Flags", False),
+            ("Flags", 1), ("Amendments", None), ("Amendments", [1]),
+            ("Amendments", ["D" * 64, "d" * 64]),
+            ("Majorities", [{"Majority": {"Amendment": "d" * 64, "CloseTime": 1}}]),
+            ("Majorities", [{"Majority": {"Amendment": "E" * 64, "CloseTime": True}}]),
+            ("Majorities", [{"Majority": {"Amendment": "E" * 64, "CloseTime": 1}}] * 2),
+            ("PreviousTxnLgrSeq", 11), ("UnknownField", 1),
+        ):
+            with self.subTest(key=key, value=value):
+                ctx = self._parent_amendment_context()
+                ctx["amendments_response"]["node"][key] = value
+                self.assertEqual(self._amendment(ctx).disposition, "INCONCLUSIVE")
+
+    def test_parent_amendment_canonical_ids_and_raw_json_refusal(self):
+        ctx = self._parent_amendment_context()
+        for v in (ctx["transaction_ledger"], ctx["parent_ledger"], ctx["amendments_response"]):
+            v["ledger_hash"] = v["ledger_hash"].lower()
+        ctx["transaction_ledger"]["parent_hash"] = C.lower()
+        self.assertEqual(self._amendment(ctx, "d" * 64).disposition, "REPORTED_ENABLED_IN_PARENT")
+        self.assertEqual(self._amendment(ctx, "D" * 63).disposition, "INCONCLUSIVE")
+        for blob in (b'{"network":1,"network":2}', b'{"a":NaN}', b'\xff', b''):
+            got = assess_synthetic_parent_amendment(raw(page()), SOURCE, A, blob, "D" * 64)
+            self.assertEqual(got.disposition, "INCONCLUSIVE")
+        self.assertEqual(self._amendment(source=replace(SOURCE, network="xrpl:mainnet")).disposition,
+                         "INCONCLUSIVE")
+
     def test_hashed_exact_supplied_api_bytes_not_a_fabricated_digest(self):
         blob = raw(page())
         out = assess_synthetic_account_tx(blob, SOURCE)

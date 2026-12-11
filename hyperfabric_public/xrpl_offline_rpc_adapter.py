@@ -1387,6 +1387,139 @@ def assess_synthetic_account_tx(raw_bytes: bytes, capture: SyntheticCapture) -> 
                   validated=True, txs=assessments, batch_receipts=batches)
 
 
+_AMENDMENTS_ENTRY_ID = "7DB0788C020F02780A673DC74757F23823FA3014C1866E72CC4CD8B226CD6EF4"
+
+
+@dataclass(frozen=True)
+class HistoricalAmendmentObservation:
+    """A linked synthetic parent-state claim, never authenticated rules."""
+    disposition: str
+    reason: str
+    page_sha256: str | None = None
+    context_sha256: str | None = None
+    network: str | None = None
+    provider: str | None = None
+    transaction_hash: str | None = None
+    ledger_hash: str | None = None
+    parent_hash: str | None = None
+    parent_index: int | None = None
+    amendment_id: str | None = None
+    majority_reported: bool | None = None
+    applicability: str = "HISTORICAL_RULE_APPLICABILITY_NOT_AUTHENTICATED"
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+def assess_synthetic_parent_amendment(
+    page_bytes: bytes, capture: SyntheticCapture, transaction_hash: str,
+    context_bytes: bytes, amendment_id: str,
+) -> HistoricalAmendmentObservation:
+    """Join one decoded transaction to a fictional parent Amendments receipt.
+
+    The context is a closed teaching envelope, not a wire RPC specification.
+    No header hash computation, state membership proof, or consensus check is
+    performed. In particular, list absence does not imply inactive semantics.
+    """
+    page_digest = (sha256(page_bytes).hexdigest().upper()
+                   if type(page_bytes) is bytes and len(page_bytes) <= MAX_CAPTURE_BYTES else None)
+    context_digest = (sha256(context_bytes).hexdigest().upper()
+                      if type(context_bytes) is bytes and len(context_bytes) <= MAX_CAPTURE_BYTES else None)
+
+    def unknown(reason):
+        return HistoricalAmendmentObservation("INCONCLUSIVE", reason,
+                                              page_digest, context_digest)
+
+    if (type(capture) is not SyntheticCapture or type(page_bytes) is not bytes
+            or not 0 < len(page_bytes) <= MAX_CAPTURE_BYTES
+            or type(context_bytes) is not bytes
+            or not 0 < len(context_bytes) <= MAX_CAPTURE_BYTES
+            or type(transaction_hash) is not str or not _valid_hex(transaction_hash)
+            or type(amendment_id) is not str or not _valid_hex(amendment_id)):
+        return unknown("PARENT_CONTEXT_INPUT_UNQUALIFIED")
+    page = assess_synthetic_account_tx(page_bytes, capture)
+    if page.disposition != "SIMULATED_PAGE_OBSERVATION":
+        return unknown("TRANSACTION_PAGE_UNQUALIFIED")
+    matches = [t for t in page.transactions if t.transaction_hash is not None
+               and t.transaction_hash.upper() == transaction_hash.upper()]
+    if len(matches) != 1 or matches[0].recorded_outcome not in (
+            "VALIDATED_SUCCESS", "VALIDATED_FAILED"):
+        return unknown("TRANSACTION_ANCHOR_UNQUALIFIED")
+    tx = matches[0]
+    try:
+        ctx = json.loads(context_bytes.decode("utf-8"),
+                         object_pairs_hook=_no_duplicate_keys, parse_constant=_reject_constant)
+    except (UnicodeError, ValueError, TypeError, RecursionError):
+        return unknown("INVALID_OR_AMBIGUOUS_PARENT_JSON")
+    if (not isinstance(ctx, dict)
+            or set(ctx) != {"network", "provider", "transaction_ledger",
+                           "parent_ledger", "amendments_response"}
+            or ctx["network"] != page.network or ctx["provider"] != page.provider):
+        return unknown("PARENT_CONTEXT_SOURCE_MISMATCH")
+    current, parent, response = (ctx[k] for k in
+                                 ("transaction_ledger", "parent_ledger", "amendments_response"))
+    if (not all(isinstance(v, dict) for v in (current, parent, response))
+            or set(current) != {"ledger_index", "ledger_hash", "parent_hash", "validated"}
+            or set(parent) != {"ledger_index", "ledger_hash", "validated"}
+            or set(response) != {"ledger_index", "ledger_hash", "validated", "node"}
+            or any(v["validated"] is not True or not _uint32(v["ledger_index"])
+                   or v["ledger_index"] == 0 or not _valid_hex(v["ledger_hash"])
+                   for v in (current, parent, response))
+            or not _valid_hex(current["parent_hash"])):
+        return unknown("PARENT_HEADER_OR_RESPONSE_UNQUALIFIED")
+    curr_hash, parent_hash = current["ledger_hash"].upper(), parent["ledger_hash"].upper()
+    if (current["ledger_index"] != tx.ledger_index or curr_hash != tx.ledger_hash.upper()
+            or parent["ledger_index"] != current["ledger_index"] - 1
+            or current["parent_hash"].upper() != parent_hash
+            or parent_hash == curr_hash
+            or response["ledger_index"] != parent["ledger_index"]
+            or response["ledger_hash"].upper() != parent_hash):
+        return unknown("PARENT_LEDGER_LINK_CONTRADICTION")
+    # Reconcile the parent header against every existing page ledger anchor.
+    for observed in page.transactions:
+        if ((observed.ledger_index == parent["ledger_index"]) !=
+                (observed.ledger_hash.upper() == parent_hash)):
+            return unknown("PARENT_PAGE_LEDGER_CONTRADICTION")
+    node = response["node"]
+    if (not isinstance(node, dict)
+            or set(node) - {"LedgerEntryType", "index", "Flags", "Amendments",
+                            "Majorities", "PreviousTxnID", "PreviousTxnLgrSeq"}
+            or node.get("LedgerEntryType") != "Amendments"
+            or not _valid_hex(node.get("index"))
+            or node["index"].upper() != _AMENDMENTS_ENTRY_ID
+            or not _uint32(node.get("Flags")) or node["Flags"] != 0
+            or ("PreviousTxnID" in node and not _valid_hex(node["PreviousTxnID"]))
+            or ("PreviousTxnLgrSeq" in node and (
+                not _uint32(node["PreviousTxnLgrSeq"])
+                or not 1 <= node["PreviousTxnLgrSeq"] <= parent["ledger_index"]))):
+        return unknown("AMENDMENTS_ENTRY_UNQUALIFIED")
+    # Omitted vectors mean empty in the protocol. Unknown object fields
+    # abstain rather than treating a projection of a different schema as complete.
+    enabled, majorities = node.get("Amendments", []), node.get("Majorities", [])
+    if (not isinstance(enabled, list) or not isinstance(majorities, list)
+            or any(not _valid_hex(item) for item in enabled)):
+        return unknown("AMENDMENT_LIST_UNQUALIFIED")
+    enabled_ids = {item.upper() for item in enabled}
+    if len(enabled_ids) != len(enabled):
+        return unknown("DUPLICATED_AMENDMENT_ID")
+    majority_ids = set()
+    for item in majorities:
+        if not isinstance(item, dict) or set(item) != {"Majority"}:
+            return unknown("MAJORITY_LIST_UNQUALIFIED")
+        majority = item["Majority"]
+        if (not isinstance(majority, dict) or set(majority) != {"Amendment", "CloseTime"}
+                or not _valid_hex(majority["Amendment"]) or not _uint32(majority["CloseTime"])):
+            return unknown("MAJORITY_LIST_UNQUALIFIED")
+        key = majority["Amendment"].upper()
+        if key in majority_ids or key in enabled_ids:
+            return unknown("CONTRADICTORY_AMENDMENT_MEMBERSHIP")
+        majority_ids.add(key)
+    query = amendment_id.upper()
+    return HistoricalAmendmentObservation(
+        "REPORTED_ENABLED_IN_PARENT" if query in enabled_ids else "REPORTED_ABSENT_FROM_PARENT_LIST",
+        "LINKED_SYNTHETIC_PARENT_STATE_ONLY", page_digest, context_digest,
+        page.network, page.provider, tx.transaction_hash.upper(), curr_hash, parent_hash,
+        parent["ledger_index"], query, query in majority_ids)
+
+
 def _hex_id(value: str | None) -> str | None:
     """Normalize case of syntactically hexadecimal identities only."""
     return value.upper() if isinstance(value, str) else value
