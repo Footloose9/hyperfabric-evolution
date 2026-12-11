@@ -1461,7 +1461,20 @@ def _join_synthetic_parent_receipt(page_bytes, capture, transaction_hash,
         if ((observed.ledger_index == parent["ledger_index"]) !=
                 (observed.ledger_hash.upper() == parent_hash)):
             return "PARENT_PAGE_LEDGER_CONTRADICTION", None
-    return None, (page, tx, curr_hash, parent_hash, parent["ledger_index"], response["node"])
+    node = response["node"]
+    # A well-formed modifier hash cannot refer to a transaction from a
+    # later ledger, or to a different index than an explicit modifier index.
+    # This cross-check is not proof that the transaction modified the object.
+    if isinstance(node, dict) and _valid_hex(node.get("PreviousTxnID")):
+        previous_id = node["PreviousTxnID"].upper()
+        previous_index = node.get("PreviousTxnLgrSeq")
+        for observed in page.transactions:
+            if observed.transaction_hash.upper() == previous_id and (
+                    observed.ledger_index > parent["ledger_index"]
+                    or (_uint32(previous_index) and 1 <= previous_index <= parent["ledger_index"]
+                        and observed.ledger_index != previous_index)):
+                return "PARENT_MODIFIER_ANCHOR_CONTRADICTION", None
+    return None, (page, tx, curr_hash, parent_hash, parent["ledger_index"], node)
 
 
 def assess_synthetic_parent_amendment(

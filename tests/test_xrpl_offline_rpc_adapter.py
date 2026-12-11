@@ -121,7 +121,7 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         for legacy in (False, True):
             ctx = self._parent_fee_context(legacy)
             node = ctx["fee_settings_response"]["node"]
-            node["PreviousTxnID"], node["PreviousTxnLgrSeq"] = A.lower(), 9
+            node["PreviousTxnID"], node["PreviousTxnLgrSeq"] = "F" * 64, 9
             out = self._fee_settings(ctx)
             self.assertEqual(out.disposition, "REPORTED_PARENT_FEE_SETTINGS")
             self.assertEqual((out.base_fee_drops, out.reserve_base_drops,
@@ -129,7 +129,7 @@ class OfflineXRPLSourceTests(unittest.TestCase):
             self.assertEqual(out.encoding, "LEGACY_HEX_UINT64" if legacy else "NATIVE_DROPS")
             self.assertEqual(out.reference_fee_units, 10 if legacy else None)
             self.assertEqual((out.parent_hash, out.parent_index), (C, 10))
-            self.assertEqual((out.previous_txn_id, out.previous_txn_ledger), (A, 9))
+            self.assertEqual((out.previous_txn_id, out.previous_txn_ledger), ("F" * 64, 9))
             self.assertEqual(out.context_sha256, sha256(raw(ctx)).hexdigest().upper())
             self.assertEqual(out.applicability, "HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED")
         ctx = self._parent_fee_context(True)
@@ -189,6 +189,39 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                          "PARENT_PAGE_LEDGER_CONTRADICTION")
         self.assertEqual(self._fee_settings(self._parent_amendment_context()).reason,
                          "PARENT_CONTEXT_SOURCE_MISMATCH")
+
+    def test_shared_parent_receipt_rejects_contradictory_modifier_anchors(self):
+        for kind, make_context, assess, tx_type in (
+            ("fee_settings_response", self._parent_fee_context, self._fee_settings, "SetFee"),
+            ("amendments_response", self._parent_amendment_context,
+             lambda ctx, item: self._amendment(ctx, item=item), "EnableAmendment"),
+        ):
+            for modifier, index, extra in (
+                (A.lower(), 9, None),
+                (A, None, None),
+                ("F" * 64, 10, tx(transaction_hash="F" * 64, ledger_hash="E" * 64,
+                                   ledger_index=12)),
+                ("F" * 64, 9, tx(transaction_hash="F" * 64, ledger_hash=C,
+                                  ledger_index=10)),
+            ):
+                with self.subTest(kind=kind, modifier=modifier, index=index):
+                    ctx = make_context()
+                    node = ctx[kind]["node"]
+                    node["PreviousTxnID"] = modifier
+                    if index is not None:
+                        node["PreviousTxnLgrSeq"] = index
+                    item = page(tx(), extra) if extra is not None else page()
+                    out = assess(ctx, item)
+                    self.assertEqual(out.reason, "PARENT_MODIFIER_ANCHOR_CONTRADICTION")
+                    self.assertIsNone(out.parent_hash)
+            # A consistent parent-ledger transaction anchor is not rejected.
+            ctx = make_context()
+            ctx[kind]["node"].update(PreviousTxnID="f" * 64, PreviousTxnLgrSeq=10)
+            prior = tx(tx_type=tx_type, transaction_hash="F" * 64, ledger_hash=C,
+                       ledger_index=10, delivered=None)
+            out = assess(ctx, page(tx(), prior))
+            self.assertEqual(out.parent_hash, C)
+            self.assertNotEqual(out.disposition, "INCONCLUSIVE")
 
     def test_parent_amendment_membership_distinguishes_majority_and_absence(self):
         ctx = self._parent_amendment_context()

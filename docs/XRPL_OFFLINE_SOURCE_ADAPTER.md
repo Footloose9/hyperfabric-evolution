@@ -122,6 +122,8 @@ The offline `assess_synthetic_parent_fee_settings` reuses the exact parent recei
 
 Complete legacy fields are BaseFee (hexadecimal UInt64), ReferenceFeeUnits (positive UInt32 in this teaching subset), ReserveBase and ReserveIncrement (UInt32). Complete modern fields are BaseFeeDrops, ReserveBaseDrops and ReserveIncrementDrops (bounded native amount strings). Mixed, incomplete or unknown schemas abstain. Both formats yield exact integer drops, retaining the representation, legacy reference units, optional previous-transaction anchors and source digests. No interpretation of reference units as drops, no float arithmetic, and no substitution of modern settings for historical values. The legacy UInt64 representation is retained without claiming that every representable fee is economically valid. Native amounts reuse the existing bounded parser.
 
+Both singleton observers cross-check a syntactically valid PreviousTxnID against all reported transaction anchors on the decoded page. A matching transaction in a ledger later than the parent, or an explicit valid PreviousTxnLgrSeq inconsistent with that transaction's index, is contradictory and suppresses the linked receipt. An absent modifier transaction or matching index does not establish actual modification or membership.
+
 The reported parent values remain subject to HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED. Same-ledger fee-setting changes, historical fee scaling, state membership, reserve exceptions and real spendability are not established. No economic movements are added and existing amendment observations remain unchanged.
 
 ## Bounded multi-page synthetic continuity
