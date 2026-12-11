@@ -1636,6 +1636,97 @@ def assess_synthetic_parent_fee_settings(
         node.get("PreviousTxnLgrSeq"))
 
 
+@dataclass(frozen=True)
+class HistoricalFundingReserveComparison:
+    """Conditional comparison of existing funding and parent reserve claims."""
+    disposition: str
+    reason: str
+    page_sha256: str | None = None
+    context_sha256: str | None = None
+    network: str | None = None
+    provider: str | None = None
+    transaction_hash: str | None = None
+    ledger_hash: str | None = None
+    parent_hash: str | None = None
+    parent_index: int | None = None
+    sender_entry_id: str | None = None
+    destination_entry_id: str | None = None
+    destination_credit_drops: int | None = None
+    reported_base_reserve_drops: int | None = None
+    difference_drops: int | None = None
+    fee_settings_encoding: str | None = None
+    applicability: str = "HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED"
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+def assess_synthetic_funding_reserve(
+    page_bytes: bytes, capture: SyntheticCapture, transaction_hash: str,
+    context_bytes: bytes,
+) -> HistoricalFundingReserveComparison:
+    """Compare one ordinary account creation against reported parent reserve.
+
+    No new balance movement, sender reserve calculation, or spendability
+    assertion is produced. Both component observers remain unchanged.
+    """
+    settings = assess_synthetic_parent_fee_settings(
+        page_bytes, capture, transaction_hash, context_bytes)
+
+    def unknown(reason):
+        return HistoricalFundingReserveComparison(
+            "INCONCLUSIVE", reason, settings.page_sha256, settings.context_sha256)
+
+    if settings.disposition != "REPORTED_PARENT_FEE_SETTINGS":
+        return unknown(settings.reason)
+    # Decode the identical immutable page bytes through the existing observer,
+    # rather than accepting externally constructed funding or balance objects.
+    page = assess_synthetic_account_tx(page_bytes, capture)
+    if (page.disposition != "SIMULATED_PAGE_OBSERVATION"
+            or page.raw_content_sha256 != settings.page_sha256
+            or page.network != settings.network or page.provider != settings.provider):
+        return unknown("FUNDING_PAGE_JOIN_UNQUALIFIED")
+    matches = [t for t in page.transactions
+               if t.transaction_hash is not None
+               and t.transaction_hash.upper() == settings.transaction_hash]
+    if len(matches) != 1:
+        return unknown("FUNDING_TRANSACTION_JOIN_UNQUALIFIED")
+    tx = matches[0]
+    if (tx.ledger_hash.upper() != settings.ledger_hash
+            or tx.ledger_index != settings.parent_index + 1):
+        return unknown("FUNDING_TRANSACTION_JOIN_UNQUALIFIED")
+    funding = tx.funding_observation
+    if (funding is None
+            or funding.disposition != "SYNTHETIC_DIRECT_FUNDING_RECONCILED"):
+        return unknown("ORDINARY_ACCOUNT_FUNDING_NOT_ESTABLISHED")
+    credits = [v for v in tx.balance_observations
+               if v.ledger_entry_id == funding.destination_entry_id
+               and v.source_kind == "CREATED_ACCOUNT_ROOT"
+               and v.asset_identity == _NATIVE_KEY and v.before is None]
+    if len(credits) != 1:
+        return unknown("CREATION_CREDIT_ROLE_NOT_ESTABLISHED")
+    credit = _native_balance(credits[0].after)
+    reserve = settings.reserve_base_drops
+    if (credit is None or credit == 0
+            or _native_balance(credits[0].delta) != credit
+            or type(reserve) is not int or reserve < 0):
+        return unknown("FUNDING_RESERVE_AMOUNTS_UNQUALIFIED")
+    difference = credit - reserve
+    if difference < 0:
+        disposition = "REPORTED_CREATION_BELOW_PARENT_BASE_RESERVE"
+        reason = "CONDITIONAL_SYNTHETIC_RESERVE_CONTRADICTION"
+    elif difference == 0:
+        disposition = "REPORTED_CREATION_EQUALS_PARENT_BASE_RESERVE"
+        reason = "CONDITIONAL_SYNTHETIC_THRESHOLD_COMPARISON"
+    else:
+        disposition = "REPORTED_CREATION_ABOVE_PARENT_BASE_RESERVE"
+        reason = "CONDITIONAL_SYNTHETIC_THRESHOLD_COMPARISON"
+    return HistoricalFundingReserveComparison(
+        disposition, reason, settings.page_sha256, settings.context_sha256,
+        settings.network, settings.provider, settings.transaction_hash,
+        settings.ledger_hash, settings.parent_hash, settings.parent_index,
+        funding.sender_entry_id, funding.destination_entry_id,
+        credit, reserve, difference, settings.encoding)
+
+
 def _hex_id(value: str | None) -> str | None:
     """Normalize case of syntactically hexadecimal identities only."""
     return value.upper() if isinstance(value, str) else value

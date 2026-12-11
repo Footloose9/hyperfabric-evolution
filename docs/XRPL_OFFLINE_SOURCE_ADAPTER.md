@@ -126,6 +126,12 @@ Both singleton observers cross-check a syntactically valid PreviousTxnID against
 
 The reported parent values remain subject to HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED. Same-ledger fee-setting changes, historical fee scaling, state membership, reserve exceptions and real spendability are not established. No economic movements are added and existing amendment observations remain unchanged.
 
+## Conditional ordinary account-creation reserve comparison
+
+The offline `assess_synthetic_funding_reserve` composes the existing ordinary direct-funding observation and historical parent FeeSettings receipt over identical synthetic page bytes. It resolves the existing destination credit by its creation role reference, requires the qualified parent join, and compares exact integer drops with the reported base reserve. Below, equal and above threshold remain distinct reported comparisons; a below-threshold successful ordinary creation is a conditional synthetic contradiction. Both raw digests, ledger and parent anchors, original movement references and FeeSettings encoding are retained. Missing or contradictory evidence abstains without amount or role claims.
+
+This creates no new movement, reserve debit or sender reserve calculation. The existing funding observation is unchanged. No real ledger validation, actual reserve sufficiency or spendability is inferred; the historical applicability ceiling remains unauthenticated. See [Direct XRP Payments](https://xrpl.org/docs/concepts/payment-types/direct-xrp-payments), [Fee Voting](https://xrpl.org/docs/concepts/consensus-protocol/fee-voting) and [Reserves](https://xrpl.org/docs/concepts/accounts/reserves). Unsupported creation modes and historical network exceptions remain outside this narrow teaching profile.
+
 ## Bounded multi-page synthetic continuity
 
 The existing adapter also accepts a tuple of up to eight explicitly supplied fictional request/response exchanges via `assess_synthetic_account_tx_sequence`. It hashes exact request bytes, reuses the existing single-page decoder and preserves each assessed page and its response digest. No requests are sent. The teaching profile admits only explicit API-v2 JSON-mode `account_tx`, a pinned positive unsigned 32-bit ledger range, explicit direction and the same fictional account/provider/network across all exchanges. Unknown filters, floating marker values, explicit null markers and unsupported marker shapes are refused conservatively; this is not a general XRPL request parser.

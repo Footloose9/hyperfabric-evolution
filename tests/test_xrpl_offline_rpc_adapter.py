@@ -19,6 +19,7 @@ from hyperfabric_public.xrpl_offline_rpc_adapter import (
     assess_synthetic_account_tx,
     assess_synthetic_parent_amendment,
     assess_synthetic_parent_fee_settings,
+    assess_synthetic_funding_reserve,
     compare_synthetic_page_sources,
     _reconcile_economic_views,
     MAX_SEQUENCE_PAGES,
@@ -653,6 +654,94 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                              "NewFields": {"Account": "sim:receiver", "Balance": "250"}}},
         ]
         return item
+
+    def _funding_reserve(self, context, item=None, source=SOURCE):
+        return assess_synthetic_funding_reserve(
+            raw(page(self._funding_item() if item is None else item)),
+            source, A, raw(context))
+
+    def test_funding_reserve_threshold_and_encoding_equivalence(self):
+        for legacy in (False, True):
+            for reserve, difference, direction in (
+                (0, 250, "ABOVE"), (249, 1, "ABOVE"), (250, 0, "EQUALS"),
+                (251, -1, "BELOW"), (2**32 - 1, 251 - 2**32, "BELOW"),
+            ):
+                with self.subTest(legacy=legacy, reserve=reserve):
+                    ctx = self._parent_fee_context(legacy)
+                    node = ctx["fee_settings_response"]["node"]
+                    node["ReserveBase" if legacy else "ReserveBaseDrops"] = (
+                        reserve if legacy else str(reserve))
+                    item = self._funding_item()
+                    before = evaluate(page(item)).transactions[0]
+                    result = self._funding_reserve(ctx, item)
+                    self.assertEqual(result.disposition,
+                                     "REPORTED_CREATION_" + direction + "_PARENT_BASE_RESERVE")
+                    self.assertEqual(result.difference_drops, difference)
+                    self.assertEqual((result.destination_credit_drops,
+                                      result.reported_base_reserve_drops), (250, reserve))
+                    self.assertEqual((result.sender_entry_id, result.destination_entry_id), (B, C))
+                    self.assertEqual((result.parent_hash, result.parent_index), (C, 10))
+                    self.assertEqual(result.context_sha256, sha256(raw(ctx)).hexdigest().upper())
+                    self.assertEqual(result.page_sha256, sha256(raw(page(item))).hexdigest().upper())
+                    self.assertEqual(result.applicability,
+                                     "HISTORICAL_FEE_RESERVE_APPLICABILITY_NOT_AUTHENTICATED")
+                    self.assertEqual(evaluate(page(item)).transactions[0], before)
+                    self.assertEqual(before.funding_observation.reserve_state,
+                                     "HISTORICAL_RESERVE_NOT_ESTABLISHED")
+
+    def test_funding_reserve_exact_integer_precision_and_node_order(self):
+        credit = 2**53 + 1
+        item = self._funding_item()
+        item["tx_json"]["DeliverMax"] = str(credit)
+        item["meta"]["delivered_amount"] = str(credit)
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["PreviousFields"]["Balance"] = str(credit + 100)
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Balance"] = "90"
+        item["meta"]["AffectedNodes"][1]["CreatedNode"]["NewFields"]["Balance"] = str(credit)
+        ctx = self._parent_fee_context()
+        for offset in (-1, 0, 1):
+            ctx["fee_settings_response"]["node"]["ReserveBaseDrops"] = str(credit + offset)
+            result = self._funding_reserve(ctx, item)
+            self.assertEqual(result.difference_drops, -offset)
+            self.assertEqual(result.destination_credit_drops, credit)
+            item["meta"]["AffectedNodes"].reverse()
+            reordered = self._funding_reserve(ctx, item)
+            self.assertEqual(reordered.difference_drops, result.difference_drops)
+            self.assertEqual(reordered.destination_entry_id, result.destination_entry_id)
+            item["meta"]["AffectedNodes"].reverse()
+
+    def test_funding_reserve_refuses_unqualified_component_evidence(self):
+        for section, field, value in (
+            ("tx_json", "DeliverMax", "249"),
+            ("tx_json", "Sponsor", "sim:sponsor"),
+            ("meta", "TransactionResult", "tecNO_DST_INSUF_XRP"),
+            ("meta", "AffectedNodes", []),
+        ):
+            item = self._funding_item()
+            item[section][field] = value
+            result = self._funding_reserve(self._parent_fee_context(), item)
+            self.assertEqual(result.disposition, "INCONCLUSIVE")
+            self.assertIsNone(result.difference_drops)
+            self.assertIsNone(result.destination_entry_id)
+        item = self._funding_item()
+        item["validated"] = False
+        self.assertEqual(self._funding_reserve(self._parent_fee_context(), item).disposition,
+                         "INCONCLUSIVE")
+        for section, field, value in (
+            ("fee_settings_response", "ledger_index", 11),
+            ("fee_settings_response", "ledger_hash", B),
+            ("transaction_ledger", "parent_hash", A),
+            ("parent_ledger", "validated", False),
+        ):
+            ctx = self._parent_fee_context()
+            ctx[section][field] = value
+            out = self._funding_reserve(ctx)
+            self.assertEqual(out.disposition, "INCONCLUSIVE")
+            self.assertIsNone(out.reported_base_reserve_drops)
+        ctx = self._parent_fee_context()
+        ctx["fee_settings_response"]["node"]["ReserveBaseDrops"] = "1e3"
+        self.assertEqual(self._funding_reserve(ctx).disposition, "INCONCLUSIVE")
+        self.assertEqual(self._funding_reserve(self._parent_fee_context(), tx()).disposition,
+                         "INCONCLUSIVE")
 
     def test_direct_funding_links_existing_movements_without_reserve_claim(self):
         item = self._funding_item()
