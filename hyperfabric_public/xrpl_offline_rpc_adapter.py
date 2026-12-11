@@ -140,6 +140,25 @@ class AccountSettingObservation:
 
 
 @dataclass(frozen=True)
+class TrustLineSettingObservation:
+    """One reported side-specific setting, not authenticated transfer rights."""
+    disposition: str
+    reason: str
+    actor: str | None = None
+    counterparty: str | None = None
+    ledger_entry_id: str | None = None
+    currency: str | None = None
+    low_account: str | None = None
+    high_account: str | None = None
+    side: str | None = None
+    setting: str | None = None
+    issuer_asset_identity: str | None = None
+    before_flags: int | None = None
+    after_flags: int | None = None
+    provenance: str = "SYNTHETIC_PROVIDER_CLAIM_NOT_VERIFIED"
+
+
+@dataclass(frozen=True)
 class OfflineTransaction:
     transaction_hash: str | None
     ledger_hash: str | None
@@ -164,6 +183,7 @@ class OfflineTransaction:
     economic_reconciliation: EconomicReconciliation | None = None
     funding_observation: AccountFundingObservation | None = None
     account_setting_observation: AccountSettingObservation | None = None
+    trust_line_setting_observation: TrustLineSettingObservation | None = None
 
 
 @dataclass(frozen=True)
@@ -935,6 +955,141 @@ def _account_setting_observation(tx, meta, assessment, balance_state):
         tx["Account"], node["LedgerIndex"].upper(), setting, prior, final)
 
 
+# Separate transaction masks from the low/high stored RippleState masks.
+_TRUST_SETTING_COMMANDS = {
+    0x00010000: ("AUTHORIZE", 0x00040000, 0x00080000, True),
+    0x00020000: ("NO_RIPPLE", 0x00100000, 0x00200000, True),
+    0x00040000: ("NO_RIPPLE", 0x00100000, 0x00200000, False),
+    0x00100000: ("FREEZE", 0x00400000, 0x00800000, True),
+    0x00200000: ("FREEZE", 0x00400000, 0x00800000, False),
+}
+
+
+def _trust_limit(value):
+    if not isinstance(value, dict) or set(value) != {"currency", "issuer", "value"}:
+        return None
+    currency = canonical_issued_currency(value["currency"], allow_lowercase_hex=True)
+    account, amount = value["issuer"], value["value"]
+    if (currency is None or not isinstance(account, str) or not _SIM.fullmatch(account)
+            or not isinstance(amount, str) or not 0 < len(amount) <= 80
+            or not _DECIMAL_TEXT.fullmatch(amount)):
+        return None
+    number = Decimal(amount)
+    if not number.is_zero() and not _positive_decimal(amount, integer=False):
+        return None
+    return currency, account, number
+
+
+def _trust_line_setting_observation(tx, meta, assessment, balance_state):
+    """Reconcile a single flag on an existing line with unchanged reported limits."""
+    if tx.get("TransactionType") != "TrustSet":
+        return None
+
+    def unknown(reason):
+        return TrustLineSettingObservation("INCONCLUSIVE", reason)
+
+    if assessment.recorded_outcome != "VALIDATED_SUCCESS":
+        return unknown("TRUST_SETTING_REQUIRES_SUCCESS")
+    flags = tx.get("Flags")
+    if (set(tx) - {"TransactionType", "Account", "LimitAmount", "Flags",
+                   "Fee", "Sequence", "hash", "ledger_index"}
+            or "ParentBatchID" in meta
+            or not _uint32(flags)
+            or ("Sequence" in tx and
+                (not _uint32(tx["Sequence"]) or tx["Sequence"] == 0))):
+        return unknown("UNSUPPORTED_TRUSTSET_CONTEXT")
+    command = flags & ~0x80000000
+    if command not in _TRUST_SETTING_COMMANDS:
+        return unknown("SINGLE_SUPPORTED_TRUSTSET_COMMAND_REQUIRED")
+    requested = _trust_limit(tx.get("LimitAmount"))
+    if requested is None or requested[1] == tx["Account"]:
+        return unknown("TRUSTSET_LIMIT_OR_COUNTERPARTY_UNQUALIFIED")
+    nodes = meta.get("AffectedNodes", [])
+    if len(nodes) != 2 or balance_state != "BOUNDED_BALANCE_OBSERVATIONS":
+        return unknown("TRUST_SETTING_EVIDENCE_AMBIGUOUS")
+    by_kind = {}
+    for wrapper in nodes:
+        if not isinstance(wrapper, dict) or set(wrapper) != {"ModifiedNode"}:
+            return unknown("TRUST_SETTING_MODIFIED_NODES_REQUIRED")
+        node = wrapper["ModifiedNode"]
+        if (not isinstance(node, dict) or not _valid_hex(node.get("LedgerIndex"))
+                or set(node) - {"LedgerEntryType", "LedgerIndex", "PreviousFields",
+                                "FinalFields", "PreviousTxnID", "PreviousTxnLgrSeq"}
+                or not isinstance(node.get("PreviousFields"), dict)
+                or not isinstance(node.get("FinalFields"), dict)):
+            return unknown("TRUST_SETTING_NODE_SHAPE_UNQUALIFIED")
+        kind = node.get("LedgerEntryType")
+        if kind not in ("AccountRoot", "RippleState") or kind in by_kind:
+            return unknown("TRUST_SETTING_NODE_IDENTITIES_UNQUALIFIED")
+        by_kind[kind] = node
+    if set(by_kind) != {"AccountRoot", "RippleState"}:
+        return unknown("TRUST_SETTING_NODE_IDENTITIES_UNQUALIFIED")
+    root, line = by_kind["AccountRoot"], by_kind["RippleState"]
+    rb, rf = root["PreviousFields"], root["FinalFields"]
+    lb, lf = line["PreviousFields"], line["FinalFields"]
+    actor = tx["Account"]
+    root_flags = rf.get("Flags")
+    # No reserve or other account-setting transitions in this subset.
+    if (set(rb) - {"Balance", "Sequence"}
+            or set(rf) - {"Account", "Balance", "Flags", "Sequence", "OwnerCount"}
+            or rf.get("Account") != actor or not _uint32(root_flags)
+            or ("OwnerCount" in rf and not _uint32(rf["OwnerCount"]))
+            or any("Sequence" in f and (not _uint32(f["Sequence"])
+                   or f["Sequence"] == 0) for f in (rb, rf))):
+        return unknown("TRUST_SETTING_ACTOR_ROOT_UNQUALIFIED")
+    fee, start, end = (_native_balance(tx.get("Fee")), _native_balance(rb.get("Balance")),
+                       _native_balance(rf.get("Balance")))
+    if fee is None or fee == 0 or start is None or end is None or start - end != fee:
+        return unknown("TRUST_SETTING_FEE_ONLY_CONTEXT_UNQUALIFIED")
+    # Missing PreviousFields changes are sparse claims, not proof of global state.
+    # Explicit limit/balance/quality changes or unsupported line fields abstain.
+    if (set(lb) != {"Flags"}
+            or set(lf) - {"Flags", "LowLimit", "HighLimit", "Balance"}):
+        return unknown("TRUST_SETTING_NOT_FLAG_ONLY")
+    low, high = _trust_limit(lf.get("LowLimit")), _trust_limit(lf.get("HighLimit"))
+    currency, peer, limit = requested
+    if (low is None or high is None or low[0] != currency or high[0] != currency
+            or {low[1], high[1]} != {actor, peer}):
+        return unknown("TRUST_SETTING_LINE_IDENTITY_MISMATCH")
+    side = "LOW" if low[1] == actor else "HIGH"
+    if (low[2] if side == "LOW" else high[2]) != limit:
+        return unknown("TRUST_SETTING_LIMIT_MISMATCH")
+    balance = _signed_line_balance(lf.get("Balance"), currency)
+    prior, final = lb.get("Flags"), lf.get("Flags")
+    # Known ordinary masks only: no AMM, deep-freeze or future flag context.
+    if (balance is None or not _uint32(prior) or not _uint32(final)
+            or (prior | final) & ~0x00FF0000):
+        return unknown("TRUST_SETTING_LINE_STATE_UNQUALIFIED")
+    setting, low_mask, high_mask, enable = _TRUST_SETTING_COMMANDS[command]
+    if setting == "AUTHORIZE" and not root_flags & 0x00040000:
+        return unknown("TRUST_AUTH_REQUIREAUTH_NOT_REPORTED")
+    if setting == "FREEZE" and root_flags & 0x00200000:
+        return unknown("TRUST_FREEZE_NOFREEZE_CONTEXT_UNQUALIFIED")
+    if setting == "NO_RIPPLE" and enable and (
+            (side == "LOW" and balance < 0) or (side == "HIGH" and balance > 0)):
+        return unknown("TRUST_NORIPPLE_NEGATIVE_ACTOR_BALANCE")
+    mask = low_mask if side == "LOW" else high_mask
+    expected = prior | mask if enable else prior & ~mask
+    if final != expected:
+        return unknown("TRUST_SETTING_STATE_CONTRADICTION")
+    if prior == final:
+        return unknown("NO_EXPLICIT_TRUST_SETTING_TRANSITION")
+    # Necessary reserve-bit consistency after a reported TrustSet. Do not
+    # infer reserve sufficiency, the peer's default rippling setting, or a
+    # historical owner count from these sparse claims.
+    if ((low[2] > 0 or balance > 0 or final & 0x00400000)
+            and not final & 0x00010000
+            or (high[2] > 0 or balance < 0 or final & 0x00800000)
+            and not final & 0x00020000):
+        return unknown("TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
+    asset = (f"xrpl:synthetic:issued:{currency}:{actor}"
+             if setting in ("AUTHORIZE", "FREEZE") else None)
+    return TrustLineSettingObservation(
+        "SYNTHETIC_TRUST_SETTING_TRANSITION", "REPORTED_SIDE_AND_STORED_BITS_AGREE",
+        actor, peer, line["LedgerIndex"].upper(), currency, low[1], high[1], side,
+        setting, asset, prior, final)
+
+
 def _reconcile_economic_views(balance_state, balances, reserves):
     # Balance observations are the amount-bearing records. Reserve links
     # merely identify roles of those SAME records within this transaction.
@@ -1014,12 +1169,14 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     reconciliation = None
     funding = None
     setting = None
+    trust_setting = None
     if assessment.recorded_outcome in ("VALIDATED_SUCCESS", "VALIDATED_FAILED"):
         balance_state, balances = _account_balance_observations(meta)
         fee = _fee_observation(tx, meta, balance_state, balances)
         reconciliation = _reconcile_economic_views(balance_state, balances, reserves)
         funding = _account_funding_observation(tx, meta, assessment, balance_state, balances, fee)
         setting = _account_setting_observation(tx, meta, assessment, balance_state)
+        trust_setting = _trust_line_setting_observation(tx, meta, assessment, balance_state)
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
@@ -1028,7 +1185,8 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
                    amm_reserves=reserves,
                    balance_observations=balances, balance_observation_state=balance_state,
                    fee_observation=fee, economic_reconciliation=reconciliation,
-                   funding_observation=funding, account_setting_observation=setting)
+                   funding_observation=funding, account_setting_observation=setting,
+                   trust_line_setting_observation=trust_setting)
 
 
 def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptObservation, ...]:
