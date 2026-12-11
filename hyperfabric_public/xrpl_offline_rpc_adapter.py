@@ -1103,8 +1103,10 @@ def _trust_line_setting_observation(tx, meta, assessment, balance_state):
         return unknown("TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
     asset = (f"xrpl:synthetic:issued:{currency}:{actor}"
              if setting == "AUTHORIZE" or setting in _FREEZE_SETTINGS else None)
+    # DeepFreeze command flags depend on the amendment even when the
+    # operation changes only ordinary freeze and no deep bit is present.
     amendment = ("DEEPFREEZE_RULES_CONDITIONAL_ACTIVATION_UNVERIFIED"
-                 if (prior | final) & 0x06000000 else None)
+                 if command & 0x00C00000 or (prior | final) & 0x06000000 else None)
     return TrustLineSettingObservation(
         "SYNTHETIC_TRUST_SETTING_TRANSITION", "REPORTED_SIDE_AND_STORED_BITS_AGREE",
         actor, peer, line["LedgerIndex"].upper(), currency, low[1], high[1], side,

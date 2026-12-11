@@ -904,6 +904,25 @@ class OfflineXRPLSourceTests(unittest.TestCase):
                     self.assertIsNone(got.actor)
                     self.assertIsNone(got.issuer_asset_identity)
 
+    def test_deep_freeze_command_requires_amendment_context_without_deep_state(self):
+        # A combined clear can change ordinary freeze without any deep bit
+        # being present. Amendment provenance must follow the command too.
+        for side, freeze in (("LOW", 0x400000), ("HIGH", 0x800000)):
+            for canonical in (0, 0x80000000):
+                with self.subTest(side=side, canonical=canonical):
+                    item = self._trust_setting_item(0xA00000 | canonical, side,
+                                                    0x30000 | freeze, 0x30000)
+                    result = evaluate(page(item)).transactions[0].trust_line_setting_observation
+                    self.assertEqual(result.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+                    self.assertEqual(result.amendment_context,
+                                     "DEEPFREEZE_RULES_CONDITIONAL_ACTIVATION_UNVERIFIED")
+                    self.assertEqual(result.setting, "FREEZE_AND_DEEP_FREEZE")
+                    # Ordinary clear with the same states has no amendment dependency.
+                    item["tx_json"]["Flags"] = 0x200000 | canonical
+                    control = evaluate(page(item)).transactions[0].trust_line_setting_observation
+                    self.assertEqual(control.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+                    self.assertIsNone(control.amendment_context)
+
     def test_deep_freeze_context_reserve_and_amendment_ceiling(self):
         item = self._trust_setting_item(0x400000, prior=0x430000, final=0x2430000)
         result = evaluate(page(item)).transactions[0].trust_line_setting_observation
