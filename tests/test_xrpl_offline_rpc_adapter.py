@@ -845,6 +845,83 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.disposition,
                          "SYNTHETIC_TRUST_SETTING_TRANSITION")
 
+    def test_deep_freeze_valid_state_transitions_on_both_sides(self):
+        for side, freeze, deep, peer_freeze, peer_deep in (
+            ("LOW", 0x400000, 0x02000000, 0x800000, 0x04000000),
+            ("HIGH", 0x800000, 0x04000000, 0x400000, 0x02000000),
+        ):
+            # The other side may already be deep-frozen; its state must survive.
+            other = 0x30000 | peer_freeze | peer_deep
+            for command, before, after, name in (
+                (0x400000, freeze, freeze | deep, "DEEP_FREEZE"),
+                (0x800000, freeze | deep, freeze, "DEEP_FREEZE"),
+                (0x500000, 0, freeze | deep, "FREEZE_AND_DEEP_FREEZE"),
+                (0xA00000, freeze | deep, 0, "FREEZE_AND_DEEP_FREEZE"),
+                (0x500000, freeze, freeze | deep, "FREEZE_AND_DEEP_FREEZE"),
+                (0xA00000, freeze, 0, "FREEZE_AND_DEEP_FREEZE"),
+            ):
+                with self.subTest(side=side, command=command, before=before):
+                    item = self._trust_setting_item(command | 0x80000000, side,
+                                                    other | before, other | after)
+                    obs = evaluate(page(item)).transactions[0]
+                    result = obs.trust_line_setting_observation
+                    self.assertEqual(result.disposition, "SYNTHETIC_TRUST_SETTING_TRANSITION")
+                    self.assertEqual((result.side, result.setting, result.before_flags,
+                                      result.after_flags),
+                                     (side, name, other | before, other | after))
+                    self.assertEqual(result.issuer_asset_identity,
+                                     "xrpl:synthetic:issued:0000000000000000000000005553440000000000:sim:z_actor")
+                    self.assertEqual(result.amendment_context,
+                                     "DEEPFREEZE_RULES_CONDITIONAL_ACTIVATION_UNVERIFIED")
+                    self.assertEqual(len(obs.balance_observations), 1)
+                    self.assertEqual(obs.effect_state, "INCONCLUSIVE")
+
+    def test_deep_freeze_dependencies_and_peer_attribution(self):
+        for side, freeze, deep, peer_freeze, peer_deep in (
+            ("LOW", 0x400000, 0x02000000, 0x800000, 0x04000000),
+            ("HIGH", 0x800000, 0x04000000, 0x400000, 0x02000000),
+        ):
+            for command, before, after in (
+                (0x400000, 0, deep),
+                (0x400000, peer_freeze, peer_freeze | deep),
+                (0x400000, peer_freeze, peer_freeze | peer_deep),
+                (0x400000, 0, freeze | deep),
+                (0x200000, freeze | deep, deep),
+                (0x200000, freeze | deep, 0),
+                (0x800000, freeze | deep, 0),
+                (0x400000, deep, freeze | deep),
+                (0x400000, freeze | deep, freeze | deep),
+                (0xC00000, freeze, freeze | deep),
+                (0x600000, freeze, freeze | deep),
+                (0x900000, freeze | deep, freeze),
+                (0x300000, 0, freeze),
+            ):
+                with self.subTest(side=side, command=command, before=before, after=after):
+                    item = self._trust_setting_item(command, side,
+                                                    0x30000 | before, 0x30000 | after)
+                    got = evaluate(page(item)).transactions[0].trust_line_setting_observation
+                    self.assertEqual(got.disposition, "INCONCLUSIVE")
+                    self.assertIsNone(got.actor)
+                    self.assertIsNone(got.issuer_asset_identity)
+
+    def test_deep_freeze_context_reserve_and_amendment_ceiling(self):
+        item = self._trust_setting_item(0x400000, prior=0x430000, final=0x2430000)
+        result = evaluate(page(item)).transactions[0].trust_line_setting_observation
+        self.assertEqual(result.amendment_context,
+                         "DEEPFREEZE_RULES_CONDITIONAL_ACTIVATION_UNVERIFIED")
+        item["meta"]["AffectedNodes"][0]["ModifiedNode"]["FinalFields"]["Flags"] |= 0x200000
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_FREEZE_NOFREEZE_CONTEXT_UNQUALIFIED")
+        item = self._trust_setting_item(0x400000, prior=0x420000, final=0x2420000)
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_SETTING_REQUIRED_RESERVE_BIT_MISSING")
+        item = self._trust_setting_item(0x800000, prior=0x2430000, final=0x430000)
+        item["meta"]["TransactionResult"] = "tecNO_PERMISSION"
+        self.assertEqual(evaluate(page(item)).transactions[0].trust_line_setting_observation.reason,
+                         "TRUST_SETTING_REQUIRES_SUCCESS")
+        ordinary = evaluate(page(self._trust_setting_item())).transactions[0].trust_line_setting_observation
+        self.assertIsNone(ordinary.amendment_context)
+
     def test_trust_setting_refuses_unsupported_flags_and_lifecycle(self):
         for command in (0x00400000, 0x00800000, 0x00030000, 0, True, 2**32):
             item = self._trust_setting_item(command)
