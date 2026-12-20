@@ -100,3 +100,5 @@
 
 !conformance-profile.json
 !PUBLICATION_STATUS.md
+
+!.github/workflows/profile-validation.yml
