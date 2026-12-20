@@ -1,0 +1,70 @@
+{
+  "schema_version": "agent-conformance-lab.repository-conformance-profile.v1",
+  "repository": {
+    "full_name": "Footloose9/hyperfabric-evolution",
+    "default_branch": "main",
+    "visibility": "public",
+    "role": "public research umbrella and interoperability dogfooding track",
+    "publication_status": "proposed",
+    "canonicality": "public-research"
+  },
+  "lineage": {
+    "kind": "original",
+    "upstream_refs": [],
+    "local_changes_summary": "Profile added without changing domain behavior; existing repository declarations remain authoritative for domain-specific scope.",
+    "reviewed_commit": "29936cb4467e823bfef444d5db98e4f5febc14d8"
+  },
+  "license": {
+    "spdx_expression": null,
+    "license_file": null,
+    "reuse_status": "unknown",
+    "notes": "This field records only the review performed for this profile; it is not a legal determination."
+  },
+  "boundary": {
+    "public_artifacts": [
+      "source code",
+      "public documentation",
+      "sanitized fixtures and reports where declared"
+    ],
+    "excluded_material": [
+      "credentials",
+      "private prompts",
+      "private conversations",
+      "wallet material",
+      "unrestricted endpoints",
+      "unreviewed raw traces"
+    ],
+    "private_dependency": false,
+    "side_effect_policy": "manual-opt-in"
+  },
+  "interfaces": [
+    {
+      "name": "public research artifacts",
+      "kind": "other",
+      "evidence_status": "observed",
+      "notes": "Domain-specific lanes remain separately attributable."
+    }
+  ],
+  "evidence": {
+    "classes": [
+      "observed",
+      "reproduced",
+      "derived",
+      "proposed",
+      "unknown"
+    ],
+    "test_commands": [],
+    "last_reviewed_commit": "29936cb4467e823bfef444d5db98e4f5febc14d8",
+    "limitations": [
+      "The declaration is a working standard, not a certification.",
+      "Individual research lanes require their own source, revision, and reproduction evidence."
+    ]
+  },
+  "governance": {
+    "security_policy": "SECURITY.md",
+    "contributing": "CONTRIBUTING.md",
+    "citation": "CITATION.cff",
+    "codeowners": ".github/CODEOWNERS",
+    "integrity_review": "not-reviewed"
+  }
+}
