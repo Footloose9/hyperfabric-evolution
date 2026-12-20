@@ -12,7 +12,7 @@
     "kind": "original",
     "upstream_refs": [],
     "local_changes_summary": "Profile added without changing domain behavior; the existing open-source conformance declaration remains authoritative for domain-specific scope.",
-    "reviewed_commit": "29936cb4467e823bfef444d5db98e4f5febc14d8"
+    "reviewed_commit": "97b36b4f7f6265df4ec55ccc6693e948f9920054"
   },
   "license": {
     "spdx_expression": "MIT",
@@ -54,7 +54,7 @@
       "unknown"
     ],
     "test_commands": [],
-    "last_reviewed_commit": "29936cb4467e823bfef444d5db98e4f5febc14d8",
+    "last_reviewed_commit": "97b36b4f7f6265df4ec55ccc6693e948f9920054",
     "limitations": [
       "The declaration is a working standard, not a certification.",
       "Individual research lanes require their own source, revision, and reproduction evidence."
@@ -63,8 +63,8 @@
   "governance": {
     "security_policy": "SECURITY.md",
     "contributing": "CONTRIBUTING.md",
-    "citation": "CITATION.cff",
-    "codeowners": ".github/CODEOWNERS",
+    "citation": null,
+    "codeowners": null,
     "integrity_review": "not-reviewed"
   }
 }
