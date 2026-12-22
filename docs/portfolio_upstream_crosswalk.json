@@ -1173,7 +1173,8 @@
     "central_pr": "https://github.com/Footloose9/hyperfabric-evolution/pull/158",
     "qualification_owner_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/61",
     "fork_awareness_pr": "https://github.com/Footloose9/acpx/pull/6",
-    "other_repositories": "The central crosswalk covers Pro Se Legal Assistant and Scientia Universalis as source-owning records; no duplicate pointer document was added to either repository in this checkpoint."
+    "other_repositories": "The central crosswalk covers Pro Se Legal Assistant and Scientia Universalis as source-owning records; no duplicate pointer document was added to either repository in this checkpoint.",
+    "next_qualification_issue": "https://github.com/Footloose9/agent-conformance-lab/issues/62"
   },
   "a2a_reconciliation": {
     "protocol_repository": "a2aproject/A2A",
