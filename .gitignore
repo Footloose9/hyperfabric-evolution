@@ -103,3 +103,5 @@
 !PUBLICATION_STATUS.md
 
 !.github/workflows/profile-validation.yml
+!docs/PORTFOLIO_CONVERGENCE.md
+!docs/portfolio_upstream_crosswalk.json
