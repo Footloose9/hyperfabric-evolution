@@ -10,7 +10,8 @@
     "unique_upstreams": 78,
     "source_occurrences": 81,
     "overlap_identities": 3,
-    "drift_observations": 5
+    "drift_observations": 5,
+    "acpx_reconciliation": 1
   },
   "repository_snapshots": [
     {
@@ -1059,7 +1060,7 @@
       "upstream": "openclaw/acpx",
       "qualification_owner": "agent-conformance-lab",
       "contribution_workspace": "Footloose9/acpx",
-      "next": "Semantically reconcile R029 and R030 intent with current candidate; qualify behavior and exposure before promotion; contribute fix upstream if still needed."
+      "next": "R029 intent is present in current upstream and candidate via a8f638a; retain R029/R030 artifacts, do not replay; open a new minimal regression/fix only if a current-head failure is reproduced."
     },
     {
       "upstream": "freelawproject/eyecite",
@@ -1115,12 +1116,56 @@
       "reverse_check_exit": null
     }
   ],
-  "patch_test_method": "Read original ACPX patch bytes from Git objects; git apply --check and git apply --reverse --check against clean exact candidate; both failed in each case. Textual applicability alone cannot establish semantic presence/absence. Both historical patches touch the same 13 paths.",
+  "patch_test_method": "Read original ACPX patch bytes from Git objects; git apply --check and git apply --reverse --check against a clean exact candidate failed in both directions for both historical patches. Follow-up source/ancestry comparison found the R029 behavior already present in upstream commit a8f638a, an ancestor of candidate parent 489a204f, with idle/active owner regression coverage and matching candidate source blobs. R029 is therefore upstream-resolved and must not be replayed. R030 remains a preserved historical transport alternative without independently demonstrated current behavior.",
   "limitations": [
     "Only listed public snapshots and selected structured/pinned catalogs; not exhaustive citations, transitive package inventory, private repositories, local clone census or copied-file audit.",
     "Own synthetic benchmark and six non-repository Scientia resources excluded from GitHub identity count.",
     "A GitHub metadata license is not a redistribution clearance; catalog statuses remain authoritative.",
     "Selected live drift checks only; no automatic monitoring or dependency updates installed.",
-    "Proposed responsibility mapping does not change original repository permissions, dependency state, or source pins."
-  ]
+    "Proposed responsibility mapping does not change original repository permissions, dependency state, or source pins.",
+    "The crosswalk is a selective upstream-awareness index, not automatic monitoring, a transitive dependency inventory or a semantic duplicate audit."
+  ],
+  "acpx_reconciliation": {
+    "upstream_repository": "openclaw/acpx",
+    "candidate_repository": "Footloose9/acpx",
+    "candidate_commit": "52ecc50e7541ca1a016fdcce30ff6139673fba6d",
+    "candidate_tree": "0035653ef90918f6c8b53116233c6a9b41703636",
+    "candidate_parent": "489a204f60bfb509df12079ab951cb141cca84a9",
+    "upstream_fix_commit": "a8f638a10014787c058e63376a65829e53e6d12e",
+    "ancestry_observation": "a8f638a is an ancestor of candidate parent 489a204f; compare reports base 489a204f behind head a8f638a by 25 commits with merge base a8f638a.",
+    "matched_source_blobs": [
+      {
+        "path": "src/acp/model-support.ts",
+        "blob": "0f201ec806f742e771f79f1dadf7e47841617fe1"
+      },
+      {
+        "path": "src/cli/command-handlers.ts",
+        "blob": "abd2c4137a9346f4db2cf6c2044ff27ca2113681"
+      },
+      {
+        "path": "src/session/execution/session-control.ts",
+        "blob": "452a419e415b0d961a34c5cfaf62255784672864"
+      },
+      {
+        "path": "src/session/queue/messages.ts",
+        "blob": "fbca42369c1eaecf86953cfc6ecae893a03be85f"
+      }
+    ],
+    "r029": {
+      "status": "UPSTREAM_RESOLVED_AND_PRESENT",
+      "intent": "normalize padded CLI model selectors while preserving opaque non-model config values",
+      "evidence": "upstream fix commit a8f638a plus idle/active owner regression coverage; candidate source matches current upstream at observed revision",
+      "action": "do_not_replay"
+    },
+    "r030": {
+      "status": "HISTORICAL_ALTERNATIVE",
+      "intent": "encode CLI model intent as a distinct queue request kind",
+      "evidence": "patch preserved; no separate current-head failing behavior demonstrated after R029-equivalent upstream fix",
+      "action": "retain_only_unless_new_regression"
+    },
+    "limitations": [
+      "This checkpoint compared GitHub source, commit ancestry and recorded regression tests; it did not install or execute ACPX locally.",
+      "The prior Lab PR #59 scoped run remains bounded evidence, not release or production qualification."
+    ]
+  }
 }
