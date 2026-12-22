@@ -1124,7 +1124,7 @@
     "Selected live drift checks only; no automatic monitoring or dependency updates installed.",
     "Proposed responsibility mapping does not change original repository permissions, dependency state, or source pins.",
     "The crosswalk is a selective upstream-awareness index, not automatic monitoring, a transitive dependency inventory or a semantic duplicate audit.",
-    "A2A/TCK and OpenClaw R018 current-head executions were not run in this continuation; decisions remain source/ancestry observations pending bounded tests."
+    "A2A/TCK was not run in this continuation. OpenClaw R018 applicability, current-head negative behavior and the R019 bounded adversarial probe were executed; upstream-owned integration remains outstanding."
   ],
   "acpx_reconciliation": {
     "upstream_repository": "openclaw/acpx",
@@ -1196,10 +1196,10 @@
     "patch": "agent-conformance-lab:patches/openclaw-catalog-retry-r018.patch",
     "patch_blob": "71302efca16bbdc6389f0a85df75d011346aeb65",
     "candidate_patch": "agent-conformance-lab:patches/openclaw-catalog-retry-r019.patch",
-    "candidate_patch_sha256": "4DC0FA7C6A72CB61A3433437C142C22EE74BDB45C0AF19F51947BB3E86400A4D",
+    "candidate_patch_sha256": "C7C007710CAC7AB985CFEF19034B005BF2A70885AF45F4AE1EFB246E1B34DFB5",
     "candidate_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/63",
     "candidate_status": "CURRENT_HEAD_CANDIDATE_VALIDATED_IN_BOUNDED_LOCAL_PROBE",
-    "candidate_interpretation": "The minimal current-architecture candidate was applied cleanly to the exact current-head source snapshot and passed the focused green probe; upstream acceptance, production deployment, and live-provider integration remain unestablished.",
+    "candidate_interpretation": "The minimal current-architecture candidate, including two current-head regression tests, was applied cleanly to the exact current-head source snapshot and passed the focused adversarial probe; upstream acceptance, production deployment, and live-provider integration remain unestablished.",
     "inspected_paths": [
       "src/agents/prepared-model-runtime.catalog-access.ts",
       "src/agents/prepared-model-runtime.publication-events.ts",
@@ -1210,15 +1210,18 @@
       "Expiry path still calls acquireCatalog(..., \"expiry\") without the R018 silent marker argument",
       "Current reporter still tracks pendingProviders only"
     ],
-    "status": "CURRENT_HEAD_NEGATIVE_PROBE_EQUIVALENCE_NOT_ESTABLISHED",
-    "interpretation": "Textual pattern absent; equivalent behavior neither proven nor disproven.",
-    "next": "Review candidate PR #63 against the current upstream architecture; do not label it upstream accepted until maintainer review and an upstream-owned integration run complete.",
+    "status": "CURRENT_HEAD_NEGATIVE_PROBE_CONFIRMED_CANDIDATE_VALIDATED",
+    "interpretation": "R018 is not applicable at the current head; the negative behavior is reproduced, and the R019 current-architecture candidate passes the bounded adversarial probe. Upstream acceptance remains unestablished.",
+    "next": "Maintainer review is in progress on PR #63; do not label it upstream accepted until the adversarial review and an upstream-owned integration run complete.",
     "probe": {
       "runner": "Vitest 5.0.5",
       "source_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
       "tests": 2,
       "passed": 0,
       "failed": 2,
+      "corrected_tests": 5,
+      "corrected_passed": 5,
+      "corrected_failed": 0,
       "failures": [
         "setPending(..., true) exposes catalog.pendingProviders for a single provider",
         "setPending(..., true) exposes catalog.pendingProviders after a two-provider partial publication"
@@ -1229,7 +1232,7 @@
         "synthetic error type"
       ],
       "interpretation": "Reproducible negative result for R018's silent-pending intent; current reporter API differs from historical R018 test callback signature, so tests were adapted rather than replayed.",
-      "action": "CANDIDATE_PATCH_PREPARED; review PR #63, then seek upstream-owned integration evidence before any acceptance claim."
+      "action": "ADVERSARIAL_REVIEW_IN_PROGRESS; seek upstream-owned integration evidence before any acceptance claim."
     }
   }
 }
