@@ -61,3 +61,98 @@ The cases in this table are **test designs**, not cryptographic verification res
 7. Require a separately authorized publication/release decision. A candidate listing, a passing local test, an unchanged upstream repository or a GitHub check does not authorize adoption or deployment.
 
 **Next review trigger:** a relevant upstream release, license/NOTICE change, vulnerability advisory or proposed concrete public use case. Re-pin sources and review exact components at that time. The present decision for all three candidates is **PENDING**, not ADOPTED or REJECTED; there is no adoption decision date or adoption receipt. No upstream code reuse, copied notices or binary dependencies are part of this document.
+
+
+---
+
+## R002 public upstream revalidation and expanded candidate inventory
+
+Observation date: **2026-12-19 UTC**. This addendum extends the R001 note without changing its prior findings. It is a public metadata and source-link review only. No upstream code, package, vector, key, credential, signing operation, wallet operation, network client, or deployment behavior was imported or executed.
+
+### Revalidated public candidates
+
+The exact commit is pinned for reproducibility. “Active” describes the repository state observed at this review; it is not a security, quality, or release-readiness certification. A root license value is only an initial rights signal: component-level, transitive, NOTICE, attribution, and redistribution review remains required before reuse.
+
+| Family | Upstream and exact observed ref | Root rights metadata | Observed state | Bounded research objective |
+| --- | --- | --- | --- | --- |
+| Test vectors | [C2SP/Wycheproof](https://github.com/C2SP/wycheproof/tree/cb2308fa39a7451e03405ef4796d62dc9924d82d) at `cb2308fa39a7451e03405ef4796d62dc9924d82d` | Apache-2.0 | Active | Compare public vector schemas and define fabricated-only harness negatives; no vector import |
+| Signing and provenance | [sigstore/cosign](https://github.com/sigstore/cosign/tree/7916e3d32e2d64891ebdac3238a2faf4bf938e3d) at `7916e3d32e2d64891ebdac3238a2faf4bf938e3d` | Apache-2.0 | Active | Study identity/issuer and artifact-binding boundaries; no verifier, key, or trust-root adoption |
+| Build provenance | [slsa-framework/slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator/tree/0e6b7f6378de8afbc8b31f7f6f820efc6d186552) at `0e6b7f6378de8afbc8b31f7f6f820efc6d186552` | Apache-2.0 | **Archived** | Preserve as historical provenance reference; do not treat archived status as current maintenance |
+| Supply-chain provenance | [in-toto/in-toto](https://github.com/in-toto/in-toto/tree/e352b43ad7cb8915d84c36d791aa61346152a0a3) at `e352b43ad7cb8915d84c36d791aa61346152a0a3` | **NOASSERTION** | Active | Compare layout/attestation concepts only; rights remain **HOLD** pending component review |
+| Update trust | [theupdateframework/python-tuf](https://github.com/theupdateframework/python-tuf/tree/ce26d244cc94e419ab758740064227daa7a918fb) at `ce26d244cc94e419ab758740064227daa7a918fb` | Apache-2.0 | Active | Study rollback, expiry, delegation, and metadata lifecycle boundaries; no updater or dependency |
+| Ecosystem checks | [ossf/scorecard](https://github.com/ossf/scorecard/tree/315fcf486ec33d15721263037cf7d5394251e386) at `315fcf486ec33d15721263037cf7d5394251e386` | Apache-2.0 | Active | Map public repository-hardening signals to research evidence; no score is treated as authorization |
+| Vulnerability scanning | [google/osv-scanner](https://github.com/google/osv-scanner/tree/ba1da187727297dcc4646fdc46fb7bdcfb5015f0) at `ba1da187727297dcc4646fdc46fb7bdcfb5015f0` | Apache-2.0 | Active | Compare advisory/inventory concepts; no scanner execution or dependency installation |
+| Secret-pattern scanning | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks/tree/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c) at `5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c` | MIT | Active | Document pattern-scan limits and false negatives; a clean scan is not proof of no secret |
+| SBOM generation | [anchore/syft](https://github.com/anchore/syft/tree/a18f5fe899ca317190cb329d3608e7d152de90bd) at `a18f5fe899ca317190cb329d3608e7d152de90bd` | Apache-2.0 | Active | Compare inventory evidence and incompleteness boundaries; no SBOM generator is added |
+| Cryptographic primitives | [jedisct1/libsodium](https://github.com/jedisct1/libsodium/tree/e3b55fb942215e98cb8b07bc9725fc40eef444d9) at `e3b55fb942215e98cb8b07bc9725fc40eef444d9` | **NOASSERTION** | Active | Reference public primitive documentation only; rights and implementation reuse remain **HOLD** |
+| Elliptic-curve primitives | [bitcoin-core/secp256k1](https://github.com/bitcoin-core/secp256k1/tree/813a75ea98aa5fde3956951114bdab0000e7d66d) at `813a75ea98aa5fde3956951114bdab0000e7d66d` | MIT | Active | Reference public primitive boundaries only; no signing path, wallet change, or code import |
+
+The “NOASSERTION” entries are intentionally retained as candidates with unresolved rights, not as approved sources. The archived SLSA generator is retained for historical comparison only. These observations are repository metadata and source-pinning records; they do not establish authorship, authenticity, security, availability, or permission to redistribute.
+
+### Evidence boundary matrix
+
+| Property | A bounded observation can establish | It cannot establish |
+| --- | --- | --- |
+| Integrity | Bytes or a Git object match a recorded digest at a stated observation | Who authored the bytes, whether they are safe, or whether they are authorized |
+| Authenticity | A properly verified signature could bind bytes to a verified signing identity under an explicitly chosen trust policy | That the signer, builder, source, or artifact is trustworthy |
+| Identity | A verification policy can require a named identity and issuer | Ownership, legal authority, or correctness of the identity claim |
+| Availability | A source was reachable and readable at the observation time | Future availability, continuity, or freedom from outage/censorship |
+| Execution authority | A separately authorized policy can permit a bounded action | Any authority inferred from a hash, signature, GitHub check, repository status, or candidate listing |
+
+### Fabricated-only negative controls
+
+These remain test designs, not executed cryptographic verification:
+
+| Fixture | Expected bounded result | Explicit limitation |
+| --- | --- | --- |
+| Alter one byte after recording an expected digest | `INTEGRITY_FAILURE` / refuse match | Does not identify the author or signer |
+| Synthetic signer A presented where policy requires signer B | `AUTHENTICITY_OR_IDENTITY_FAILURE` / refuse claim | Does not prove real key ownership or issuer trust |
+| Source commit and claimed digest disagree | `PROVENANCE_CONFLICT` / hold | Does not resolve which source is authoritative |
+| Release metadata is older than the trusted floor or expired at the test clock | `STALE_METADATA` / refuse or hold | Does not prove implementation conformance |
+| No provenance, trust root, or authenticated source is available | `UNKNOWN/HOLD` | Absence of evidence is not evidence of authorization |
+| Inventory omits a known synthetic component | `INVENTORY_INCOMPLETE` | A complete-looking inventory is not proof of absence |
+| Pattern scanner misses a deliberately non-pattern synthetic secret | `SCAN_LIMITATION` | A clean pattern scan is not proof that no secret exists |
+
+### Reproducibility and reuse disposition
+
+- Re-run this inventory by fetching each named public repository, resolving the pinned commit, recording the observation date, and separately inspecting the root license/NOTICE evidence and relevant component paths.
+- Keep every candidate in **LINK/SPEC ONLY** or **HOLD** status until a concrete public use case supplies the exact files, interfaces, rights, attribution, transitive dependencies, maintenance plan, offline behavior, and independently reviewable negative tests.
+- Prefer standards, thin interfaces, public test vectors, and upstream fixes over vendoring cryptographic implementations.
+- No package installation, source import, dependency change, signing operation, wallet change, credential use, privileged action, automated promotion, or deployment is part of this addendum.
+
+**R002 disposition:** expanded public research inventory recorded; **nothing adopted**. The next gate is a separate, narrowly scoped review of one concrete public interface or fixture family, with rights and failure behavior recorded before any code reuse is proposed.
+
+
+---
+
+## R003 component-level and transitive rights review
+
+Observation date: **2026-12-22 UTC**. This review resolves the next gate for the R002 inventory by inspecting each exact pinned Git tree for root license/copyright evidence, root `NOTICE`-like paths, package manifests, declared dependency counts, and explicit third-party or vendored paths. It is a source-rights inventory, not a legal opinion or a redistribution clearance.
+
+### Exact-tree findings
+
+| Candidate | Root and component evidence at the pinned ref | Declared dependency / bundled-content finding | Disposition |
+| --- | --- | --- | --- |
+| C2SP/Wycheproof | Root `LICENSE` is Apache-2.0; no root `NOTICE` path; no explicit third-party tree. | `go.mod`: 3 direct and 16 indirect entries. `composer.json` declares Apache-2.0 and only `ext-json`. | **LINK/SPEC ONLY**; no vector or source import. |
+| sigstore/cosign | Root `LICENSE` is Apache-2.0 and `COPYRIGHT.txt` is present; no root `NOTICE` path. | `go.mod`: 55 direct and 235 indirect entries. | **LINK/SPEC ONLY**; no verifier, key, trust-root, or dependency adoption. |
+| slsa-framework/slsa-github-generator | Root `LICENSE` is Apache-2.0; no root `NOTICE` path. | `go.mod`: 16 direct and 187 indirect entries; six npm development dependencies; two hash-pinned Python build/documentation dependencies. The exact tree contains `third_party/autogen` with its own Apache license and license templates for Apache, BSD, GPL-2, GPL-3, LGPL-2.1, MIT, and MPL-2.0. The repository is archived. | **HOLD for reuse**; historical comparison only. The nested license templates must not be collapsed into a single Apache classification if material is ever redistributed. |
+| in-toto/in-toto | Root `LICENSE` and `debian/copyright` state Apache-2.0; no root `NOTICE` path. GitHub root metadata remains NOASSERTION. | Runtime requirements contain 5 direct packages; the pinned file resolves 4 additional transitive packages (9 pinned entries total). | **HOLD for reuse**; concepts may remain linked, but package/component rights and notices are not cleared. |
+| theupdateframework/python-tuf | Root dual licensing is explicit: Apache-2.0 OR MIT via `LICENSE`, `LICENSE-MIT`, and `pyproject.toml`; no root `NOTICE` path. | Runtime requirements contain 2 direct packages and 3 pinned transitive packages; separate build, test, docs, and lint requirements add tools outside the runtime set. | **LINK/SPEC ONLY; dependency HOLD** pending package-level notice and transitive review. |
+| ossf/scorecard | Root `LICENSE` is Apache-2.0; no root `NOTICE` path. | `go.mod`: 44 direct and 184 indirect entries. License-related test fixtures exist, but no production vendored component was treated as cleared. | **LINK/SPEC ONLY; dependency HOLD**. |
+| google/osv-scanner | Root `LICENSE` is Apache-2.0; no root `NOTICE` path. | `go.mod`: 28 direct and 192 indirect entries. The exact tree contains a complete zlib source fixture with its own notice/license text and an internal third-party `ar` component with an MIT-style `COPYING`. | **HOLD for reuse** until nested notices and dependency licensing are preserved and reviewed. Scanner concepts remain reference-only. |
+| gitleaks/gitleaks | Root `LICENSE` is MIT; no root `NOTICE` path or explicit vendored tree. | `go.mod`: 16 direct and 56 indirect entries. | **LINK/SPEC ONLY; dependency HOLD**. |
+| anchore/syft | Root `LICENSE` is Apache-2.0 and `COPYRIGHT` is present; no root `NOTICE` path. | `go.mod`: 96 direct and 239 indirect entries. The exact tree contains extensive license, vendor, package-manager, and SPDX test fixtures; those fixtures are not evidence that all samples are production dependencies, but they prohibit a simplistic root-license-only redistribution assumption. | **HOLD for reuse**; no generator or fixture import. |
+| jedisct1/libsodium | Root `LICENSE` contains ISC text; no root `NOTICE` path. GitHub root metadata remains NOASSERTION. | No package manifest or explicit vendored dependency directory was found at the exact root tree. | **HOLD for implementation reuse**; the root text narrows the issue but does not establish component-level or redistribution clearance for cryptographic implementation use. |
+| bitcoin-core/secp256k1 | Root `COPYING` contains MIT text; no root `NOTICE` path or explicit vendored tree. | No package manifest establishing a transitive dependency set was found in the exact tree. | **LINK/SPEC ONLY**; no signing-path or source import. |
+
+The dependency counts above are declarations in the exact manifests, not a legal determination. For the Go candidates alone, the manifests expose hundreds of direct and indirect module entries without a complete license/notice inventory in these repositories. Python pins identify exact package versions but do not by themselves supply every package’s complete attribution and redistribution record. No root `NOTICE` file was found in the eleven exact trees; nested license-bearing material nevertheless exists in the SLSA, OSV-Scanner, and Syft trees as described above.
+
+### Transitive-rights decision
+
+A complete redistribution audit is **not established for any candidate**. The review therefore separates two decisions:
+
+1. **Documentation/reference decision:** the inventory may record exact public links, commits, root license evidence, nested license findings, and unresolved holds. No upstream code, package, vector, fixture, dependency, or notice is copied by this document.
+2. **Reuse/redistribution decision:** **none approved**. Any future adoption requires a new component manifest, exact transitive dependency/license/NOTICE mapping, attribution bundle, vulnerability review, maintenance decision, and independently reviewable compatibility tests for the concrete files being used.
+
+**R003 disposition:** the rights gate is complete as a decision and remains negative for code reuse. The appropriate action is to merge only the amended documentation record, keep every candidate in **LINK/SPEC ONLY** or **HOLD** status, and close the stale predecessor PR #161 as superseded. No candidate is adopted, and no license metadata is treated as permission to redistribute.
+
