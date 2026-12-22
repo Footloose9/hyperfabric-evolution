@@ -1177,7 +1177,7 @@
   "coordination_links": {
     "central_pr": "https://github.com/Footloose9/hyperfabric-evolution/pull/158",
     "qualification_owner_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/64",
-    "fork_awareness_pr": "https://github.com/Footloose9/acpx/pull/6",
+    "fork_awareness_pr": "https://github.com/Footloose9/acpx/pull/8",
     "other_repositories": "The central crosswalk covers Pro Se Legal Assistant and Scientia Universalis as source-owning records; no duplicate pointer document was added to either repository in this checkpoint.",
     "next_qualification_issue": "https://github.com/Footloose9/agent-conformance-lab/issues/62"
   },
@@ -1217,7 +1217,7 @@
     ],
     "status": "CURRENT_HEAD_NEGATIVE_PROBE_CONFIRMED_CANDIDATE_VALIDATED",
     "interpretation": "R018 is not applicable at the current head; the negative behavior is reproduced, and the R019 current-architecture candidate passes the bounded adversarial probe. Upstream acceptance remains unestablished.",
-    "next": "Maintainer review is in progress on PR #63; do not label it upstream accepted until the adversarial review and an upstream-owned integration run complete.",
+    "next": "PR #63 is merged; do not label the candidate upstream accepted until an upstream-owned integration run completes.",
     "probe": {
       "runner": "Vitest 5.0.5",
       "source_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
