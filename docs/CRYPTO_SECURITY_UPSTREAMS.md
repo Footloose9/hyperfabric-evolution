@@ -61,3 +61,63 @@ The cases in this table are **test designs**, not cryptographic verification res
 7. Require a separately authorized publication/release decision. A candidate listing, a passing local test, an unchanged upstream repository or a GitHub check does not authorize adoption or deployment.
 
 **Next review trigger:** a relevant upstream release, license/NOTICE change, vulnerability advisory or proposed concrete public use case. Re-pin sources and review exact components at that time. The present decision for all three candidates is **PENDING**, not ADOPTED or REJECTED; there is no adoption decision date or adoption receipt. No upstream code reuse, copied notices or binary dependencies are part of this document.
+
+
+---
+
+## R002 public upstream revalidation and expanded candidate inventory
+
+Observation date: **2026-12-19 UTC**. This addendum extends the R001 note without changing its prior findings. It is a public metadata and source-link review only. No upstream code, package, vector, key, credential, signing operation, wallet operation, network client, or deployment behavior was imported or executed.
+
+### Revalidated public candidates
+
+The exact commit is pinned for reproducibility. “Active” describes the repository state observed at this review; it is not a security, quality, or release-readiness certification. A root license value is only an initial rights signal: component-level, transitive, NOTICE, attribution, and redistribution review remains required before reuse.
+
+| Family | Upstream and exact observed ref | Root rights metadata | Observed state | Bounded research objective |
+| --- | --- | --- | --- | --- |
+| Test vectors | [C2SP/Wycheproof](https://github.com/C2SP/wycheproof/tree/cb2308fa39a7451e03405ef4796d62dc9924d82d) at `cb2308fa39a7451e03405ef4796d62dc9924d82d` | Apache-2.0 | Active | Compare public vector schemas and define fabricated-only harness negatives; no vector import |
+| Signing and provenance | [sigstore/cosign](https://github.com/sigstore/cosign/tree/7916e3d32e2d64891ebdac3238a2faf4bf938e3d) at `7916e3d32e2d64891ebdac3238a2faf4bf938e3d` | Apache-2.0 | Active | Study identity/issuer and artifact-binding boundaries; no verifier, key, or trust-root adoption |
+| Build provenance | [slsa-framework/slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator/tree/0e6b7f6378de8afbc8b31f7f6f820efc6d186552) at `0e6b7f6378de8afbc8b31f7f6f820efc6d186552` | Apache-2.0 | **Archived** | Preserve as historical provenance reference; do not treat archived status as current maintenance |
+| Supply-chain provenance | [in-toto/in-toto](https://github.com/in-toto/in-toto/tree/e352b43ad7cb8915d84c36d791aa61346152a0a3) at `e352b43ad7cb8915d84c36d791aa61346152a0a3` | **NOASSERTION** | Active | Compare layout/attestation concepts only; rights remain **HOLD** pending component review |
+| Update trust | [theupdateframework/python-tuf](https://github.com/theupdateframework/python-tuf/tree/ce26d244cc94e419ab758740064227daa7a918fb) at `ce26d244cc94e419ab758740064227daa7a918fb` | Apache-2.0 | Active | Study rollback, expiry, delegation, and metadata lifecycle boundaries; no updater or dependency |
+| Ecosystem checks | [ossf/scorecard](https://github.com/ossf/scorecard/tree/315fcf486ec33d15721263037cf7d5394251e386) at `315fcf486ec33d15721263037cf7d5394251e386` | Apache-2.0 | Active | Map public repository-hardening signals to research evidence; no score is treated as authorization |
+| Vulnerability scanning | [google/osv-scanner](https://github.com/google/osv-scanner/tree/ba1da187727297dcc4646fdc46fb7bdcfb5015f0) at `ba1da187727297dcc4646fdc46fb7bdcfb5015f0` | Apache-2.0 | Active | Compare advisory/inventory concepts; no scanner execution or dependency installation |
+| Secret-pattern scanning | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks/tree/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c) at `5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c` | MIT | Active | Document pattern-scan limits and false negatives; a clean scan is not proof of no secret |
+| SBOM generation | [anchore/syft](https://github.com/anchore/syft/tree/a18f5fe899ca317190cb329d3608e7d152de90bd) at `a18f5fe899ca317190cb329d3608e7d152de90bd` | Apache-2.0 | Active | Compare inventory evidence and incompleteness boundaries; no SBOM generator is added |
+| Cryptographic primitives | [jedisct1/libsodium](https://github.com/jedisct1/libsodium/tree/e3b55fb942215e98cb8b07bc9725fc40eef444d9) at `e3b55fb942215e98cb8b07bc9725fc40eef444d9` | **NOASSERTION** | Active | Reference public primitive documentation only; rights and implementation reuse remain **HOLD** |
+| Elliptic-curve primitives | [bitcoin-core/secp256k1](https://github.com/bitcoin-core/secp256k1/tree/813a75ea98aa5fde3956951114bdab0000e7d66d) at `813a75ea98aa5fde3956951114bdab0000e7d66d` | MIT | Active | Reference public primitive boundaries only; no signing path, wallet change, or code import |
+
+The “NOASSERTION” entries are intentionally retained as candidates with unresolved rights, not as approved sources. The archived SLSA generator is retained for historical comparison only. These observations are repository metadata and source-pinning records; they do not establish authorship, authenticity, security, availability, or permission to redistribute.
+
+### Evidence boundary matrix
+
+| Property | A bounded observation can establish | It cannot establish |
+| --- | --- | --- |
+| Integrity | Bytes or a Git object match a recorded digest at a stated observation | Who authored the bytes, whether they are safe, or whether they are authorized |
+| Authenticity | A properly verified signature could bind bytes to a verified signing identity under an explicitly chosen trust policy | That the signer, builder, source, or artifact is trustworthy |
+| Identity | A verification policy can require a named identity and issuer | Ownership, legal authority, or correctness of the identity claim |
+| Availability | A source was reachable and readable at the observation time | Future availability, continuity, or freedom from outage/censorship |
+| Execution authority | A separately authorized policy can permit a bounded action | Any authority inferred from a hash, signature, GitHub check, repository status, or candidate listing |
+
+### Fabricated-only negative controls
+
+These remain test designs, not executed cryptographic verification:
+
+| Fixture | Expected bounded result | Explicit limitation |
+| --- | --- | --- |
+| Alter one byte after recording an expected digest | `INTEGRITY_FAILURE` / refuse match | Does not identify the author or signer |
+| Synthetic signer A presented where policy requires signer B | `AUTHENTICITY_OR_IDENTITY_FAILURE` / refuse claim | Does not prove real key ownership or issuer trust |
+| Source commit and claimed digest disagree | `PROVENANCE_CONFLICT` / hold | Does not resolve which source is authoritative |
+| Release metadata is older than the trusted floor or expired at the test clock | `STALE_METADATA` / refuse or hold | Does not prove implementation conformance |
+| No provenance, trust root, or authenticated source is available | `UNKNOWN/HOLD` | Absence of evidence is not evidence of authorization |
+| Inventory omits a known synthetic component | `INVENTORY_INCOMPLETE` | A complete-looking inventory is not proof of absence |
+| Pattern scanner misses a deliberately non-pattern synthetic secret | `SCAN_LIMITATION` | A clean pattern scan is not proof that no secret exists |
+
+### Reproducibility and reuse disposition
+
+- Re-run this inventory by fetching each named public repository, resolving the pinned commit, recording the observation date, and separately inspecting the root license/NOTICE evidence and relevant component paths.
+- Keep every candidate in **LINK/SPEC ONLY** or **HOLD** status until a concrete public use case supplies the exact files, interfaces, rights, attribution, transitive dependencies, maintenance plan, offline behavior, and independently reviewable negative tests.
+- Prefer standards, thin interfaces, public test vectors, and upstream fixes over vendoring cryptographic implementations.
+- No package installation, source import, dependency change, signing operation, wallet change, credential use, privileged action, automated promotion, or deployment is part of this addendum.
+
+**R002 disposition:** expanded public research inventory recorded; **nothing adopted**. The next gate is a separate, narrowly scoped review of one concrete public interface or fixture family, with rights and failure behavior recorded before any code reuse is proposed.
