@@ -1127,6 +1127,11 @@
     "A2A/TCK was not run in this continuation. OpenClaw R018 applicability, current-head negative behavior and the R019 bounded adversarial probe were executed; upstream-owned integration remains outstanding."
   ],
   "acpx_reconciliation": {
+    "current_upstream_head": "219f35cfa63e2143f6133a2ba78f021376a260f8",
+    "current_upstream_release": "0.27.2",
+    "current_upstream_observed_date": "2026-12-22",
+    "current_fork_main_after_docs": "dc7e6f4ba912145f010368f5613a244d67fa1e72",
+    "current_sync_status": "UPSTREAM_ADVANCED_REVALIDATION_REQUIRED",
     "upstream_repository": "openclaw/acpx",
     "candidate_repository": "Footloose9/acpx",
     "candidate_commit": "52ecc50e7541ca1a016fdcce30ff6139673fba6d",
@@ -1233,6 +1238,16 @@
       ],
       "interpretation": "Reproducible negative result for R018's silent-pending intent; current reporter API differs from historical R018 test callback signature, so tests were adapted rather than replayed.",
       "action": "ADVERSARIAL_REVIEW_IN_PROGRESS; seek upstream-owned integration evidence before any acceptance claim."
+    }
+  },
+  "current_revalidations": {
+    "openclaw_acpx": {
+      "observed_date_local": "2026-12-22",
+      "upstream_head": "219f35cfa63e2143f6133a2ba78f021376a260f8",
+      "upstream_release": "0.27.2",
+      "fork_main_after_documentation_update": "dc7e6f4ba912145f010368f5613a244d67fa1e72",
+      "status": "UPSTREAM_ADVANCED_REVALIDATION_REQUIRED",
+      "interpretation": "The earlier portfolio ahead/behind census and staged candidate remain historical; no current candidate is promoted or silently rebased."
     }
   }
 }
