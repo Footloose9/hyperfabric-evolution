@@ -1,0 +1,1238 @@
+{
+  "schema": "portfolio-upstream-crosswalk.v1",
+  "observed_date_local": "2026-12-21",
+  "scope": "Five public portfolio repositories only; derived source pointers, not a replacement for source catalogs or an import manifest.",
+  "policy": "docs/UPSTREAM_REUSE_POLICY.md",
+  "counts": {
+    "repositories": 5,
+    "tracked_blobs": 1071,
+    "gitlinks": 0,
+    "unique_upstreams": 78,
+    "source_occurrences": 81,
+    "overlap_identities": 3,
+    "drift_observations": 7,
+    "acpx_reconciliation": 1
+  },
+  "repository_snapshots": [
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "commit": "b1fac8b63e680f8599cc2a919fb9e1a5c5d0edb2",
+      "tree": "2d512662853e7e4b13cfa1266dbb6f55b4247e81",
+      "blobs": 142,
+      "gitlinks": 0,
+      "github_license": "MIT",
+      "fork": false
+    },
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "commit": "f2c1a28980fddb079adeac20a5b645e5481aded5",
+      "tree": "f83adc1d4f7d4c38aad77b28e9c88b946f8ec55c",
+      "blobs": 171,
+      "gitlinks": 0,
+      "github_license": "MIT",
+      "fork": false
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "commit": "c287d84915b7f0274304518407e171e42f6c56f8",
+      "tree": "1bbf53d55f75c2ec4dd46bff9fd006ff3a7a9005",
+      "blobs": 681,
+      "gitlinks": 0,
+      "github_license": "MIT",
+      "fork": true
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "commit": "a55945d31e161b0a07ee817105588587b3952452",
+      "tree": "fc579d74d0f53a837731ed89300694741bbdd478",
+      "blobs": 41,
+      "gitlinks": 0,
+      "github_license": null,
+      "fork": false
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "commit": "1d96926dee4398aa744c5b13ef1ea75cf10b7cbc",
+      "tree": "818c74f5d532057827aa44e2c5d9ad8b62f7a993",
+      "blobs": 36,
+      "gitlinks": 0,
+      "github_license": "Apache-2.0",
+      "fork": false
+    }
+  ],
+  "catalog_sources": [
+    {
+      "id": "hyper-ai",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "commit": "b1fac8b63e680f8599cc2a919fb9e1a5c5d0edb2",
+      "path": "docs/ai_upstream_candidates.json",
+      "blob": "945af00a91fb602b925e51bbdeda6251d1a3faad"
+    },
+    {
+      "id": "hyper-general",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "commit": "b1fac8b63e680f8599cc2a919fb9e1a5c5d0edb2",
+      "path": "docs/upstream_candidates.json",
+      "blob": "cd09128e725c6f8f55c158b8d6c5fd22ea81f9b3"
+    },
+    {
+      "id": "hyper-crypto",
+      "repository": "Footloose9/hyperfabric-evolution",
+      "commit": "b1fac8b63e680f8599cc2a919fb9e1a5c5d0edb2",
+      "path": "docs/CRYPTO_SECURITY_UPSTREAMS.md",
+      "blob": "1e31965cb1e79ab27ebcc57b9ea81307e24cbb59"
+    },
+    {
+      "id": "lab-benchmarks",
+      "repository": "Footloose9/agent-conformance-lab",
+      "commit": "f2c1a28980fddb079adeac20a5b645e5481aded5",
+      "path": "benchmarks/source-registry-v1.json",
+      "blob": "cd6af9a73a954ff58a71d1601cb43a0709d08fac"
+    },
+    {
+      "id": "legal-prior-art",
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "commit": "a55945d31e161b0a07ee817105588587b3952452",
+      "path": "docs/RESEARCH_AND_PRIOR_ART.md",
+      "blob": "93d7312c91a6d539247f365dd27e953d40da01fb"
+    },
+    {
+      "id": "scientia-catalog",
+      "repository": "Footloose9/scientia-universalis",
+      "commit": "1d96926dee4398aa744c5b13ef1ea75cf10b7cbc",
+      "path": "docs/data/sources.json",
+      "blob": "67ea3b4a12660c00edb407644cc5d83cf28116c4"
+    },
+    {
+      "id": "lab-acpx-qualification",
+      "repository": "Footloose9/agent-conformance-lab",
+      "commit": "f2c1a28980fddb079adeac20a5b645e5481aded5",
+      "path": ".github/workflows/acpx-upgrade-scoped.yml",
+      "blob": "2b213f06f60c9ca4fda6761e27538fb0a4cc1a03"
+    }
+  ],
+  "upstream_rows": [
+    {
+      "upstream": "a2aproject/a2a",
+      "occurrences": [
+        {
+          "source_id": "hyper-ai",
+          "locator": "a2a-protocol",
+          "upstream_revision": "5f931b8a25fe66789f987ec4a55fc16ee9fe41ee",
+          "relationship": "LINK_SPEC"
+        },
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.a2aproject.a2a",
+          "upstream_revision": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+          "relationship": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "a2aproject/a2a-tck",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.a2aproject.a2a-tck",
+          "upstream_revision": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+          "relationship": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "allenai/olmes",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.allenai.olmes",
+          "upstream_revision": "5a51f502d463b8cdc4a2dcad7d7096c41ff1197e",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "apple/toolsandbox",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.apple.toolsandbox",
+          "upstream_revision": "c8571d7854316d2e1c5f288e59fe1e34e53f6dd1",
+          "relationship": "QUALIFIED_FOR_ADAPTER_REVIEW_LICENSE_HOLD"
+        }
+      ]
+    },
+    {
+      "upstream": "astropy/astropy",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "astropy",
+          "upstream_revision": "4570def0d4e09c4e4c54a45de0bc7377e883f17a",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "bigcode-project/bigcode-evaluation-harness",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.bigcode-project.bigcode-evaluation-harness",
+          "upstream_revision": "8fc5bae6479c4fbbb28c3f8b644f6a15b3f3b5bd",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "bitcoin/bitcoin",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "bitcoin/bitcoin",
+          "upstream_revision": null,
+          "relationship": "PROTOCOL_REFERENCE"
+        }
+      ]
+    },
+    {
+      "upstream": "blockchain-etl/ethereum-etl",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "blockchain-etl/ethereum-etl",
+          "upstream_revision": null,
+          "relationship": "REFERENCE_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "blockscout/blockscout",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "blockscout/blockscout",
+          "upstream_revision": null,
+          "relationship": "HOLD_LICENSE_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "c2sp/wycheproof",
+      "occurrences": [
+        {
+          "source_id": "hyper-crypto",
+          "locator": "C2SP/wycheproof",
+          "upstream_revision": "65ca494727a52944c204441c860b039e6786b99b",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "chainagnostic/caips",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "ChainAgnostic/CAIPs",
+          "upstream_revision": null,
+          "relationship": "PROTOCOL_REFERENCE"
+        }
+      ]
+    },
+    {
+      "upstream": "citp/blocksci",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "citp/BlockSci",
+          "upstream_revision": null,
+          "relationship": "REFERENCE_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "cosmos/cosmjs",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "cosmos/cosmjs",
+          "upstream_revision": null,
+          "relationship": "PILOT_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "upstream": "einsteinpy/einsteinpy",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "einsteinpy",
+          "upstream_revision": "677dfefd3b9baab7e62245021f38d8717041f45b",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "eleutherai/lm-evaluation-harness",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.eleutherai.lm-evaluation-harness",
+          "upstream_revision": "2b2c5eab4806f2f54d4131289a6eadb01eb50d69",
+          "relationship": "QUALIFIED_FOR_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "ethz-spylab/agentdojo",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.ethz.agentdojo",
+          "upstream_revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+          "relationship": "QUALIFIED_FOR_SECURITY_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "evalplus/evalplus",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.evalplus.evalplus",
+          "upstream_revision": "26d6d00bb1fd0fa37f39c99d5290da67891d1c5e",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "evolvinglmms-lab/lmms-eval",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.evolvinglmms-lab.lmms-eval",
+          "upstream_revision": "b328f2b282eca509fe9f78a15b29748cf48a404a",
+          "relationship": "DISCOVERY_ONLY_LICENSE_HOLD"
+        }
+      ]
+    },
+    {
+      "upstream": "forta-network/forta-bot-sdk",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "forta-network/forta-bot-sdk",
+          "upstream_revision": null,
+          "relationship": "REFERENCE_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "freelawproject/eyecite",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "freelawproject/eyecite",
+          "upstream_revision": "5785fca804c29f521514c658d4f7295c24fd31ba",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "freelawproject/juriscraper",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "freelawproject/juriscraper",
+          "upstream_revision": "bff4be0a014d36f012019bb20af783112f00c67f",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "freelawproject/reporters-db",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "freelawproject/reporters-db",
+          "upstream_revision": "1bc9d4671743163a051618c4f70e89526568cfb8",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "google-deepmind/formal-conjectures",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "formal-conjectures",
+          "upstream_revision": "dafc97c41c5b3807281840878d096534769e7876",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "google/big-bench",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.google.big-bench",
+          "upstream_revision": "092b196c1f8f14a54bbc62f24759d43bde46dd3b",
+          "relationship": "HISTORICAL_REFERENCE_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "graphsense/graphsense-dashboard",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "graphsense/graphsense-dashboard",
+          "upstream_revision": null,
+          "relationship": "INTEROPERABILITY"
+        }
+      ]
+    },
+    {
+      "upstream": "graphsense/graphsense-lib",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "graphsense/graphsense-lib",
+          "upstream_revision": null,
+          "relationship": "INTEROPERABILITY"
+        }
+      ]
+    },
+    {
+      "upstream": "harbor-framework/harbor",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.harbor.harbor",
+          "upstream_revision": "b5c037049787823c6cd68e804bc84197916e56a7",
+          "relationship": "QUALIFIED_FOR_RUNNER_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "harbor-framework/terminal-bench",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.harbor.terminal-bench",
+          "upstream_revision": "3bfa2d17161485ac92f5c40abc1a585e2b8460a7",
+          "relationship": "QUALIFIED_FOR_TASK_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "huggingface/lighteval",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.huggingface.lighteval",
+          "upstream_revision": "b97a6533bec22c4184b88526366fdf5d73d502c9",
+          "relationship": "QUALIFIED_FOR_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "huggingface/optimum-benchmark",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.huggingface.optimum-benchmark",
+          "upstream_revision": "853aa4fb163e14f4254424098964fabca81dab48",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "in-toto/in-toto",
+      "occurrences": [
+        {
+          "source_id": "hyper-ai",
+          "locator": "in-toto",
+          "upstream_revision": "e352b43ad7cb8915d84c36d791aa61346152a0a3",
+          "relationship": "LINK_SPEC"
+        }
+      ]
+    },
+    {
+      "upstream": "jhpyle/docassemble",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "jhpyle/docassemble",
+          "upstream_revision": "fd036801061b2c0fe4fb7e30b4c6df8bbbfa67db",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "laws-africa/bluebell",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "laws-africa/bluebell",
+          "upstream_revision": "e46417fdee2bbfa6d1967e870033215bb9c6c42f",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "laws-africa/cobalt",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "laws-africa/cobalt",
+          "upstream_revision": "cfae024569f5276d5b2c90bda405d8682efc6dde",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "laws-africa/indigo",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "laws-africa/indigo",
+          "upstream_revision": "8f411e0768d426c1b5845ec2ab4106f1d6f3fce8",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "leanprover-community/mathlib4",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "mathlib",
+          "upstream_revision": "bcc06535f883616dc5bbe0d6717b96c876d316f6",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "leanprover-community/physlib",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "physlib",
+          "upstream_revision": "70378f5d7387a7bf5c8251f08e2f8be988fe00a9",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "leanprover/comparator",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "comparator",
+          "upstream_revision": "865edc14486c3388e9225daa971da8e157488c3e",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "leanprover/cslib",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "cslib",
+          "upstream_revision": "131fe0f921d4eefd1ba65be460cd4036ded60763",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "leanprover/lean4",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "lean4",
+          "upstream_revision": "253896bd3a512273d1a65f9a2c1e137725feff79",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "lecopivo/scilean",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "scilean",
+          "upstream_revision": "95f8119a2884e9c41f82136523bd5568ea7075c5",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "livebench/livebench",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.livebench.livebench",
+          "upstream_revision": "964ac1607a7f0a21505fdb385bba76880cd279ab",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "mlcommons/inference",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.mlcommons.inference",
+          "upstream_revision": "a2d775dfc1a7a770f89ad32a179c4f7645e1f7e8",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "modelcontextprotocol/conformance",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.modelcontextprotocol.conformance",
+          "upstream_revision": "42652fa94e5797dab97380c765564ecb2d4ccbbe",
+          "relationship": "QUALIFIED_FOR_PROTOCOL_TCK_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "modelcontextprotocol/inspector",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.modelcontextprotocol.inspector",
+          "upstream_revision": "635d44578c626287ecc31344199f28aaa1372c36",
+          "relationship": "QUALIFIED_FOR_INSPECTION_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "modelcontextprotocol/python-sdk",
+      "occurrences": [
+        {
+          "source_id": "hyper-ai",
+          "locator": "mcp-python-sdk",
+          "upstream_revision": "77001c96f9507be0f4d009b83210a384a5e08bda",
+          "relationship": "LINK_SPEC"
+        }
+      ]
+    },
+    {
+      "upstream": "networkx/networkx",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "networkx/networkx",
+          "upstream_revision": null,
+          "relationship": "HOLD_LICENSE_REVIEW"
+        },
+        {
+          "source_id": "scientia-catalog",
+          "locator": "networkx",
+          "upstream_revision": "78192bab48d7ddd56da50d5b6e9884c19867cdd5",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "nvidia/garak",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.nvidia.garak",
+          "upstream_revision": "2f6ce45b6f0a375a0274581ac44b8e018703ec5f",
+          "relationship": "QUALIFIED_FOR_SECURITY_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "ocrmypdf/ocrmypdf",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "ocrmypdf/OCRmyPDF",
+          "upstream_revision": "208b91959a73bb11ffd5d3203df507bb8487787a",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "open-compass/opencompass",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.open-compass.opencompass",
+          "upstream_revision": "d29f7fbbb1494466cb057b58c730d6acbc3ac5a1",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "open-compass/vlmevalkit",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.open-compass.vlmevalkit",
+          "upstream_revision": "3af744d122d4fff02dbd3edd663b34ca78957e7a",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "open-telemetry/opentelemetry-python",
+      "occurrences": [
+        {
+          "source_id": "hyper-ai",
+          "locator": "opentelemetry-python",
+          "upstream_revision": "9ec2d312462e12ae5677a6a4dc1c03b0deb32af5",
+          "relationship": "LINK_SPEC"
+        }
+      ]
+    },
+    {
+      "upstream": "open-telemetry/semantic-conventions",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.opentelemetry.genai-semconv",
+          "upstream_revision": "c9e48b1d1af565454b73b9e14f0841bca4670ada",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "openai/evals",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.openai.evals",
+          "upstream_revision": "8eac7a7de5215c907fbddc30efdaf316913eccdd",
+          "relationship": "DISCOVERY_ONLY_LICENSE_HOLD"
+        }
+      ]
+    },
+    {
+      "upstream": "openai/human-eval",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.openai.human-eval",
+          "upstream_revision": "b9453e8f1865df0a0057a1383767caa400acfbcf",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "openai/math",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "openai-math",
+          "upstream_revision": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "openclaw/acpx",
+      "occurrences": [
+        {
+          "source_id": "lab-acpx-qualification",
+          "locator": "fork candidate 52ecc50e7541ca1a016fdcce30ff6139673fba6d; upstream parent observed separately",
+          "upstream_revision": "489a204f60bfb509df12079ab951cb141cca84a9",
+          "relationship": "fork_candidate_qualification"
+        }
+      ]
+    },
+    {
+      "upstream": "openclaw/openclaw",
+      "occurrences": [
+        {
+          "source_id": "hyper-ai",
+          "locator": "openclaw",
+          "upstream_revision": "2aab24fbb4a346ee201da31821d62e079e28e707",
+          "relationship": "LINK_SPEC"
+        },
+        {
+          "source_id": "hyper-general",
+          "locator": "openclaw/openclaw",
+          "upstream_revision": null,
+          "relationship": "INTEROPERABILITY"
+        }
+      ]
+    },
+    {
+      "upstream": "openfisca/openfisca-core",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "openfisca/openfisca-core",
+          "upstream_revision": "294e98684ecadd0764e1a35ca55abb7116e5932f",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "otterscan/otterscan",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "otterscan/otterscan",
+          "upstream_revision": null,
+          "relationship": "REFERENCE_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "promptfoo/promptfoo",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.promptfoo.promptfoo",
+          "upstream_revision": "974ae7774a2c245226003a6322ba4eef5cb2bd73",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "qutip/qutip",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "qutip",
+          "upstream_revision": "a4e45100fcbb5dad02dcef09092ec18bdd1c0ea2",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "sagemath/sage",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "sagemath",
+          "upstream_revision": "6a8ccf05caaac271b2da4cbd3f5403535e0292e6",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "scipy/scipy",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "scipy",
+          "upstream_revision": "0ef9ba99d71aa785e068d870f3a6ff4bbab5e787",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "servicenow/browsergym",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.servicenow.browsergym",
+          "upstream_revision": "2706238abbbb9793cd55193b3417aae207979128",
+          "relationship": "QUALIFIED_FOR_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "sigstore/cosign",
+      "occurrences": [
+        {
+          "source_id": "hyper-crypto",
+          "locator": "sigstore/cosign",
+          "upstream_revision": "19c90f91263701e6e3fb9f6e32ae1a8199712baf",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "solana-foundation/solana-web3.js",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "solana-foundation/solana-web3.js",
+          "upstream_revision": null,
+          "relationship": "PILOT_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "upstream": "stanford-crfm/helm",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.stanford-crfm.helm",
+          "upstream_revision": "63754d05db6f874e41a395880fb573890a13e791",
+          "relationship": "DISCOVERY_ONLY"
+        }
+      ]
+    },
+    {
+      "upstream": "suffolklitlab/docassemble-assemblyline",
+      "occurrences": [
+        {
+          "source_id": "legal-prior-art",
+          "locator": "SuffolkLITLab/docassemble-AssemblyLine",
+          "upstream_revision": "9601301825656e7a5c7015a9aaa81f1a3b26bf91",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "swe-bench/swe-bench",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.swebench.swe-bench",
+          "upstream_revision": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+          "relationship": "QUALIFIED_FOR_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "sympy/sympy",
+      "occurrences": [
+        {
+          "source_id": "scientia-catalog",
+          "locator": "sympy",
+          "upstream_revision": "01b6ebeb449e853b01e3305bb23338dd3511b0ed",
+          "relationship": "reference_only"
+        }
+      ]
+    },
+    {
+      "upstream": "theupdateframework/python-tuf",
+      "occurrences": [
+        {
+          "source_id": "hyper-crypto",
+          "locator": "theupdateframework/python-tuf",
+          "upstream_revision": "a02764620b696a8ecb0d035dbf57b8a90e81a5dc",
+          "relationship": "reference_or_candidate"
+        }
+      ]
+    },
+    {
+      "upstream": "ukgovernmentbeis/inspect_ai",
+      "occurrences": [
+        {
+          "source_id": "lab-benchmarks",
+          "locator": "upstream.ukgovernment.inspect-ai",
+          "upstream_revision": "4c57ffad654a341886b8277ee85c81548bafb2cc",
+          "relationship": "QUALIFIED_FOR_ADAPTER_REVIEW"
+        }
+      ]
+    },
+    {
+      "upstream": "xahau/xahaud",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "Xahau/xahaud",
+          "upstream_revision": null,
+          "relationship": "PROTOCOL_REFERENCE"
+        }
+      ]
+    },
+    {
+      "upstream": "xrplf/clio",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "XRPLF/clio",
+          "upstream_revision": null,
+          "relationship": "INTEROPERABILITY"
+        }
+      ]
+    },
+    {
+      "upstream": "xrplf/rpc-spec",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "XRPLF/rpc-spec",
+          "upstream_revision": null,
+          "relationship": "PROTOCOL_REFERENCE"
+        }
+      ]
+    },
+    {
+      "upstream": "xrplf/xrpl-py",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "XRPLF/xrpl-py",
+          "upstream_revision": null,
+          "relationship": "PILOT_DEPENDENCY"
+        }
+      ]
+    },
+    {
+      "upstream": "xrplf/xrpl.js",
+      "occurrences": [
+        {
+          "source_id": "hyper-general",
+          "locator": "XRPLF/xrpl.js",
+          "upstream_revision": null,
+          "relationship": "PILOT_DEPENDENCY"
+        }
+      ]
+    }
+  ],
+  "drift_observations": [
+    {
+      "upstream": "a2aproject/a2a",
+      "baseline": "5f931b8a25fe66789f987ec4a55fc16ee9fe41ee",
+      "observed_default_head": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+      "ahead_by": 14,
+      "behind_by": 0,
+      "qualification": "NOT_ESTABLISHED_BY_COMPARISON"
+    },
+    {
+      "upstream": "openclaw/openclaw",
+      "baseline": "2aab24fbb4a346ee201da31821d62e079e28e707",
+      "observed_default_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
+      "ahead_by": 16166,
+      "behind_by": 0,
+      "qualification": "CURRENT_HEAD_DRIFT_ONLY"
+    },
+    {
+      "upstream": "networkx/networkx",
+      "baseline": "78192bab48d7ddd56da50d5b6e9884c19867cdd5",
+      "observed_default_head": "576e37e49254234dd1b088cdc100e39de0b5707e",
+      "ahead_by": 17,
+      "behind_by": 0,
+      "qualification": "NOT_ESTABLISHED_BY_COMPARISON"
+    },
+    {
+      "upstream": "openclaw/acpx",
+      "baseline": "489a204f60bfb509df12079ab951cb141cca84a9",
+      "observed_default_head": "489a204f60bfb509df12079ab951cb141cca84a9",
+      "ahead_by": 0,
+      "behind_by": 0,
+      "qualification": "NOT_ESTABLISHED_BY_COMPARISON"
+    },
+    {
+      "upstream": "freelawproject/eyecite",
+      "baseline": "5785fca804c29f521514c658d4f7295c24fd31ba",
+      "observed_default_head": "adf10613d733573a6bbdd5498780b06594a825c7",
+      "ahead_by": 7,
+      "behind_by": 0,
+      "qualification": "NOT_ESTABLISHED_BY_COMPARISON"
+    }
+  ],
+  "proposed_responsibility": [
+    {
+      "upstream": "a2aproject/a2a",
+      "qualification_owner": "agent-conformance-lab",
+      "consumers": [
+        "hyperfabric-evolution"
+      ],
+      "next": "Lab remains qualification owner at bdd9c9e plus a2a-tck 5e6f37c; run exact transport-scoped TCK before any consumer pin update."
+    },
+    {
+      "upstream": "openclaw/openclaw",
+      "qualification_owner": "agent-conformance-lab",
+      "consumers": [
+        "hyperfabric-evolution"
+      ],
+      "next": "Lab owns the historical R018 artifact and current-head R019 candidate; preserve old pins, require adversarial review and upstream-owned integration before promotion; Hyperfabric consumes only PASS/HOLD/UNKNOWN evidence."
+    },
+    {
+      "upstream": "networkx/networkx",
+      "qualification_owner": "scientia-universalis",
+      "consumers": [
+        "hyperfabric-evolution"
+      ],
+      "next": "Evaluate exact artifact rights and graph contract; preserve existing license hold."
+    },
+    {
+      "upstream": "openclaw/acpx",
+      "qualification_owner": "agent-conformance-lab",
+      "contribution_workspace": "Footloose9/acpx",
+      "next": "R029 intent is present in current upstream and candidate via a8f638a; retain R029/R030 artifacts, do not replay; open a new minimal regression/fix only if a current-head failure is reproduced."
+    },
+    {
+      "upstream": "freelawproject/eyecite",
+      "qualification_owner": "pro-se-legal-assistant",
+      "next": "Evaluate current pinned release with synthetic citation data only after project license and scope decision."
+    }
+  ],
+  "acpx_fork": {
+    "parent": "openclaw/acpx",
+    "fork_main": "c287d84915b7f0274304518407e171e42f6c56f8",
+    "main_ahead": 4,
+    "main_behind": 89,
+    "upgrade_candidate": "52ecc50e7541ca1a016fdcce30ff6139673fba6d",
+    "candidate_tree": "0035653ef90918f6c8b53116233c6a9b41703636",
+    "upstream_parent": "489a204f60bfb509df12079ab951cb141cca84a9",
+    "candidate_qualification": "60 scoped tests passed on agent-conformance-lab PR #59; not proof of R029/R030 behavior or production readiness",
+    "fork_publication": "No fork-specific production patch established; preserve main and candidate; no package publication or workflow changes."
+  },
+  "patch_artifacts": [
+    {
+      "upstream": "openclaw/acpx",
+      "path": "patches/acpx-cli-model-intent-r029.patch",
+      "blob": "fa0a6361724e949efecd2b83969e6b2151edbe86",
+      "raw_sha256": "bd430dadfd56bb33b7b5868a9f5cb9a7a5ddab56436456b7d396b385b6d5626e",
+      "historical_base": "48c1615057ae43893f80868f81cd3ee0445eb0ae",
+      "workflow": ".github/workflows/acpx-model-intent-r029.yml",
+      "workflow_blob": "acb422d077ae0922bb9b1e961e0ec5700a7b06a0",
+      "changed_paths": 13,
+      "forward_check_exit": 1,
+      "reverse_check_exit": 1
+    },
+    {
+      "upstream": "openclaw/acpx",
+      "path": "patches/acpx-disjoint-r030.patch",
+      "blob": "cd3fcf5e1c2bbdf706c36405718c680cfd7655cc",
+      "raw_sha256": "31d4d280e9702f5c3710b44c168093c74adf886063b44769cdc57a3a22c911c4",
+      "historical_base": "48c1615057ae43893f80868f81cd3ee0445eb0ae",
+      "workflow": ".github/workflows/acpx-disjoint-r030.yml",
+      "workflow_blob": "be34826c9c7c723284ff79436bd14dc9997406b5",
+      "changed_paths": 13,
+      "forward_check_exit": 1,
+      "reverse_check_exit": 1
+    },
+    {
+      "upstream": "openclaw/openclaw",
+      "path": "patches/openclaw-catalog-retry-r018.patch",
+      "blob": "71302efca16bbdc6389f0a85df75d011346aeb65",
+      "historical_base": "cf5cf7a8c609d8b26bd81495634eda973a2e4742",
+      "workflow": ".github/workflows/openclaw-catalog-scoped.yml",
+      "workflow_blob": "54e350071b1053baedb7f84ddc323f54237e2a8b",
+      "changed_paths": 3,
+      "forward_check_exit": 1,
+      "reverse_check_exit": 1
+    }
+  ],
+  "patch_test_method": "Read original ACPX patch bytes from Git objects; git apply --check and git apply --reverse --check against a clean exact candidate failed in both directions for both historical patches. Follow-up source/ancestry comparison found the R029 behavior already present in upstream commit a8f638a, an ancestor of candidate parent 489a204f, with idle/active owner regression coverage and matching candidate source blobs. R029 is therefore upstream-resolved and must not be replayed. R030 remains a preserved historical transport alternative without independently demonstrated current behavior.",
+  "limitations": [
+    "Only listed public snapshots and selected structured/pinned catalogs; not exhaustive citations, transitive package inventory, private repositories, local clone census or copied-file audit.",
+    "Own synthetic benchmark and six non-repository Scientia resources excluded from GitHub identity count.",
+    "A GitHub metadata license is not a redistribution clearance; catalog statuses remain authoritative.",
+    "Selected live drift checks only; no automatic monitoring or dependency updates installed.",
+    "Proposed responsibility mapping does not change original repository permissions, dependency state, or source pins.",
+    "The crosswalk is a selective upstream-awareness index, not automatic monitoring, a transitive dependency inventory or a semantic duplicate audit.",
+    "A2A/TCK was not run in this continuation. OpenClaw R018 applicability, current-head negative behavior and the R019 bounded adversarial probe were executed; upstream-owned integration remains outstanding."
+  ],
+  "acpx_reconciliation": {
+    "upstream_repository": "openclaw/acpx",
+    "candidate_repository": "Footloose9/acpx",
+    "candidate_commit": "52ecc50e7541ca1a016fdcce30ff6139673fba6d",
+    "candidate_tree": "0035653ef90918f6c8b53116233c6a9b41703636",
+    "candidate_parent": "489a204f60bfb509df12079ab951cb141cca84a9",
+    "upstream_fix_commit": "a8f638a10014787c058e63376a65829e53e6d12e",
+    "ancestry_observation": "a8f638a is an ancestor of candidate parent 489a204f; compare reports base 489a204f behind head a8f638a by 25 commits with merge base a8f638a.",
+    "matched_source_blobs": [
+      {
+        "path": "src/acp/model-support.ts",
+        "blob": "0f201ec806f742e771f79f1dadf7e47841617fe1"
+      },
+      {
+        "path": "src/cli/command-handlers.ts",
+        "blob": "abd2c4137a9346f4db2cf6c2044ff27ca2113681"
+      },
+      {
+        "path": "src/session/execution/session-control.ts",
+        "blob": "452a419e415b0d961a34c5cfaf62255784672864"
+      },
+      {
+        "path": "src/session/queue/messages.ts",
+        "blob": "fbca42369c1eaecf86953cfc6ecae893a03be85f"
+      }
+    ],
+    "r029": {
+      "status": "UPSTREAM_RESOLVED_AND_PRESENT",
+      "intent": "normalize padded CLI model selectors while preserving opaque non-model config values",
+      "evidence": "upstream fix commit a8f638a plus idle/active owner regression coverage; candidate source matches current upstream at observed revision",
+      "action": "do_not_replay"
+    },
+    "r030": {
+      "status": "HISTORICAL_ALTERNATIVE",
+      "intent": "encode CLI model intent as a distinct queue request kind",
+      "evidence": "patch preserved; no separate current-head failing behavior demonstrated after R029-equivalent upstream fix",
+      "action": "retain_only_unless_new_regression"
+    },
+    "limitations": [
+      "This checkpoint compared GitHub source, commit ancestry and recorded regression tests; it did not install or execute ACPX locally.",
+      "The prior Lab PR #59 scoped run remains bounded evidence, not release or production qualification."
+    ]
+  },
+  "coordination_links": {
+    "central_pr": "https://github.com/Footloose9/hyperfabric-evolution/pull/158",
+    "qualification_owner_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/61",
+    "fork_awareness_pr": "https://github.com/Footloose9/acpx/pull/6",
+    "other_repositories": "The central crosswalk covers Pro Se Legal Assistant and Scientia Universalis as source-owning records; no duplicate pointer document was added to either repository in this checkpoint.",
+    "next_qualification_issue": "https://github.com/Footloose9/agent-conformance-lab/issues/62"
+  },
+  "a2a_reconciliation": {
+    "protocol_repository": "a2aproject/A2A",
+    "historical_hyperfabric_pin": "5f931b8a25fe66789f987ec4a55fc16ee9fe41ee",
+    "lab_canonical_pin": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+    "current_default_head": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+    "ahead_by_from_hyperfabric_pin": 14,
+    "tck_repository": "a2aproject/a2a-tck",
+    "tck_pin": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+    "status": "QUALIFICATION_OWNER_LAB_NO_NEW_RUN",
+    "next": "Run protocol/TCK qualification at exact declared revisions with transport scope; do not silently update Hyperfabric pin."
+  },
+  "openclaw_r018_reconciliation": {
+    "repository": "openclaw/openclaw",
+    "historical_hyperfabric_pin": "2aab24fbb4a346ee201da31821d62e079e28e707",
+    "current_default_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
+    "historical_patch_base": "cf5cf7a8c609d8b26bd81495634eda973a2e4742",
+    "current_head_ahead_of_patch_base": 17266,
+    "patch": "agent-conformance-lab:patches/openclaw-catalog-retry-r018.patch",
+    "patch_blob": "71302efca16bbdc6389f0a85df75d011346aeb65",
+    "candidate_patch": "agent-conformance-lab:patches/openclaw-catalog-retry-r019.patch",
+    "candidate_patch_sha256": "C7C007710CAC7AB985CFEF19034B005BF2A70885AF45F4AE1EFB246E1B34DFB5",
+    "candidate_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/63",
+    "candidate_status": "CURRENT_HEAD_CANDIDATE_VALIDATED_IN_BOUNDED_LOCAL_PROBE",
+    "candidate_interpretation": "The minimal current-architecture candidate, including two current-head regression tests, was applied cleanly to the exact current-head source snapshot and passed the focused adversarial probe; upstream acceptance, production deployment, and live-provider integration remain unestablished.",
+    "inspected_paths": [
+      "src/agents/prepared-model-runtime.catalog-access.ts",
+      "src/agents/prepared-model-runtime.publication-events.ts",
+      "src/agents/prepared-model-runtime.publication-events.test.ts"
+    ],
+    "observed_current_source": [
+      "No literal silentPendingProviders implementation",
+      "Expiry path still calls acquireCatalog(..., \"expiry\") without the R018 silent marker argument",
+      "Current reporter still tracks pendingProviders only"
+    ],
+    "status": "CURRENT_HEAD_NEGATIVE_PROBE_CONFIRMED_CANDIDATE_VALIDATED",
+    "interpretation": "R018 is not applicable at the current head; the negative behavior is reproduced, and the R019 current-architecture candidate passes the bounded adversarial probe. Upstream acceptance remains unestablished.",
+    "next": "Maintainer review is in progress on PR #63; do not label it upstream accepted until the adversarial review and an upstream-owned integration run complete.",
+    "probe": {
+      "runner": "Vitest 5.0.5",
+      "source_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
+      "tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "corrected_tests": 5,
+      "corrected_passed": 5,
+      "corrected_failed": 0,
+      "failures": [
+        "setPending(..., true) exposes catalog.pendingProviders for a single provider",
+        "setPending(..., true) exposes catalog.pendingProviders after a two-provider partial publication"
+      ],
+      "boundaries": [
+        "synthetic logger",
+        "synthetic listener",
+        "synthetic error type"
+      ],
+      "interpretation": "Reproducible negative result for R018's silent-pending intent; current reporter API differs from historical R018 test callback signature, so tests were adapted rather than replayed.",
+      "action": "ADVERSARIAL_REVIEW_IN_PROGRESS; seek upstream-owned integration evidence before any acceptance claim."
+    }
+  }
+}
