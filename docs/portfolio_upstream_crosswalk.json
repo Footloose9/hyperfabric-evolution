@@ -10,7 +10,7 @@
     "unique_upstreams": 78,
     "source_occurrences": 81,
     "overlap_identities": 3,
-    "drift_observations": 5,
+    "drift_observations": 7,
     "acpx_reconciliation": 1
   },
   "repository_snapshots": [
@@ -1001,10 +1001,10 @@
     {
       "upstream": "openclaw/openclaw",
       "baseline": "2aab24fbb4a346ee201da31821d62e079e28e707",
-      "observed_default_head": "050277273af8f9e91e8524eb65d7addcb6d73ab7",
-      "ahead_by": 16159,
+      "observed_default_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
+      "ahead_by": 16166,
       "behind_by": 0,
-      "qualification": "NOT_ESTABLISHED_BY_COMPARISON"
+      "qualification": "CURRENT_HEAD_DRIFT_ONLY"
     },
     {
       "upstream": "networkx/networkx",
@@ -1038,7 +1038,7 @@
       "consumers": [
         "hyperfabric-evolution"
       ],
-      "next": "Compare protocol and TCK behavior at newer pin; preserve older historical references."
+      "next": "Lab remains qualification owner at bdd9c9e plus a2a-tck 5e6f37c; run exact transport-scoped TCK before any consumer pin update."
     },
     {
       "upstream": "openclaw/openclaw",
@@ -1046,7 +1046,7 @@
       "consumers": [
         "hyperfabric-evolution"
       ],
-      "next": "Reconcile scoped catalog retry experiment against current upstream; no patch replay."
+      "next": "Lab owns current-head R018 equivalence test; preserve old patch and pins; Hyperfabric consumes only PASS/HOLD/UNKNOWN evidence."
     },
     {
       "upstream": "networkx/networkx",
@@ -1123,7 +1123,8 @@
     "A GitHub metadata license is not a redistribution clearance; catalog statuses remain authoritative.",
     "Selected live drift checks only; no automatic monitoring or dependency updates installed.",
     "Proposed responsibility mapping does not change original repository permissions, dependency state, or source pins.",
-    "The crosswalk is a selective upstream-awareness index, not automatic monitoring, a transitive dependency inventory or a semantic duplicate audit."
+    "The crosswalk is a selective upstream-awareness index, not automatic monitoring, a transitive dependency inventory or a semantic duplicate audit.",
+    "A2A/TCK and OpenClaw R018 current-head executions were not run in this continuation; decisions remain source/ancestry observations pending bounded tests."
   ],
   "acpx_reconciliation": {
     "upstream_repository": "openclaw/acpx",
@@ -1173,5 +1174,38 @@
     "qualification_owner_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/61",
     "fork_awareness_pr": "https://github.com/Footloose9/acpx/pull/6",
     "other_repositories": "The central crosswalk covers Pro Se Legal Assistant and Scientia Universalis as source-owning records; no duplicate pointer document was added to either repository in this checkpoint."
+  },
+  "a2a_reconciliation": {
+    "protocol_repository": "a2aproject/A2A",
+    "historical_hyperfabric_pin": "5f931b8a25fe66789f987ec4a55fc16ee9fe41ee",
+    "lab_canonical_pin": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+    "current_default_head": "bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+    "ahead_by_from_hyperfabric_pin": 14,
+    "tck_repository": "a2aproject/a2a-tck",
+    "tck_pin": "5e6f37c2d38eb3d7684686243c34d365c83df49b",
+    "status": "QUALIFICATION_OWNER_LAB_NO_NEW_RUN",
+    "next": "Run protocol/TCK qualification at exact declared revisions with transport scope; do not silently update Hyperfabric pin."
+  },
+  "openclaw_r018_reconciliation": {
+    "repository": "openclaw/openclaw",
+    "historical_hyperfabric_pin": "2aab24fbb4a346ee201da31821d62e079e28e707",
+    "current_default_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
+    "historical_patch_base": "cf5cf7a8c609d8b26bd81495634eda973a2e4742",
+    "current_head_ahead_of_patch_base": 17266,
+    "patch": "agent-conformance-lab:patches/openclaw-catalog-retry-r018.patch",
+    "patch_blob": "71302efca16bbdc6389f0a85df75d011346aeb65",
+    "inspected_paths": [
+      "src/agents/prepared-model-runtime.catalog-access.ts",
+      "src/agents/prepared-model-runtime.publication-events.ts",
+      "src/agents/prepared-model-runtime.publication-events.test.ts"
+    ],
+    "observed_current_source": [
+      "No literal silentPendingProviders implementation",
+      "Expiry path still calls acquireCatalog(..., \"expiry\") without the R018 silent marker argument",
+      "Current reporter still tracks pendingProviders only"
+    ],
+    "status": "CURRENT_HEAD_EQUIVALENCE_UNESTABLISHED",
+    "interpretation": "Textual pattern absent; equivalent behavior neither proven nor disproven.",
+    "next": "Create a current-head red/green regression or document structural coverage before replaying, replacing or rejecting R018."
   }
 }
