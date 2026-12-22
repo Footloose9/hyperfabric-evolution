@@ -1205,8 +1205,26 @@
       "Expiry path still calls acquireCatalog(..., \"expiry\") without the R018 silent marker argument",
       "Current reporter still tracks pendingProviders only"
     ],
-    "status": "CURRENT_HEAD_EQUIVALENCE_UNESTABLISHED",
+    "status": "CURRENT_HEAD_NEGATIVE_PROBE_EQUIVALENCE_NOT_ESTABLISHED",
     "interpretation": "Textual pattern absent; equivalent behavior neither proven nor disproven.",
-    "next": "Create a current-head red/green regression or document structural coverage before replaying, replacing or rejecting R018."
+    "next": "Design and review a minimal current-architecture change, then add a green regression; do not replay R018 mechanically.",
+    "probe": {
+      "runner": "Vitest 5.0.5",
+      "source_head": "902de7fd0ef2a322d75b76461952b003ccc05ee",
+      "tests": 2,
+      "passed": 0,
+      "failed": 2,
+      "failures": [
+        "setPending(..., true) exposes catalog.pendingProviders for a single provider",
+        "setPending(..., true) exposes catalog.pendingProviders after a two-provider partial publication"
+      ],
+      "boundaries": [
+        "synthetic logger",
+        "synthetic listener",
+        "synthetic error type"
+      ],
+      "interpretation": "Reproducible negative result for R018's silent-pending intent; current reporter API differs from historical R018 test callback signature, so tests were adapted rather than replayed.",
+      "action": "HOLD; design current-architecture fix and green regression before any code proposal."
+    }
   }
 }
