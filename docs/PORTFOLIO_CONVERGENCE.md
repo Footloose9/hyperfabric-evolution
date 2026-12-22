@@ -24,16 +24,40 @@ The seven indexed source records yield **81 GitHub source occurrences, 78 distin
 | A2A | Hyperfabric historic pin vs Lab pin, latter observed upstream head, 14 commits ahead. | Lab qualifies protocol/TCK behavior; Hyperfabric consumes supported contracts and evidence. |
 | OpenClaw | Two Hyperfabric records (one unpinned); separate Lab historical patch. Default head 16,159 commits ahead of Hyperfabric historic pin in comparison. | Lab reconciles actual regression/patch intent; Hyperfabric consumes results. |
 | NetworkX | Hyperfabric unpinned license hold vs Scientia reference pin; upstream 17 ahead. | Scientia evaluates graph functionality and exact artifact rights; Hyperfabric consumes a qualified graph contract; license hold stays. |
-| ACPX | Actual fork; four commits ahead and 89 behind upstream on observed fork main, separate upgrade candidate matches observed upstream pin. | Lab qualifies behavior; fork holds proposed upstream contributions. Not two product implementations. |
+| ACPX | Actual fork; four commits ahead and 89 behind upstream on observed fork main, separate upgrade candidate matches observed upstream pin. Current upstream contains the R029 behavior fix in a8f638a, which is an ancestor of the candidate parent. | Lab owns qualification evidence; fork remains a contribution/synchronization workspace. R030 is retained as historical evidence, not replayed. |
 | Eyecite | Legal research pin seven commits behind observed upstream head. | Pro Se owns citation parser qualification, not a new generic citation engine. |
 
 Commit distance is not a defect, upgrade endorsement, or compatibility result. Related but distinct sources (e.g., A2A and its TCK; OpenTelemetry implementation and semantic conventions) must not be conflated.
 
+## Coordinated upstream awareness
+
+The crosswalk is the portfolio-level coordination record. Each source-owning repository remains authoritative for its own evidence, tests, rights decisions and qualification status; consuming repositories link to that evidence instead of copying an implementation or silently changing a pin. A new release, advisory, material license change or behavioral collision produces an explicit comparison entry and a proposed update. This checkpoint uses selective comparisons and does not install a new scheduler or background poller.
+
+The current ownership map is:
+
+- Agent Conformance Lab: behavioral qualification, scoped benchmark execution and patch/regression evidence.
+- ACPX fork: contribution and synchronization workspace for openclaw/acpx; it is not treated as a second product implementation.
+- Hyperfabric Evolution: cross-repository index, shared contracts and consumer coordination.
+- Scientia Universalis: scientific, mathematical and graph-source qualification.
+- Pro Se Legal Assistant: legal-domain source and integration qualification.
+
+The two Hyperfabric documentation files in this PR are the derived index and decision record. They are intentionally not a replacement for the source catalogs in the owning repositories.
+
 ## ACPX: concrete patch collision
 
-The fork main's own commits are governance changes, not a demonstrated independent production implementation. The candidate at `52ecc50e7541ca1a016fdcce30ff6139673fba6d` incorporates the upstream parent `489a204f60bfb509df12079ab951cb141cca84a9`; the selected scoped suite in [Lab PR #59](https://github.com/Footloose9/agent-conformance-lab/pull/59) passed 60 tests. This does not qualify release, Pages, or nightly workflow exposure, nor substantiate older patch-specific regressions.
+The fork main's own commits are governance changes, not a demonstrated independent production implementation. The candidate at `52ecc50e7541ca1a016fdcce30ff6139673fba6d` incorporates the upstream parent `489a204f60bfb509df12079ab951cb141cca84a9`; the selected scoped suite in [Lab PR #59](https://github.com/Footloose9/agent-conformance-lab/pull/59) passed 60 tests. This does not qualify release, Pages, or nightly workflow exposure.
 
-R029 and R030 historical patch artifacts in the Lab touch the same 13 paths at their historical base. Read original Git blob bytes (not CRLF-transformed working-tree copies), and check both forward and reverse using `git apply --check` and `git apply --reverse --check` against a clean candidate. Both directions failed for both patches. Candidate remained clean. This is evidence against blind replay, not proof that the intended fixes are missing or already present. Preserve both artifacts; reconstruct expected behavior, compare current code, and execute purpose-built regressions on the candidate before choosing whether to submit a minimal upstream fix. Do not automatically merge fork main or publish the upstream package identity. The crosswalk records exact artifacts, bindings and test exit status. OpenClaw's R018 remains a separate unresolved comparison.
+R029 and R030 historical patch artifacts in the Lab touch the same 13 paths at their historical base. Read original Git blob bytes (not CRLF-transformed working-tree copies), and check both forward and reverse using `git apply --check` and `git apply --reverse --check` against a clean candidate. Both directions failed for both patches, and the candidate remained clean.
+
+The semantic reconciliation is now stronger than textual applicability:
+
+- Upstream commit `a8f638a10014787c058e63376a65829e53e6d12e` (fix(cli): normalize a padded model selector where the model metadata lives) is an ancestor of candidate parent `489a204f60bfb509df12079ab951cb141cca84a9`.
+- The current upstream source contains the same model-selector normalization path and regression coverage for both idle and active queue owners whose stored catalog is absent.
+- The candidate's corresponding source and test blobs match the upstream source at the observed candidate revision.
+- Therefore R029's intended behavior is **UPSTREAM_RESOLVED_AND_PRESENT** for the candidate; replaying R029 would duplicate an existing fix.
+- R030 is a distinct historical transport encoding (`set_cli_config_option`) but no separate failing behavior was demonstrated after the upstream fix. It remains **HISTORICAL_ALTERNATIVE**, preserved but not replayed.
+
+The Lab should continue to retain both artifacts and run a purpose-built regression only if a new current-head failure appears. Do not automatically merge fork main or publish the upstream package identity. The crosswalk records exact artifacts, bindings, commit ancestry and test evidence. OpenClaw's R018 remains a separate unresolved comparison.
 
 ## Work selection and promotion
 
