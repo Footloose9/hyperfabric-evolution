@@ -1167,5 +1167,11 @@
       "This checkpoint compared GitHub source, commit ancestry and recorded regression tests; it did not install or execute ACPX locally.",
       "The prior Lab PR #59 scoped run remains bounded evidence, not release or production qualification."
     ]
+  },
+  "coordination_links": {
+    "central_pr": "https://github.com/Footloose9/hyperfabric-evolution/pull/158",
+    "qualification_owner_pr": "https://github.com/Footloose9/agent-conformance-lab/pull/61",
+    "fork_awareness_pr": "https://github.com/Footloose9/acpx/pull/6",
+    "other_repositories": "The central crosswalk covers Pro Se Legal Assistant and Scientia Universalis as source-owning records; no duplicate pointer document was added to either repository in this checkpoint."
   }
 }
