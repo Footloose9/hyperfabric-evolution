@@ -41,7 +41,7 @@ The current ownership map is:
 - Scientia Universalis: scientific, mathematical and graph-source qualification.
 - Pro Se Legal Assistant: legal-domain source and integration qualification.
 
-The active follow-up qualification gate is [Agent Conformance Lab issue #62](https://github.com/Footloose9/agent-conformance-lab/issues/62). The two Hyperfabric documentation files in this PR are the derived index and decision record. They are intentionally not a replacement for the source catalogs in the owning repositories. The corresponding owner records are [Agent Conformance Lab PR #61](https://github.com/Footloose9/agent-conformance-lab/pull/61) and [ACPX PR #6](https://github.com/Footloose9/acpx/pull/6).
+The active follow-up qualification gate is [Agent Conformance Lab issue #62](https://github.com/Footloose9/agent-conformance-lab/issues/62). The two Hyperfabric documentation files in this PR are the derived index and decision record. They are intentionally not a replacement for the source catalogs in the owning repositories. The corresponding owner records are [Agent Conformance Lab PR #64](https://github.com/Footloose9/agent-conformance-lab/pull/64) and [ACPX PR #6](https://github.com/Footloose9/acpx/pull/6).
 
 ## ACPX: concrete patch collision
 
