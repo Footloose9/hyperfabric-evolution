@@ -1046,7 +1046,7 @@
       "consumers": [
         "hyperfabric-evolution"
       ],
-      "next": "Lab owns current-head R018 equivalence test; preserve old patch and pins; Hyperfabric consumes only PASS/HOLD/UNKNOWN evidence."
+      "next": "Lab owns the historical R018 artifact and current-head R019 candidate; preserve old pins, require adversarial review and upstream-owned integration before promotion; Hyperfabric consumes only PASS/HOLD/UNKNOWN evidence."
     },
     {
       "upstream": "networkx/networkx",
@@ -1112,8 +1112,8 @@
       "workflow": ".github/workflows/openclaw-catalog-scoped.yml",
       "workflow_blob": "54e350071b1053baedb7f84ddc323f54237e2a8b",
       "changed_paths": 3,
-      "forward_check_exit": null,
-      "reverse_check_exit": null
+      "forward_check_exit": 1,
+      "reverse_check_exit": 1
     }
   ],
   "patch_test_method": "Read original ACPX patch bytes from Git objects; git apply --check and git apply --reverse --check against a clean exact candidate failed in both directions for both historical patches. Follow-up source/ancestry comparison found the R029 behavior already present in upstream commit a8f638a, an ancestor of candidate parent 489a204f, with idle/active owner regression coverage and matching candidate source blobs. R029 is therefore upstream-resolved and must not be replayed. R030 remains a preserved historical transport alternative without independently demonstrated current behavior.",
