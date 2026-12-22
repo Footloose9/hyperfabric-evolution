@@ -22,7 +22,7 @@ The seven indexed source records yield **81 GitHub source occurrences, 78 distin
 | Source | Observed overlap/drift | Proposed single qualification lead |
 | --- | --- | --- |
 | A2A | Hyperfabric historic pin vs Lab pin, latter observed upstream head, 14 commits ahead. | Lab qualifies protocol/TCK behavior; Hyperfabric consumes supported contracts and evidence. |
-| OpenClaw | Two Hyperfabric records (one unpinned); separate Lab historical patch. Default head 16,159 commits ahead of Hyperfabric historic pin in comparison. | Lab reconciles actual regression/patch intent; Hyperfabric consumes results. |
+| OpenClaw | Two Hyperfabric records (one unpinned); separate Lab historical patch. Default head 16,159 commits ahead of Hyperfabric historic pin in comparison. | Lab reconciles actual regression/patch intent against the current head; Hyperfabric consumes results. R018 remains unresolved by current-head equivalence. |
 | NetworkX | Hyperfabric unpinned license hold vs Scientia reference pin; upstream 17 ahead. | Scientia evaluates graph functionality and exact artifact rights; Hyperfabric consumes a qualified graph contract; license hold stays. |
 | ACPX | Actual fork; four commits ahead and 89 behind upstream on observed fork main, separate upgrade candidate matches observed upstream pin. Current upstream contains the R029 behavior fix in a8f638a, which is an ancestor of the candidate parent. | Lab owns qualification evidence; fork remains a contribution/synchronization workspace. R030 is retained as historical evidence, not replayed. |
 | Eyecite | Legal research pin seven commits behind observed upstream head. | Pro Se owns citation parser qualification, not a new generic citation engine. |
@@ -59,12 +59,18 @@ The semantic reconciliation is now stronger than textual applicability:
 
 The Lab should continue to retain both artifacts and run a purpose-built regression only if a new current-head failure appears. Do not automatically merge fork main or publish the upstream package identity. The crosswalk records exact artifacts, bindings, commit ancestry and test evidence. OpenClaw's R018 remains a separate unresolved comparison.
 
+
+### Current A2A and OpenClaw follow-up
+
+A2A's Lab source-registry pin `bdd9c9edfaeb11c33714fee059bd73c65ddda4d9` is the current A2A main head observed in this continuation and is 14 commits beyond Hyperfabric's historical pin. The A2A TCK remains at `5e6f37c2d38eb3d7684686243c34d365c83df49b`. The Lab remains the qualification owner; no protocol or TCK result is promoted here because no new run was executed.
+
+OpenClaw's current main moved to `902de7fd0ef2a322d75b76461952b003ccc05ee`. The R018 artifact is pinned to historical base `cf5cf7a8c609d8b26bd81495634eda973a2e4742`; GitHub compares the current head as 17,266 commits ahead. Current source inspection of the three R018 paths did not find the patch's `silentPendingProviders` or silent-expiry marker pattern. That is evidence that textual equivalence is not established, not proof that an equivalent behavior is absent. The next qualification must be a current-head red/green regression or a documented structural proof before any patch decision.
 ## Work selection and promotion
 
 1. Existing behavioral evidence and actionable shared collisions take priority over adding another source or repository. ACPX intent reconciliation is first; A2A protocol qualification and then OpenClaw scoped intent follow. NetworkX and Eyecite rights/fit checks are bounded parallelizable research, not implicit adoption.
 2. Prefer a published dependency when it satisfies the required capability, then a thin provider-neutral adapter; upstream a minimal fix when practical. Retain a fork only for contribution/necessary divergence. Import/vendoring or true synthesis of multiple implementations requires explicit demonstrated unmet capability, rights for exact artifacts and transitive components, attribution, security and compatibility evidence, and measurable benefit.
 3. Keep one qualification lead per shared upstream capability, with consuming repositories referencing evidence and stable contracts rather than duplicating implementations. An indexed reference is not a dependency.
-4. React to upstream releases, fixes, relevant advisories or material changes as described in the existing policy; compare against historical and active pins, qualify changes, and record a proposed update rather than moving every pin automatically. Use existing repo workflows/Dependabot where applicable. This checkpoint establishes five selective comparisons, not a running new monitor.
+4. React to upstream releases, fixes, relevant advisories or material changes as described in the existing policy; compare against historical and active pins, qualify changes, and record a proposed update rather than moving every pin automatically. Use existing repo workflows/Dependabot where applicable. This checkpoint establishes seven selective comparisons, including the current A2A and OpenClaw heads, not a running new monitor.
 5. Retain historical evidence; no source deletion, blanket merge, import, runtime change or implied rights clearance. Use scoped PRs and existing tests for future changes.
 
 Unexamined private/local repositories and remaining upstreams require separate evidenced reconciliation. No other repository was modified by this checkpoint.
