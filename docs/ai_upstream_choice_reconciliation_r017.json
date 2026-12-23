@@ -1,0 +1,383 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_AI_UPSTREAM_CHOICE_RECONCILIATION_R017_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R017",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "purpose": "Reconcile the current public AI/automation upstream choice catalog with semantic roles, likely research destinations and unchanged adoption gates.",
+  "source_records": [
+    {
+      "document": "docs/AI_UPSTREAM_CANDIDATES.md",
+      "json": "docs/ai_upstream_candidates.json",
+      "catalog_entries": 5,
+      "observed_date_utc": "2026-11-22"
+    },
+    {
+      "document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "json": "docs/ai_upstream_candidates_r002.json",
+      "catalog_entries": 6,
+      "observed_date_utc": "2026-12-23"
+    }
+  ],
+  "count_reconciliation": {
+    "rara_reported_choice_candidates": 9,
+    "current_public_catalog_distinct_candidates": 11,
+    "current_public_catalog_seed_entries": 5,
+    "current_public_catalog_r002_entries": 6,
+    "overlap_between_current_entries": 0,
+    "status": "NOT_MAPPED",
+    "interpretation": "The RaRa count and the current public catalog count are not assumed equivalent. The discrepancy is preserved for later identity-level reconciliation rather than silently reclassifying candidates."
+  },
+  "semantic_tracks": [
+    {
+      "track": "agent_tool_interoperability",
+      "candidates": [
+        "mcp-python-sdk",
+        "a2a-protocol",
+        "openclaw"
+      ],
+      "destination": "Agent Conformance Lab; Hyperfabric public contract catalog"
+    },
+    {
+      "track": "workflow_and_structural_state",
+      "candidates": [
+        "langgraph",
+        "crewai",
+        "temporal-python-sdk"
+      ],
+      "destination": "Agent Conformance Lab structural-state and workflow-reliability tracks"
+    },
+    {
+      "track": "observability_and_benchmark_receipts",
+      "candidates": [
+        "opentelemetry-python"
+      ],
+      "destination": "Agent Conformance Lab benchmark receipt contracts; Hyperfabric observability research"
+    },
+    {
+      "track": "provenance_and_supply_chain",
+      "candidates": [
+        "in-toto",
+        "sigstore-cosign",
+        "osv-scanner",
+        "cyclonedx-python-lib"
+      ],
+      "destination": "Hyperfabric provenance/SCM and supply-chain evidence research"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "mcp-python-sdk",
+      "name": "Model Context Protocol Python SDK",
+      "catalog_source": "seed",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": "OBSERVED_AT_PIN",
+      "component_license_terms": null,
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": null,
+      "compatibility": null,
+      "resource_budget": null,
+      "proposed_role": "agent/tool interoperability contract",
+      "proposed_destination": "Agent Conformance Lab; Hyperfabric public contract catalog",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "opentelemetry-python",
+      "name": "OpenTelemetry Python",
+      "catalog_source": "seed",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": "NOT_REVIEWED",
+      "component_license_terms": null,
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": null,
+      "compatibility": null,
+      "resource_budget": null,
+      "proposed_role": "provider-neutral trace completeness and observability contracts",
+      "proposed_destination": "Agent Conformance Lab benchmark receipts; Hyperfabric observability research",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "in-toto",
+      "name": "in-toto",
+      "catalog_source": "seed",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": "OBSERVED_AT_PIN",
+      "component_license_terms": null,
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": null,
+      "compatibility": null,
+      "resource_budget": null,
+      "proposed_role": "signed-step provenance and evidence falsifiers",
+      "proposed_destination": "Hyperfabric provenance/SCM research",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "a2a-protocol",
+      "name": "Agent2Agent (A2A) Protocol",
+      "catalog_source": "seed",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": "NOT_APPLICABLE_TO_SPEC_REFERENCE",
+      "component_license_terms": null,
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": null,
+      "compatibility": null,
+      "resource_budget": null,
+      "proposed_role": "agent-to-agent protocol conformance and refusal tests",
+      "proposed_destination": "Agent Conformance Lab",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "catalog_source": "seed",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": "OBSERVED_AT_PIN",
+      "component_license_terms": null,
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": null,
+      "compatibility": null,
+      "resource_budget": null,
+      "proposed_role": "agent/tool integration evidence and current-head qualification",
+      "proposed_destination": "Agent Conformance Lab; protected competition evidence boundary",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "catalog_source": "supplement",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": null,
+      "component_license_terms": "NOT_REVIEWED",
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": "NOT_REVIEWED",
+      "compatibility": null,
+      "resource_budget": "NOT_REVIEWED",
+      "proposed_role": "state-graph and checkpoint semantics",
+      "proposed_destination": "Agent Conformance Lab structural-state track",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "crewai",
+      "name": "CrewAI",
+      "catalog_source": "supplement",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": null,
+      "component_license_terms": "NOT_REVIEWED",
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": "NOT_REVIEWED",
+      "compatibility": null,
+      "resource_budget": "NOT_REVIEWED",
+      "proposed_role": "role/task orchestration failure semantics",
+      "proposed_destination": "Agent Conformance Lab benchmarking/contract track",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "temporal-python-sdk",
+      "name": "Temporal Python SDK",
+      "catalog_source": "supplement",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": null,
+      "component_license_terms": "NOT_REVIEWED",
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": "NOT_REVIEWED",
+      "compatibility": null,
+      "resource_budget": "NOT_REVIEWED",
+      "proposed_role": "durable workflow/activity and replay semantics",
+      "proposed_destination": "Agent Conformance Lab workflow reliability track",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "sigstore-cosign",
+      "name": "Sigstore Cosign",
+      "catalog_source": "supplement",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": null,
+      "component_license_terms": "NOT_REVIEWED",
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": "NOT_REVIEWED",
+      "compatibility": null,
+      "resource_budget": "NOT_REVIEWED",
+      "proposed_role": "artifact signature and provenance verification contract",
+      "proposed_destination": "Hyperfabric provenance/SCM research; no binary adoption",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "osv-scanner",
+      "name": "OSV-Scanner",
+      "catalog_source": "supplement",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": null,
+      "component_license_terms": "NOT_REVIEWED",
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": "NOT_REVIEWED",
+      "compatibility": null,
+      "resource_budget": "NOT_REVIEWED",
+      "proposed_role": "offline vulnerability matching against declared identities",
+      "proposed_destination": "Hyperfabric security research; fixture-only adapter if later qualified",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    },
+    {
+      "id": "cyclonedx-python-lib",
+      "name": "CycloneDX Python library",
+      "catalog_source": "supplement",
+      "catalog_document": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution_status": "INCOMPLETE_NOT_CLEARED",
+      "source_package_declaration": null,
+      "component_license_terms": "NOT_REVIEWED",
+      "distribution_notice": "NOT_REVIEWED",
+      "transitive_rights": "NOT_REVIEWED",
+      "security_advisories": "NOT_REVIEWED",
+      "compatibility": null,
+      "resource_budget": "NOT_REVIEWED",
+      "proposed_role": "SBOM object and dependency serialization contract",
+      "proposed_destination": "Hyperfabric supply-chain evidence research; synthetic round-trip only",
+      "next_evidence": [
+        "Exact current source/release identity and package/distribution license evidence",
+        "Transitive dependency and notice/attribution closure",
+        "Security/advisory and maintenance/release-currency review",
+        "Compatibility/resource budget and bounded negative tests",
+        "Separate dated adoption decision record"
+      ],
+      "disposition": "PENDING"
+    }
+  ],
+  "portfolio_decision": {
+    "candidate_count": 11,
+    "all_pending": true,
+    "all_link_spec": true,
+    "all_no_import_or_runtime_action": true,
+    "rights_cleared": false,
+    "security_cleared": false,
+    "compatibility_cleared": false,
+    "resource_cleared": false,
+    "adoption_authorized": false,
+    "decision_status": "PENDING",
+    "proposed_mechanism": "LINK_SPEC",
+    "import_or_runtime_action": "NONE",
+    "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+  },
+  "maintainer_rule": "Use these records to choose the right semantic destination and avoid duplicate implementations. Do not install, import, execute, enable or authorize any candidate from catalog inclusion or role assignment alone.",
+  "next_gate": "Resolve the identity-level RaRa nine-versus-catalog-eleven mapping, then select one bounded candidate at a time for exact current release/distribution, transitive-rights, security, compatibility, resource and negative-test review."
+}
