@@ -1,0 +1,196 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R012_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R012",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R011_V1",
+    "main_commit": "5347f5aab44377ddb0e271d8d62b6789b991a01e",
+    "source_document": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md"
+  },
+  "purpose": "Exact public source, tag, root-rights and SBOM crosswalk review for the Kubernetes components next in the Cosign v3.1.7 SPDX priority order.",
+  "scope_boundary": {
+    "sbom_file": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "sbom_sha256": "3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "sbom_format": "SPDX-2.3",
+    "sbom_generator": "Syft 1.57.1",
+    "source_review_method": "GitHub REST metadata and exact tagged-commit file reads; no upstream source was copied, installed, built or executed."
+  },
+  "packages": [
+    {
+      "name": "k8s.io/apimachinery",
+      "version": "v0.36.2",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION",
+        "priority_rank": 10,
+        "triage_score": 16
+      },
+      "upstream": {
+        "repository": "kubernetes/apimachinery",
+        "repository_url": "https://github.com/kubernetes/apimachinery",
+        "tag_ref": "refs/tags/v0.36.2",
+        "tag_type": "annotated",
+        "tag_object_sha": "a7f2bdc50d77bea617df9fa69297a3db1d803b68",
+        "tagger": "Kubernetes Publisher",
+        "tag_date_utc": "2026-06-11T18:09:07Z",
+        "tag_target_commit": "ae3f98eb01e4bebb7d90db742081949c5c4b1ef7",
+        "tag_message": "Kubernetes release v1.36.2; based on https://github.com/kubernetes/kubernetes/releases/tag/v1.36.2",
+        "tag_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "exact_commit_sha": "ae3f98eb01e4bebb7d90db742081949c5c4b1ef7",
+        "commit_date_utc": "2026-06-12T12:17:04Z",
+        "commit_message": "Update dependencies to v0.36.2 tag",
+        "github_commit_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "root_license_metadata": "Apache-2.0",
+        "root_notice": {
+          "observed": false,
+          "path": "NOTICE"
+        },
+        "root_copyright": {
+          "observed": false,
+          "paths": [
+            "COPYRIGHT",
+            "COPYRIGHT.txt"
+          ]
+        },
+        "root_files": [
+          {
+            "path": "LICENSE",
+            "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+            "observed": "Apache License 2.0"
+          },
+          {
+            "path": "README.md",
+            "blob_sha": "420e9fda12456ba78cbbc0904503404a8923103a",
+            "observed": "repository documentation"
+          },
+          {
+            "path": "go.mod",
+            "blob_sha": "1bdbf8b9bee5b700230a20f93a9491db7f830828",
+            "observed": "module k8s.io/apimachinery; go 1.26.0"
+          },
+          {
+            "path": "go.sum",
+            "blob_sha": "6a0808e123f7c809e6e2d7afe652655c85c1ce8d",
+            "observed": "module checksum file"
+          }
+        ],
+        "rights_assessment": "The exact tagged tree exposes an Apache-2.0 root LICENSE and no root NOTICE or separate COPYRIGHT file in the reviewed listing. The SBOM's BSD-3-Clause conclusion was not mapped to a specific root artifact in this gate; it remains unresolved and may reflect a transitive or embedded component.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+          "reason": "Exact source and root license are recorded, but package-level NOASSERTION, the BSD-3-Clause conclusion, full dependency closure, and all adoption gates remain unresolved."
+        }
+      }
+    },
+    {
+      "name": "k8s.io/client-go",
+      "version": "v0.36.2",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause AND MIT",
+        "download_location": "NOASSERTION",
+        "priority_rank": 11,
+        "triage_score": 16
+      },
+      "upstream": {
+        "repository": "kubernetes/client-go",
+        "repository_url": "https://github.com/kubernetes/client-go",
+        "tag_ref": "refs/tags/v0.36.2",
+        "tag_type": "annotated",
+        "tag_object_sha": "68a0cbed531a3ca83e1c898d5828a8a3c19615ce",
+        "tagger": "Kubernetes Publisher",
+        "tag_date_utc": "2026-06-11T18:09:07Z",
+        "tag_target_commit": "877f5359348b5df85619f2aa379abc5bd74bca2d",
+        "tag_message": "Kubernetes release v1.36.2; based on https://github.com/kubernetes/kubernetes/releases/tag/v1.36.2",
+        "tag_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "exact_commit_sha": "877f5359348b5df85619f2aa379abc5bd74bca2d",
+        "commit_date_utc": "2026-06-12T13:09:41Z",
+        "commit_message": "Update dependencies to v0.36.2 tag",
+        "github_commit_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "root_license_metadata": "Apache-2.0",
+        "root_notice": {
+          "observed": false,
+          "path": "NOTICE"
+        },
+        "root_copyright": {
+          "observed": false,
+          "paths": [
+            "COPYRIGHT",
+            "COPYRIGHT.txt"
+          ]
+        },
+        "root_files": [
+          {
+            "path": "LICENSE",
+            "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+            "observed": "Apache License 2.0"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "blob_sha": "f342db1911a30acf32ee20ed955c379794d04f4c",
+            "observed": "release changelog"
+          },
+          {
+            "path": "README.md",
+            "blob_sha": "25d581a8e12c3baf4f5d8a8e4c049e9914b4add8",
+            "observed": "repository documentation"
+          },
+          {
+            "path": "go.mod",
+            "blob_sha": "de7a7322febf95b9487e92bdd4ddbccea0d37924",
+            "observed": "module k8s.io/client-go; go 1.26.0"
+          },
+          {
+            "path": "go.sum",
+            "blob_sha": "274c1afa404f988f5b4419dcbf346c583310b337",
+            "observed": "module checksum file"
+          }
+        ],
+        "rights_assessment": "The exact tagged tree exposes an Apache-2.0 root LICENSE and no root NOTICE or separate COPYRIGHT file in the reviewed listing. The SBOM's BSD-3-Clause and MIT conclusions were not mapped to specific root artifacts in this gate; they remain unresolved and may reflect transitive or embedded components.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+          "reason": "Exact source and root license are recorded, but package-level NOASSERTION, the BSD-3-Clause and MIT conclusions, full dependency closure, and all adoption gates remain unresolved."
+        }
+      }
+    }
+  ],
+  "conclusion": {
+    "exact_source_provenance_recorded": true,
+    "source_rights_partially_observed": true,
+    "unresolved_license_refs_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "next_gate": "Review k8s.io/utils v0.0.0-20260210185600-b8788abfbbc2 and then reconcile the remaining Cosign priority list against the full dependency-rights closure."
+  },
+  "evidence_urls": [
+    "https://api.github.com/repos/kubernetes/apimachinery/git/refs/tags/v0.36.2",
+    "https://api.github.com/repos/kubernetes/apimachinery/git/tags/a7f2bdc50d77bea617df9fa69297a3db1d803b68",
+    "https://api.github.com/repos/kubernetes/apimachinery/commits/ae3f98eb01e4bebb7d90db742081949c5c4b1ef7",
+    "https://api.github.com/repos/kubernetes/apimachinery/contents?ref=ae3f98eb01e4bebb7d90db742081949c5c4b1ef7",
+    "https://api.github.com/repos/kubernetes/client-go/git/refs/tags/v0.36.2",
+    "https://api.github.com/repos/kubernetes/client-go/git/tags/68a0cbed531a3ca83e1c898d5828a8a3c19615ce",
+    "https://api.github.com/repos/kubernetes/client-go/commits/877f5359348b5df85619f2aa379abc5bd74bca2d",
+    "https://api.github.com/repos/kubernetes/client-go/contents?ref=877f5359348b5df85619f2aa379abc5bd74bca2d"
+  ]
+}
