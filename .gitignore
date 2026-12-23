@@ -117,3 +117,6 @@
 !docs/AI_UPSTREAM_COSIGN_CORE_COMPONENTS_R006.md
 !docs/ai_upstream_cosign_core_components_r006.json
 !tests/test_ai_upstream_cosign_core_components_r006.py
+!docs/AI_UPSTREAM_COSIGN_SBOM_PRIORITY_R007.md
+!docs/ai_upstream_cosign_sbom_priority_r007.json
+!tests/test_ai_upstream_cosign_sbom_priority_r007.py
