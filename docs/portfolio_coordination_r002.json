@@ -1,0 +1,80 @@
+{
+  "schema": "hyperfabric.portfolio-coordination.v1",
+  "review_id": "R002",
+  "observed_date_utc": "2026-12-23",
+  "scope": "public-repository-coordination-and-bounded-local-execution-status",
+  "supersedes": "R001 for subsequent observed state only",
+  "identity_reconciliation": {
+    "source_review": "docs/AI_UPSTREAM_CHOICE_IDENTITY_RECONCILIATION_R018.md",
+    "status": "RESOLVED_DISTINCT_SCOPES",
+    "historical_rara_count": 9,
+    "current_external_catalog_count": 11,
+    "restoration_authorized": false,
+    "external_adoption_authorized": false
+  },
+  "cosign": {
+    "research_preserved": true,
+    "transitive_rights_status": "DEFERRED_UNTIL_CONCRETE_IMPLEMENTATION",
+    "adoption_status": "PENDING"
+  },
+  "repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "observed_main_head": "ba591814aaeaceb28f5e7577821bbf0865986e18",
+      "status": "MCP_INITIALIZE_BOUNDARY_SCIENTIA_GRAPH_BENCHMARK_AND_DOMAIN_SCORER_MERGED",
+      "validation": "240_of_240_python_tests_passed_before_PR_83_merge"
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "observed_main_head": "37001356bdca8aab783efe60b36b0d1a507562d6",
+      "status": "PARTIAL_GRAPH_COMPLETION_MERGED",
+      "validation": "45_of_45_python_tests_passed_before_merge"
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "observed_main_head": "b9a36a2a25737e4e3161f69830ddf7cada105b0f",
+      "status": "R001_ON_MAIN_R002_PENDING"
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "observed_main_head": "1bb2ad7ee6b2f554bd67471b11d23dea29a00f29",
+      "status": "R014_SYNTHETIC_LEGAL_SOURCE_CONTRACT_MERGED",
+      "qualification": "CONTRACT_ONLY_NOT_EXECUTED"
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "observed_main_head": "e2f7a3bbf7499625e76dd5fd7a7c454501946bc3",
+      "status": "NO_SOURCE_PATCH_AUTHORIZED",
+      "diagnostic_status": "DURABLE_CAPTURE_RUNNING_UNCLASSIFIED"
+    }
+  ],
+  "exchange_artifacts": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "path": "harness/scientia_graph.py",
+      "status": "MERGED_DOMAIN_SCORER"
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "path": "docs/research-fixtures/legal-source-evaluation-r014.json",
+      "status": "MERGED_SYNTHETIC_CONTRACT_FIXTURE"
+    }
+  ],
+  "local_observations": [
+    {
+      "subject": "nemotron-3-nano:4b-hermes-64k",
+      "benchmark": "scientia-graph-completion-v1",
+      "task": "partial.unique-triangle",
+      "status": "RUNNING_NOT_YET_CLASSIFIED",
+      "inference": "local Ollama only; no paid endpoint or credential"
+    }
+  ],
+  "limitations": [
+    "No full MCP conformance run was executed.",
+    "The ACPX diagnostic has not reached its final transcript and exit status.",
+    "The local Nemotron observation has not reached a parsed scored result.",
+    "The Pro Se fixture is not blind and is not legal functionality qualification.",
+    "The record is not a transitive dependency inventory or license clearance.",
+    "Clawmas remains outside this workstream."
+  ]
+}

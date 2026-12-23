@@ -95,15 +95,13 @@
 !docs/MONERO_VISIBILITY_SYNTHETIC.md
 !hyperfabric_public/monero_visibility.py
 !tests/test_monero_visibility.py
-!tests/test_zano_visibility.py
 !docs/ZANO_VISIBILITY_SYNTHETIC.md
+!tests/test_zano_visibility.py
 !docs/CRYPTO_SECURITY_UPSTREAMS.md
 !docs/OPEN_SOURCE_CONFORMANCE.md
 !docs/GUNPOWDERPLOT_TOKEN_HISTORY.md
-
 !conformance-profile.json
 !PUBLICATION_STATUS.md
-
 !.github/workflows/profile-validation.yml
 !docs/PORTFOLIO_CONVERGENCE.md
 !docs/portfolio_upstream_crosswalk.json
@@ -118,7 +116,7 @@
 !tests/test_ai_upstream_cosign_core_components_r006.py
 !docs/AI_UPSTREAM_COSIGN_SBOM_PRIORITY_R007.md
 !docs/ai_upstream_cosign_sbom_priority_r007.json
-!tests/test_ai_upstream_cosign_sbom_priority_r007.py
+!tests/test_ai_upstream_cosign_priority_components_r007.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R008.md
 !docs/ai_upstream_cosign_priority_components_r008.json
 !tests/test_ai_upstream_cosign_priority_components_r008.py
@@ -154,3 +152,5 @@
 !tests/test_ai_upstream_choice_identity_reconciliation_r018.py
 !docs/PORTFOLIO_COORDINATION_R001.md
 !docs/portfolio_coordination_r001.json
+!docs/PORTFOLIO_COORDINATION_R002.md
+!docs/portfolio_coordination_r002.json
