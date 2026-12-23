@@ -108,3 +108,6 @@
 !.github/workflows/profile-validation.yml
 !docs/PORTFOLIO_CONVERGENCE.md
 !docs/portfolio_upstream_crosswalk.json
+!docs/AI_UPSTREAM_COSIGN_RELEASE_R004.md
+!docs/ai_upstream_cosign_release_r004.json
+!tests/test_ai_upstream_cosign_release_r004.py
