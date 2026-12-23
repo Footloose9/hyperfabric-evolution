@@ -33,7 +33,7 @@ class TestCosignPriorityComponentsR011(unittest.TestCase):
         self.assertEqual(runtime["exact_commit_sha"], "750da6d608447c63cd085133db4cf6cddc307472")
         self.assertEqual(runtime["tag_object_sha"], "416ddcb72788009961e36e1dfb1085378b942376")
         self.assertTrue(runtime["tag_verification"]["verified"])
-        self.assertEqual(runtime["sbom"]["priority_rank"], 8)
+        self.assertEqual(packages["github.com/go-openapi/runtime"]["sbom"]["priority_rank"], 8)
         self.assertEqual(runtime["root_license_metadata"], "Apache-2.0")
         self.assertEqual(runtime["root_files"][1]["path"], "NOTICE")
 
@@ -41,7 +41,7 @@ class TestCosignPriorityComponentsR011(unittest.TestCase):
         self.assertEqual(rekor["exact_commit_sha"], "441aff9a872df6204ebf5fa905ee440bad0fcfee")
         self.assertEqual(rekor["tag_object_sha"], "0e64c011a57f06cabd005c16bf4dd4c4d78616ea")
         self.assertFalse(rekor["tag_verification"]["verified"])
-        self.assertEqual(rekor["sbom"]["priority_rank"], 9)
+        self.assertEqual(packages["github.com/sigstore/rekor"]["sbom"]["priority_rank"], 9)
         self.assertEqual(rekor["tag_verification"]["reason"], "unsigned")
         self.assertEqual(rekor["root_license_metadata"], "Apache-2.0")
         self.assertEqual(rekor["root_files"][1]["path"], "COPYRIGHT.txt")
