@@ -1,0 +1,175 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_SBOM_PRIORITY_R007_V1",
+  "observed_date_utc": "2026-12-23",
+  "candidate_id": "sigstore-cosign",
+  "upstream": {
+    "repository": "https://github.com/sigstore/cosign",
+    "release_tag": "v3.1.7",
+    "commit_sha": "b885999ed48e497e2d8992e9bb89a3b69eedf687",
+    "go_mod_blob": "65bc9d3a3004bfb777225f63a56bb16ec275ed29"
+  },
+  "sbom": {
+    "asset": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "asset_digest": "sha256:3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "format": "SPDX-2.3",
+    "generator": "Anchore Syft 1.57.1",
+    "package_count": 259
+  },
+  "crosswalk": {
+    "direct_requirement_count": 60,
+    "matched_direct_requirement_package_count": 55,
+    "matching_rule": "exact module name or module-prefix relationship",
+    "direct_requirements_not_matched": [
+      "github.com/depcheck-test/depcheck-test",
+      "github.com/eclipse-keypoint/crypto11",
+      "github.com/go-piv/piv-go/v2",
+      "github.com/kelseyhightower/envconfig",
+      "github.com/manifoldco/promptui",
+      "github.com/miekg/pkcs11",
+      "github.com/stretchr/testify"
+    ]
+  },
+  "rights_triage": {
+    "license_declared_counts": {
+      "NOASSERTION": 258,
+      "BSD-3-Clause": 1
+    },
+    "download_location_noassertion": 259,
+    "license_ref_concluded_count": 16,
+    "mixed_concluded_count": 37,
+    "score_definition": {
+      "direct_requirement": 10,
+      "license_declared_noassertion": 4,
+      "license_ref_in_conclusion": 3,
+      "mixed_and_expression": 2,
+      "interpretation": "deterministic inspection order only; not a legal-risk score"
+    }
+  },
+  "priority_packages": [
+    {
+      "name": "github.com/cyberphone/json-canonicalization",
+      "version": "v0.0.0-20241213102144-19d51d7fe467",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-af99833f38f9849acc41e2ca1de50a3cb266e712713efa6f377bae4befb16482",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/cyberphone/json-canonicalization@v0.0.0-20241213102144-19d51d7fe467",
+      "triage_score": 19
+    },
+    {
+      "name": "github.com/google/go-github/v88",
+      "version": "v88.0.0",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "BSD-3-Clause AND LicenseRef-599d2ea023572aef0129ce460657be6a632d6533c41d9a3c358b4fb86be0b05c AND LicenseRef-d90552fb690177a30e98c9fd343f2f9eaa4ea7305558ac992b8da652812ac6b8 AND LicenseRef-e5ca5674485514ab2d40b1f390c0b408f1ddb17ec903a3a75e001a108756589c",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/google/go-github/v88@v88.0.0",
+      "triage_score": 19
+    },
+    {
+      "name": "github.com/open-policy-agent/opa",
+      "version": "v1.20.2",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause AND LicenseRef-d64678da511cc3c76e1b20cd7074c102a62de0685d486eba144e3ff7b3ee60f3",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/open-policy-agent/opa@v1.20.2",
+      "triage_score": 19
+    },
+    {
+      "name": "github.com/sigstore/rekor-tiles/v2",
+      "version": "v2.4.11",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-cd0f83aaa808006ab03665fbdcde7d3baf51168d3bfcb3f9f0239b3e307d1c31",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/sigstore/rekor-tiles/v2@v2.4.11",
+      "triage_score": 19
+    },
+    {
+      "name": "github.com/theupdateframework/go-tuf/v2",
+      "version": "v2.6.0",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-86ce5e2bb72f603a8849e085524022bdac6668df4f0baca507033610237365f3",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/theupdateframework/go-tuf/v2@v2.6.0",
+      "triage_score": 19
+    },
+    {
+      "name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "version": "v3.13.0",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-188cc0c81baf783982b041dd136af3067ff9b82abe8a1a743c771b5128ba4a07 AND LicenseRef-6b7630a5fd288f5edc6fb36c07d6c018c48c615b96d3b29a4e9a1af65ba0aad8 AND LicenseRef-9b53bf4648af7e25ccd8c3bd51f1ef560dd4bd1c4ba5d1cabb1fc5ff4c0e575d AND LicenseRef-a3b549bce836e34bdc382973881b21e6b90dcf3367ba16c8f7afb85fabae3bcd AND LicenseRef-b31968430cc286d4ec10daab8e0958614debbadc40d76969f0988bf0c141655e AND LicenseRef-cc25584fadcb937c6b6235c3f34b7b54be7f8e10c75e799d4a77136851d858d9",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/gitlab.com/gitlab-org/api/client-go/v3@v3.13.0",
+      "triage_score": 19
+    },
+    {
+      "name": "github.com/go-jose/go-jose/v4",
+      "version": "v4.1.9",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/go-jose/go-jose/v4@v4.1.9",
+      "triage_score": 16
+    },
+    {
+      "name": "github.com/go-openapi/runtime",
+      "version": "v0.33.6",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND MIT",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/go-openapi/runtime@v0.33.6",
+      "triage_score": 16
+    },
+    {
+      "name": "github.com/sigstore/rekor",
+      "version": "v1.6.6",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/github.com/sigstore/rekor@v1.6.6",
+      "triage_score": 16
+    },
+    {
+      "name": "k8s.io/apimachinery",
+      "version": "v0.36.2",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/k8s.io/apimachinery@v0.36.2",
+      "triage_score": 16
+    },
+    {
+      "name": "k8s.io/client-go",
+      "version": "v0.36.2",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause AND MIT",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/k8s.io/client-go@v0.36.2",
+      "triage_score": 16
+    },
+    {
+      "name": "k8s.io/utils",
+      "version": "v0.0.0-20260210185600-b8788abfbbc2",
+      "direct": true,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "purl": "pkg:golang/k8s.io/utils@v0.0.0-20260210185600-b8788abfbbc2",
+      "triage_score": 16
+    }
+  ],
+  "decision_status": "PENDING",
+  "proposed_mechanism": "LINK_SPEC",
+  "import_or_runtime_action": "NONE",
+  "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+  "next_gate": "Exact source and notice review for the first six priority packages, beginning with cyberphone/json-canonicalization and go-github/v88; no package import or execution."
+}
