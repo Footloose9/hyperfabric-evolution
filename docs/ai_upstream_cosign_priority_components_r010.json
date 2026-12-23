@@ -1,0 +1,169 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R010_V1",
+  "observed_date_utc": "2026-12-23",
+  "candidate_id": "sigstore-cosign",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R009_V1",
+    "priority_scope": "fifth and sixth packages in the deterministic R007 priority order"
+  },
+  "method": {
+    "boundary": "public upstream repository API source and metadata inspection only",
+    "source_review": "exact release ref/tag, commit, root license, root NOTICE/COPYRIGHT presence, README, CHANGELOG and go.mod blobs",
+    "excluded": [
+      "package installation",
+      "dependency resolution",
+      "compilation",
+      "execution",
+      "service startup",
+      "credential or key use",
+      "independent signature or trust-root verification"
+    ]
+  },
+  "packages": [
+    {
+      "name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "version": "v3.13.0",
+      "purl": "pkg:golang/gitlab.com/gitlab-org/api/client-go/v3@v3.13.0",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-188cc0c81baf783982b041dd136af3067ff9b82abe8a1a743c771b5128ba4a07 AND LicenseRef-6b7630a5fd288f5edc6fb36c07d6c018c48c615b96d3b29a4e9a1af65ba0aad8 AND LicenseRef-9b53bf4648af7e25ccd8c3bd51f1ef560dd4bd1c4ba5d1cabb1fc5ff4c0e575d AND LicenseRef-a3b549bce836e34bdc382973881b21e6b90dcf3367ba16c8f7afb85fabae3bcd AND LicenseRef-b31968430cc286d4ec10daab8e0958614debbadc40d76969f0988bf0c141655e AND LicenseRef-cc25584fadcb937c6b6235c3f34b7b54be7f8e10c75e799d4a77136851d858d9",
+        "download_location": "NOASSERTION",
+        "triage_score": 19
+      },
+      "upstream": {
+        "source_host": "gitlab.com",
+        "repository": "https://gitlab.com/gitlab-org/api/client-go",
+        "tag_ref": "v3.13.0",
+        "tag_protected": true,
+        "exact_commit_sha": "e1740dc4be2b9a568c05a669ac53c8eafd56376e",
+        "commit_date_utc": "2026-09-21T23:42:18Z",
+        "commit_message": "chore(release): 3.13.0 [skip ci]",
+        "ref_resolution": "GitLab tag API resolves v3.13.0 directly to the exact commit above",
+        "gitlab_commit_signature": {
+          "found": false,
+          "basis": "GitLab API returned 404 Signature Not Found for the exact commit"
+        },
+        "source_blobs": {
+          "LICENSE": {
+            "blob_id": "8dada3edaf50dbc082c9a125058f25def75e625a",
+            "content_sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+          },
+          "README.md": {
+            "blob_id": "98b09e022dcf403133eafc192b20ee1376f47612",
+            "content_sha256": "4b8a8c66608acb604c6a00e18adf897bb0c79eb46318f65f6865d005f796fbc4"
+          },
+          "go.mod": {
+            "blob_id": "ac767be9ea0a9ab0978a8dc7fd5ce16d214c2a2d",
+            "content_sha256": "05d4e7363dcbfad86347e32032ceb8116f2a559d1dce11d502b4edbd827af477"
+          },
+          "CHANGELOG.md": {
+            "blob_id": "4461e020c671dc6fbde895643c0d33c277034bd4",
+            "content_sha256": "f712315d2c8265a583072c6c07a093a4ab17e94599bd3474aefac034ea3ce6ff"
+          }
+        },
+        "root_notice": {
+          "observed": false,
+          "basis": "GitLab API returned 404 File Not Found for root NOTICE at v3.13.0"
+        },
+        "root_copyright": {
+          "observed": false,
+          "basis": "GitLab API returned 404 File Not Found for root COPYRIGHT at v3.13.0"
+        },
+        "root_license": "Apache-2.0",
+        "project_metadata": {
+          "license_key": "apache-2.0",
+          "license_name": "Apache License 2.0"
+        },
+        "module_metadata": {
+          "module": "gitlab.com/gitlab-org/api/client-go/v3",
+          "go": "1.26.0",
+          "direct_requirements": [
+            "github.com/google/go-querystring v1.2.0",
+            "github.com/hashicorp/go-cleanhttp v0.5.2",
+            "github.com/hashicorp/go-retryablehttp v0.7.8",
+            "github.com/stretchr/testify v1.12.1",
+            "go.uber.org/mock v0.6.0",
+            "golang.org/x/oauth2 v0.36.0",
+            "golang.org/x/time v0.15.0"
+          ],
+          "indirect_requirements": [
+            "github.com/google/go-cmp v0.7.0",
+            "go.yaml.in/yaml/v3 v3.0.5",
+            "golang.org/x/sys v0.47.0"
+          ]
+        },
+        "release_note": "The exact release metadata and CHANGELOG describe v3.13.0 as adding a StatusCode helper.",
+        "rights_observation": "The exact root LICENSE and GitLab project metadata identify Apache-2.0. No root NOTICE or COPYRIGHT file was observed. The six SPDX LicenseRef identifiers remain unresolved by this source review.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+        }
+      }
+    },
+    {
+      "name": "github.com/go-jose/go-jose/v4",
+      "version": "v4.1.9",
+      "purl": "pkg:golang/github.com/go-jose/go-jose/v4@v4.1.9",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION",
+        "triage_score": 16
+      },
+      "upstream": {
+        "source_host": "github.com",
+        "repository": "https://github.com/go-jose/go-jose",
+        "tag_ref": "refs/tags/v4.1.9",
+        "ref_object_type": "commit",
+        "exact_commit_sha": "3c8a86c0b60170109f319d96b05da1e77cc8dbb4",
+        "commit_date_utc": "2026-11-05T17:21:03Z",
+        "commit_message": "jwk: return ErrUnsupportedKeyType in more cases (#327)",
+        "ref_resolution": "tag ref resolves directly to the exact commit above",
+        "github_commit_verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature_type_reported": "PGP",
+          "independently_verified": false
+        },
+        "source_blobs": {
+          "LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "README.md": "2cc047988f15c664defd11c2c07d7e4b1b2e7a93",
+          "go.mod": "6beaf0c0612ccf918ff3fedfef629456d763547f"
+        },
+        "root_notice": {
+          "observed": false,
+          "basis": "exact v4.1.9 root contents had LICENSE, README.md and go.mod but no root NOTICE entry"
+        },
+        "root_copyright": {
+          "observed": false,
+          "basis": "no separate root COPYRIGHT file was present in the exact root listing"
+        },
+        "root_license": "Apache-2.0",
+        "module_metadata": {
+          "module": "github.com/go-jose/go-jose/v4",
+          "go": "1.24.0",
+          "direct_requirements": []
+        },
+        "rights_observation": "Root LICENSE and README identify Apache-2.0. The exact root tree has no NOTICE or separate COPYRIGHT file. The SPDX BSD-3-Clause conclusion is not resolved by this root-source review.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+        }
+      }
+    }
+  ],
+  "conclusion": {
+    "exact_source_provenance_recorded": true,
+    "source_rights_partially_observed": true,
+    "unresolved_license_refs_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "next_gate": "Review exact source, notice, COPYRIGHT and LicenseRef evidence for github.com/go-openapi/runtime v0.33.6 and github.com/sigstore/rekor v1.6.6; retain no-install/no-execution boundary."
+  }
+}
