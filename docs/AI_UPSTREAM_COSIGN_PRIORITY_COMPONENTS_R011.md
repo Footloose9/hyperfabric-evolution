@@ -20,7 +20,7 @@ The reviewed artifact is `cosign-linux-amd64_3.1.7_linux_amd64.sbom.json`, SHA-2
 
 | Package | SBOM priority | Declared | Concluded | Download location | Disposition |
 | --- | ---: | --- | --- | --- | --- |
-| `github.com/go-openapi/runtime` v0.33.6 | 7 | NOASSERTION | Apache-2.0 AND MIT | NOASSERTION | PENDING |
+| `github.com/go-openapi/runtime` v0.33.6 | 8 | NOASSERTION | Apache-2.0 AND MIT | NOASSERTION | PENDING |
 | `github.com/sigstore/rekor` v1.6.6 | 9 | NOASSERTION | Apache-2.0 AND BSD-3-Clause | NOASSERTION | PENDING |
 
 ## Exact release evidence
