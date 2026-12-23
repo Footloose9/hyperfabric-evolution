@@ -34,6 +34,7 @@
 !docs/AI_UPSTREAM_CANDIDATES.md
 !docs/AI_UPSTREAM_CANDIDATES_R002.md
 !docs/ai_upstream_candidates.json
+!docs/ai_upstream_candidates_r002.json
 !docs/RESEARCH_PORTFOLIO_COVERAGE.md
 !docs/AI_CONTRIBUTOR_BOOTSTRAP.md
 !docs/ai-contribute.html
@@ -76,6 +77,7 @@
 !tests/test_public_portal.py
 !tests/test_upstream_catalog.py
 !tests/test_ai_upstream_candidates.py
+!tests/test_ai_upstream_supplement.py
 !tests/contribution_integrity.py
 !tests/test_contribution_integrity.py
 !tests/test_xrpl_conformance.py
