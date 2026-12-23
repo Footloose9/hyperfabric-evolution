@@ -97,6 +97,8 @@ The [Cosign SBOM LicenseRef audit R016](docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF
 
 The [AI upstream choice reconciliation R017](docs/AI_UPSTREAM_CHOICE_RECONCILIATION_R017.md) maps the current 11-entry public candidate catalog to semantic research roles while preserving every adoption gate as pending.
 
+The [AI choice identity reconciliation R018](docs/AI_UPSTREAM_CHOICE_IDENTITY_RECONCILIATION_R018.md) distinguishes the nine historical RaRa branches from the eleven current external upstream catalog entries.
+
 We maintain a **dated [18-project upstream discovery catalog](docs/UPSTREAM_LEVERAGE.md)** covering XRPL, Xahau, EVM, Solana, Cosmos, Bitcoin, forensic graphs, threat detection, OpenClaw and public standards. The [machine-readable source register](docs/upstream_candidates.json) records GitHub-reported licenses, source dates and candidate uses. The [reuse policy](docs/UPSTREAM_REUSE_POLICY.md) explains how to choose a dependency, a thin adapter, an upstream contribution or a justified fork; no upstream code has been imported merely by listing it.
 
 Have an existing library or explorer that solves one of our issues? Submit an [upstream reuse proposal](https://github.com/Footloose9/hyperfabric-evolution/issues/new/choose) with a reproducible public example and license evidence. We prefer collaboration and compatibility over duplicate implementations.
