@@ -156,3 +156,94 @@ A complete redistribution audit is **not established for any candidate**. The re
 
 **R003 disposition:** the rights gate is complete as a decision and remains negative for code reuse. The appropriate action is to merge only the amended documentation record, keep every candidate in **LINK/SPEC ONLY** or **HOLD** status, and close the stale predecessor PR #161 as superseded. No candidate is adopted, and no license metadata is treated as permission to redistribute.
 
+
+
+---
+
+## R004 exact-revision upstream security catalog
+
+**Issue:** [#39](https://github.com/Footloose9/hyperfabric-evolution/issues/39)
+
+**Evidence cutoff:** 2026-12-22 (America/New_York)
+
+**Scope:** public-source research only; no dependency, vendoring, installation, signing, wallet, deployment, or scheduler change
+
+**Classification:** `RESEARCH_DOC_ONLY`
+
+This addendum records public upstream capabilities that may inform Hyperfabric's shared
+technical contracts, deterministic execution, and cryptographic-security research. It is
+an evidence index, not an approval to import code or adopt an external runtime.
+
+Each entry is pinned to an exact public commit. Repository identity, the observed root
+license file, and the public README at that commit were inspected through GitHub. A root
+license observation is not a complete component-license or dependency review. Therefore
+all code reuse remains **HOLD** unless a later review resolves the full rights and
+maintenance gate.
+
+### Pinned observations
+
+| Candidate | Exact public revision | Observable role relevant to Hyperfabric | Rights evidence at that revision | Current disposition |
+| --- | --- | --- | --- | --- |
+| [C2SP Wycheproof](https://github.com/C2SP/wycheproof/tree/cb2308fa39a7451e03405ef4796d62dc9924d82d) | `cb2308fa39a7451e03405ef4796d62dc9924d82d` | Community-maintained JSON cryptographic test vectors for exercising valid and invalid inputs against a library API. | [LICENSE](https://github.com/C2SP/wycheproof/blob/cb2308fa39a7451e03405ef4796d62dc9924d82d/LICENSE), blob `7a4a3ea2424c09fbe48d455aed1eaa94d9124835`; Apache-2.0 text observed. | **PREFER LINK/REFERENCE.** No vectors copied here. |
+| [Sigstore Cosign](https://github.com/sigstore/cosign/tree/f3f035b91096657a55e06b250a0c60218b92c76d) | `f3f035b91096657a55e06b250a0c60218b92c76d` | Artifact signing and verification concepts for OCI and related artifacts; useful for comparing identity, signature, and provenance contracts. | [LICENSE](https://github.com/sigstore/cosign/blob/f3f035b91096657a55e06b250a0c60218b92c76d/LICENSE), blob `261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64`; Apache-2.0 text observed. Root `NOTICE` was not found. | **HOLD FOR CODE.** Reference semantics only until component/dependency obligations and the trust boundary are reviewed. |
+| [python-tuf](https://github.com/theupdateframework/python-tuf/tree/ce26d244cc94e419ab758740064227daa7a918fb) | `ce26d244cc94e419ab758740064227daa7a918fb` | TUF metadata and secure-update framework; relevant to deterministic retrieval, freshness, threshold authorization, and rollback resistance. | [LICENSE](https://github.com/theupdateframework/python-tuf/blob/ce26d244cc94e419ab758740064227daa7a918fb/LICENSE), blob `91e18a62b67551a4d427e2eaee0d33dcab94e141`; Apache-2.0 text observed. Root `NOTICE` was not found. | **PREFER SPECIFICATION LINK.** No update client, key, or network path is introduced. |
+| [in-toto](https://github.com/in-toto/in-toto/tree/e352b43ad7cb8915d84c36d791aa61346152a0a3) | `e352b43ad7cb8915d84c36d791aa61346152a0a3` | Layout, functionary, link-metadata, and verification concepts for supply-chain evidence. | [LICENSE](https://github.com/in-toto/in-toto/blob/e352b43ad7cb8915d84c36d791aa61346152a0a3/LICENSE), blob `963ee949e8e1083f7f12e685160267cae23a5ffa`; Apache-2.0 grant observed. Root `NOTICE` was not found. | **PREFER SPECIFICATION LINK.** No attestation signer is created. |
+| [OpenSSF Scorecard](https://github.com/ossf/scorecard/tree/c138c5e688a98b67da39a3bbd54c3289513d4f95) | `c138c5e688a98b67da39a3bbd54c3289513d4f95` | Repository-security posture checks and observable risk signals; useful as an external evidence source, not as a correctness proof. | [LICENSE](https://github.com/ossf/scorecard/blob/c138c5e688a98b67da39a3bbd54c3289513d4f95/LICENSE), blob `18f7f43fde86f7ef648559da1e3b2ba46c167f90`; Apache-2.0 text observed. Root `NOTICE` was not found. | **PREFER EXTERNAL OBSERVATION.** A score cannot establish authority, cryptographic currentness, or runtime safety. |
+| [OSV-Scanner](https://github.com/google/osv-scanner/tree/1ee9155198d8701459969e99cf07c9520a7f2111) | `1ee9155198d8701459969e99cf07c9520a7f2111` | Dependency-to-vulnerability matching through OSV data and scanner interfaces. | [LICENSE](https://github.com/google/osv-scanner/blob/1ee9155198d8701459969e99cf07c9520a7f2111/LICENSE), blob `d645695673349e3947e8e5ae42332d0ac3164cd7`; Apache-2.0 text observed. Root `NOTICE` was not found. | **PREFER REPORT/LINK.** No scanner installation or automatic vulnerability assertion is authorized. |
+| [Gitleaks](https://github.com/gitleaks/gitleaks/tree/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c) | `5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c` | Secret-pattern scanning for repository material. | [LICENSE](https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/LICENSE), blob `3c270b36c539ca8fbc4cc1017d3cbb7be1e44bbc`; MIT text observed. Root `NOTICE` was not found. | **HOLD.** The pinned README states the project is feature-complete and future work is security patches; maintenance needs review. |
+| [Syft](https://github.com/anchore/syft/tree/ce24ad3ac1e0b91f355d244b00e66d25d6b2c866) | `ce24ad3ac1e0b91f355d244b00e66d25d6b2c866` | SBOM generation from images, filesystems, and archives; relevant to reproducible dependency evidence. | [LICENSE](https://github.com/anchore/syft/blob/ce24ad3ac1e0b91f355d244b00e66d25d6b2c866/LICENSE), blob `261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64`; Apache-2.0 text observed. Root `NOTICE` was not found. | **HOLD FOR CODE.** Component and ecosystem license aggregation requires separate review. |
+| [SLSA GitHub Generator](https://github.com/slsa-framework/slsa-github-generator/tree/0e6b7f6378de8afbc8b31f7f6f820efc6d186552) | `0e6b7f6378de8afbc8b31f7f6f820efc6d186552` | Historical GitHub provenance-generation workflow; useful for provenance shapes and migration boundaries. | [LICENSE](https://github.com/slsa-framework/slsa-github-generator/blob/0e6b7f6378de8afbc8b31f7f6f820efc6d186552/LICENSE), blob `261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64`; Apache-2.0 text observed. Root `NOTICE` was not found. | **HOLD / DO NOT ADOPT.** The pinned README states the project is archived and recommends newer GitHub paths. |
+| [libsodium](https://github.com/jedisct1/libsodium/tree/0057d1cf87ef9249f609819e87d721abf12a438a) | `0057d1cf87ef9249f609819e87d721abf12a438a` | Cryptographic primitive library, recorded as a comparison point for narrowly scoped primitive contracts. | [LICENSE](https://github.com/jedisct1/libsodium/blob/0057d1cf87ef9249f609819e87d721abf12a438a/LICENSE), blob `95c22fbadfa457cd7898ebe96aaa05147589b655`; ISC text observed. | **REFERENCE ONLY.** No primitive is imported or connected to a signing path. |
+| [libsecp256k1](https://github.com/bitcoin-core/secp256k1/tree/813a75ea98aa5fde3956951114bdab0000e7d66d) | `813a75ea98aa5fde3956951114bdab0000e7d66d` | Secp256k1 ECDSA and optional Schnorr library; its README warns that non-Bitcoin usage needs separate fit and interface review. | [COPYING](https://github.com/bitcoin-core/secp256k1/blob/813a75ea98aa5fde3956951114bdab0000e7d66d/COPYING), blob `4522a5990e2823f2be0db7efcbc4fca139c08025`; MIT grant observed. | **REFERENCE ONLY / HOLD FOR CODE.** Shared curves do not establish shared network or application semantics. |
+
+### Evidence interpretation
+
+These observations establish potentially useful public contracts or evidence shapes:
+
+- valid and invalid cryptographic vectors can be deterministic test inputs;
+- signatures, attestations, update metadata, and SBOMs are different evidence classes;
+- repository posture and vulnerability scans are observations, not authority;
+- an archived provenance generator is not equivalent to its recommended successor;
+- shared cryptographic primitives do not establish shared network or application semantics.
+
+They do **not** establish that any upstream is safe for Hyperfabric's workload, that any
+artifact or signer is genuine, that a root license covers every transitive component, or
+that a passing score/scan certifies deterministic execution.
+
+### Fabricated-only negative controls
+
+Any later executable qualification must use fabricated or independently licensed fixtures
+and preserve these controls as failures or indeterminate results:
+
+| Control | Expected result |
+| --- | --- |
+| Digest differs from the recorded subject | Reject; never silently substitute the artifact. |
+| Signature is valid for a different subject | Reject subject binding. |
+| Required provenance is absent | Indeterminate/reject; do not infer build origin. |
+| Signer identity is absent, ambiguous, or outside the allow-list | Reject authorization; do not infer identity from a name. |
+| Update metadata is stale, expired, rolled back, or below threshold | Reject freshness/authorization. |
+| Network, chain, or domain binding is wrong or missing | Reject semantic equivalence. |
+| Malformed key, signature, vector, or metadata field | Reject deterministically without weaker fallback. |
+| A benign alternative explains an anomaly signal | Preserve as unresolved; do not label a person or system malicious. |
+
+These are test-design requirements only. This addendum does not create keys, contact an
+external signer, query a wallet, submit a transaction, or invoke a background service.
+
+### Qualification checklist before any reuse
+
+1. Re-fetch the exact tag or commit and record the artifact SHA.
+2. Inspect root and per-directory licenses, NOTICE files, copyright notices, and transitive
+   dependency obligations.
+3. Compare the proposed interface with Hyperfabric's public-only data model and authority
+   boundary; reject ambiguous identity or network joins.
+4. Define deterministic positive, negative, missing-source, wrong-domain, and benign-
+   alternative fixtures before implementation.
+5. Bound network access, data volume, rate limits, CPU/RAM/disk cost, and failure behavior.
+6. Review advisories, release/provenance model, maintainer status, and update path.
+7. Prefer an upstream issue or thin interoperable contract over a fork or vendored copy.
+8. Record the owner, review interval, rollback path, and exact consumers.
+9. Keep `HOLD` when any gate is unresolved; do not convert uncertainty into approval.
+
+**R004 disposition:** durable public-source catalog appended; no dependency, code, vector,
+key, signer, wallet, or runtime adoption. The next qualified action should be selected
+from a demonstrated Hyperfabric requirement and remain a separate, small reviewable change.
