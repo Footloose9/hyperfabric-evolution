@@ -1,0 +1,104 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R013_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R013",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R012_V1",
+    "main_commit": "60bc097422965faea68d2231a8795f18452d868a",
+    "source_document": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md"
+  },
+  "purpose": "Exact public source, commit, root-rights and SBOM crosswalk review for the final named component in the Cosign v3.1.7 SPDX priority list.",
+  "scope_boundary": {
+    "sbom_file": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "sbom_sha256": "3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "sbom_format": "SPDX-2.3",
+    "sbom_generator": "Syft 1.57.1",
+    "source_review_method": "GitHub REST metadata and exact commit file reads; no upstream source was copied, installed, built or executed."
+  },
+  "packages": [
+    {
+      "name": "k8s.io/utils",
+      "version": "v0.0.0-20260210185600-b8788abfbbc2",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION",
+        "priority_rank": 12,
+        "triage_score": 16
+      },
+      "upstream": {
+        "repository": "kubernetes/utils",
+        "repository_url": "https://github.com/kubernetes/utils",
+        "source_reference": "commit-derived Go pseudo-version ending in b8788abfbbc2",
+        "tag_ref": null,
+        "tag_type": "none",
+        "exact_commit_sha": "b8788abfbbc27cab6c8732274b5c2ae213868854",
+        "commit_date_utc": "2026-02-10T18:56:00Z",
+        "commit_author": "Kubernetes Prow Robot <20407524+k8s-ci-robot@users.noreply.github.com>",
+        "commit_message": "Merge pull request #343 from dims/add-dump-package — Add dump package from k8s.io/apimachinery",
+        "github_commit_verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-02-10T18:56:01Z"
+        },
+        "root_license_metadata": "Apache-2.0",
+        "root_notice": {
+          "observed": false,
+          "path": "NOTICE"
+        },
+        "root_copyright": {
+          "observed": false,
+          "paths": [
+            "COPYRIGHT",
+            "COPYRIGHT.txt"
+          ]
+        },
+        "root_files": [
+          {
+            "path": "LICENSE",
+            "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+            "observed": "Apache License 2.0"
+          },
+          {
+            "path": "README.md",
+            "blob_sha": "bbd64b01aca3cd62a3d982b029b61415863e8cfd",
+            "observed": "repository documentation"
+          },
+          {
+            "path": "go.mod",
+            "blob_sha": "29ee77db92bd3daeb15c801c80bd370b11c815d2",
+            "observed": "module k8s.io/utils; go 1.23; indirect github.com/go-logr/logr v1.2.0"
+          },
+          {
+            "path": "go.sum",
+            "blob_sha": "6b8e4dbd38dc9839642ddc40338396d86540b17d",
+            "observed": "module checksum file"
+          }
+        ],
+        "rights_assessment": "The exact commit tree exposes an Apache-2.0 root LICENSE and no root NOTICE or separate COPYRIGHT file in the reviewed listing. The SBOM's BSD-3-Clause conclusion was not mapped to a specific root artifact in this gate; it remains unresolved and may reflect a transitive or embedded component.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+          "reason": "Exact commit provenance and root license are recorded, but package-level NOASSERTION, the BSD-3-Clause conclusion, complete dependency closure and all adoption gates remain unresolved."
+        }
+      }
+    }
+  ],
+  "conclusion": {
+    "exact_source_provenance_recorded": true,
+    "source_rights_partially_observed": true,
+    "unresolved_license_refs_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "next_gate": "Reconcile the complete twelve-item Cosign priority list against remaining LicenseRefs, direct/transitive rights, security, compatibility, resource and production gates before any candidate adoption decision."
+  },
+  "evidence_urls": [
+    "https://api.github.com/repos/kubernetes/utils/commits/b8788abfbbc2",
+    "https://api.github.com/repos/kubernetes/utils/contents?ref=b8788abfbbc2",
+    "https://api.github.com/repos/kubernetes/utils"
+  ]
+}
