@@ -1,0 +1,85 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_RELEASE_METADATA_R005_V1",
+  "observed_date_utc": "2026-12-23",
+  "candidate_id": "sigstore-cosign",
+  "upstream_release": {
+    "repository": "https://github.com/sigstore/cosign",
+    "tag": "v3.1.7",
+    "commit_sha": "b885999ed48e497e2d8992e9bb89a3b69eedf687",
+    "release_url": "https://github.com/sigstore/cosign/releases/tag/v3.1.7"
+  },
+  "predecessor": {
+    "path": "docs/AI_UPSTREAM_COSIGN_RELEASE_R004.md",
+    "blob": "1c18157f16689856483a4cfba8f17e8b13e215b9",
+    "status": "PENDING"
+  },
+  "acquisition_boundary": {
+    "mode": "TEXT_ONLY_PUBLIC_RELEASE_ASSETS",
+    "read_to_memory": true,
+    "persisted_upstream_assets": false,
+    "binary_download": false,
+    "installation": false,
+    "execution": false,
+    "dependency_resolution": false,
+    "runtime_adoption": false
+  },
+  "checksum_manifest": {
+    "asset": "cosign_checksums.txt",
+    "asset_digest": "sha256:a993a0ba9c9b2a0dbf20eef97d5a1cd29b969e606c9ba6488ba568025b553a61",
+    "non_empty_record_count": 40,
+    "selected_record": "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  cosign-linux-amd64",
+    "matches_release_api_digest": true
+  },
+  "sigstore_bundle": {
+    "asset": "cosign-linux-amd64.sigstore.json",
+    "asset_digest": "sha256:4780d395b5365d9ce41aab3ffea7d6047ff6d6ff965c8cf5d986076685b3ad44",
+    "media_type": "application/vnd.dev.sigstore.bundle.v0.3+json",
+    "rekor_entry_count": 1,
+    "rekor_log_index": "4451160161",
+    "entry_kind": "hashedrekord",
+    "entry_version": "0.0.1",
+    "decoded_canonicalized_body_digest": "sha256:51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe",
+    "digest_matches_release_and_checksum": true,
+    "inclusion_proof_present": true,
+    "checkpoint_present": true,
+    "inclusion_promise_present": true,
+    "message_signature_present": true,
+    "independent_cryptographic_verification": false
+  },
+  "release_key": {
+    "asset": "release-cosign.pub",
+    "asset_digest": "sha256:f4cea466e5e887a45da5031757fa1d32655d83420639dc1758749b744179f126",
+    "pem_public_key_block_observed": true,
+    "used_for_verification": false
+  },
+  "sbom": {
+    "asset": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "asset_digest": "sha256:3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "format": "SPDX-2.3",
+    "document_name": "cosign-linux-amd64",
+    "creator_organization": "Anchore, Inc",
+    "generating_tool": "syft-1.57.1",
+    "created_at_utc": "2026-12-17T17:13:27Z",
+    "package_count": 259,
+    "license_declared_counts": {
+      "NOASSERTION": 258,
+      "BSD-3-Clause": 1
+    },
+    "license_concluded_representative_counts": {
+      "Apache-2.0": 115,
+      "MIT": 62,
+      "BSD-3-Clause": 26,
+      "MPL-2.0": 10,
+      "mixed_or_license_ref_remaining": 46
+    },
+    "download_location_counts": {
+      "NOASSERTION": 259
+    },
+    "rights_clearance": false
+  },
+  "decision_status": "PENDING",
+  "proposed_mechanism": "LINK_SPEC",
+  "import_or_runtime_action": "NONE",
+  "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+  "next_gate": "Pinned component/transitive-rights matrix derived from the 259-package SBOM and exact Go module graph; no install or execution."
+}
