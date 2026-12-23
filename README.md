@@ -89,6 +89,8 @@ The [R012 review](docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md) records e
 
 The [R013 review](docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R013.md) records exact commit, root-license and SBOM crosswalk evidence for `k8s.io/utils v0.0.0-20260210185600-b8788abfbbc2` while preserving unresolved transitive rights and pending-adoption status.
 
+The [Cosign priority reconciliation R014](docs/AI_UPSTREAM_COSIGN_PRIORITY_RECONCILIATION_R014.md) consolidates the twelve source-pinned priority packages and preserves the remaining adoption gates as unresolved.
+
 We maintain a **dated [18-project upstream discovery catalog](docs/UPSTREAM_LEVERAGE.md)** covering XRPL, Xahau, EVM, Solana, Cosmos, Bitcoin, forensic graphs, threat detection, OpenClaw and public standards. The [machine-readable source register](docs/upstream_candidates.json) records GitHub-reported licenses, source dates and candidate uses. The [reuse policy](docs/UPSTREAM_REUSE_POLICY.md) explains how to choose a dependency, a thin adapter, an upstream contribution or a justified fork; no upstream code has been imported merely by listing it.
 
 Have an existing library or explorer that solves one of our issues? Submit an [upstream reuse proposal](https://github.com/Footloose9/hyperfabric-evolution/issues/new/choose) with a reproducible public example and license evidence. We prefer collaboration and compatibility over duplicate implementations.

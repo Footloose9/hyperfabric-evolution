@@ -137,3 +137,6 @@
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R013.md
 !docs/ai_upstream_cosign_priority_components_r013.json
 !tests/test_ai_upstream_cosign_priority_components_r013.py
+!docs/AI_UPSTREAM_COSIGN_PRIORITY_RECONCILIATION_R014.md
+!docs/ai_upstream_cosign_priority_reconciliation_r014.json
+!tests/test_ai_upstream_cosign_priority_reconciliation_r014.py

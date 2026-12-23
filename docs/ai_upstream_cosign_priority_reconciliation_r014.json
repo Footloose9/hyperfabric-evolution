@@ -1,0 +1,571 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_RECONCILIATION_R014_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R014",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_SBOM_PRIORITY_R007_V1",
+    "main_commit": "dfa92b740e07194d3b28f9e4e9b74bc19d8469de",
+    "source_document": "docs/AI_UPSTREAM_COSIGN_SBOM_PRIORITY_R007.md"
+  },
+  "purpose": "Reconcile the complete twelve-package Cosign v3.1.7 SPDX priority list with the exact source/root-rights records completed in R006 and R008-R013.",
+  "source_register": {
+    "sbom_file": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "sbom_sha256": "3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "sbom_format": "SPDX-2.3",
+    "sbom_generator": "Syft 1.57.1",
+    "priority_source": "docs/ai_upstream_cosign_sbom_priority_r007.json"
+  },
+  "packages": [
+    {
+      "priority_rank": 1,
+      "name": "github.com/cyberphone/json-canonicalization",
+      "version": "v0.0.0-20241213102144-19d51d7fe467",
+      "triage_score": 19,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-af99833f38f9849acc41e2ca1de50a3cb266e712713efa6f377bae4befb16482",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R008",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R008.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r008.json"
+      },
+      "source": {
+        "repository": "https://github.com/cyberphone/json-canonicalization",
+        "exact_commit_sha": "19d51d7fe467d4706a3ff08adf8a748f29fc21e0",
+        "tag_ref": null,
+        "tag_kind": null,
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 2,
+      "name": "github.com/google/go-github/v88",
+      "version": "v88.0.0",
+      "triage_score": 19,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "BSD-3-Clause AND LicenseRef-599d2ea023572aef0129ce460657be6a632d6533c41d9a3c358b4fb86be0b05c AND LicenseRef-d90552fb690177a30e98c9fd343f2f9eaa4ea7305558ac992b8da652812ac6b8 AND LicenseRef-e5ca5674485514ab2d40b1f390c0b408f1ddb17ec903a3a75e001a108756589c",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R008",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R008.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r008.json"
+      },
+      "source": {
+        "repository": "https://github.com/google/go-github",
+        "exact_commit_sha": "0766356912a34cc51a71f81b108c9e53bd9404d4",
+        "tag_ref": "refs/tags/v88.0.0",
+        "tag_kind": "commit",
+        "root_license": "BSD-3-Clause",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature_type_reported": "PGP",
+          "independently_verified": false
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 3,
+      "name": "github.com/open-policy-agent/opa",
+      "version": "v1.20.2",
+      "triage_score": 19,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause AND LicenseRef-d64678da511cc3c76e1b20cd7074c102a62de0685d486eba144e3ff7b3ee60f3",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R009",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R009.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r009.json"
+      },
+      "source": {
+        "repository": "https://github.com/open-policy-agent/opa",
+        "exact_commit_sha": "b2c26708e9d55645d7f837db495031f7e4152594",
+        "tag_ref": "refs/tags/v1.20.2",
+        "tag_kind": "commit",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 4,
+      "name": "github.com/sigstore/rekor-tiles/v2",
+      "version": "v2.4.11",
+      "triage_score": 19,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-cd0f83aaa808006ab03665fbdcde7d3baf51168d3bfcb3f9f0239b3e307d1c31",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R009",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R009.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r009.json"
+      },
+      "source": {
+        "repository": "https://github.com/sigstore/rekor-tiles",
+        "exact_commit_sha": "cd757451195c1c9b67fc716e6e71905ceb939145",
+        "tag_ref": "refs/tags/v2.4.11",
+        "tag_kind": "tag",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature_type_reported": "PGP",
+          "independently_verified": false
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 5,
+      "name": "github.com/theupdateframework/go-tuf/v2",
+      "version": "v2.6.0",
+      "triage_score": 19,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-86ce5e2bb72f603a8849e085524022bdac6668df4f0baca507033610237365f3",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R006",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_CORE_COMPONENTS_R006.md",
+        "json": "docs/ai_upstream_cosign_core_components_r006.json"
+      },
+      "source": {
+        "repository": "theupdateframework/go-tuf",
+        "exact_commit_sha": "04f3122f8e27b8a2f73c521c6f3ae2282a7c043a",
+        "tag_ref": "refs/tags/v2.6.0",
+        "tag_kind": "LIGHTWEIGHT_COMMIT_REF",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": true,
+        "verification": "NOT_AVAILABLE_FOR_LIGHTWEIGHT_TAG_REF",
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_MATRIX"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 6,
+      "name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "version": "v3.13.0",
+      "triage_score": 19,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-188cc0c81baf783982b041dd136af3067ff9b82abe8a1a743c771b5128ba4a07 AND LicenseRef-6b7630a5fd288f5edc6fb36c07d6c018c48c615b96d3b29a4e9a1af65ba0aad8 AND LicenseRef-9b53bf4648af7e25ccd8c3bd51f1ef560dd4bd1c4ba5d1cabb1fc5ff4c0e575d AND LicenseRef-a3b549bce836e34bdc382973881b21e6b90dcf3367ba16c8f7afb85fabae3bcd AND LicenseRef-b31968430cc286d4ec10daab8e0958614debbadc40d76969f0988bf0c141655e AND LicenseRef-cc25584fadcb937c6b6235c3f34b7b54be7f8e10c75e799d4a77136851d858d9",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R010",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R010.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r010.json"
+      },
+      "source": {
+        "repository": "https://gitlab.com/gitlab-org/api/client-go",
+        "exact_commit_sha": "e1740dc4be2b9a568c05a669ac53c8eafd56376e",
+        "tag_ref": "v3.13.0",
+        "tag_kind": null,
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": null,
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 7,
+      "name": "github.com/go-jose/go-jose/v4",
+      "version": "v4.1.9",
+      "triage_score": 16,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R010",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R010.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r010.json"
+      },
+      "source": {
+        "repository": "https://github.com/go-jose/go-jose",
+        "exact_commit_sha": "3c8a86c0b60170109f319d96b05da1e77cc8dbb4",
+        "tag_ref": "refs/tags/v4.1.9",
+        "tag_kind": "commit",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature_type_reported": "PGP",
+          "independently_verified": false
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 8,
+      "name": "github.com/go-openapi/runtime",
+      "version": "v0.33.6",
+      "triage_score": 16,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND MIT",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R011",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r011.json"
+      },
+      "source": {
+        "repository": "go-openapi/runtime",
+        "exact_commit_sha": "750da6d608447c63cd085133db4cf6cddc307472",
+        "tag_ref": "refs/tags/v0.33.6",
+        "tag_kind": "annotated",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-12-07T08:16:35Z"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 9,
+      "name": "github.com/sigstore/rekor",
+      "version": "v1.6.6",
+      "triage_score": 16,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R011",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r011.json"
+      },
+      "source": {
+        "repository": "sigstore/rekor",
+        "exact_commit_sha": "441aff9a872df6204ebf5fa905ee440bad0fcfee",
+        "tag_ref": "refs/tags/v1.6.6",
+        "tag_kind": "annotated",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-12-14T16:35:01Z"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 10,
+      "name": "k8s.io/apimachinery",
+      "version": "v0.36.2",
+      "triage_score": 16,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R012",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r012.json"
+      },
+      "source": {
+        "repository": "kubernetes/apimachinery",
+        "exact_commit_sha": "ae3f98eb01e4bebb7d90db742081949c5c4b1ef7",
+        "tag_ref": "refs/tags/v0.36.2",
+        "tag_kind": "annotated",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 11,
+      "name": "k8s.io/client-go",
+      "version": "v0.36.2",
+      "triage_score": 16,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause AND MIT",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R012",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r012.json"
+      },
+      "source": {
+        "repository": "kubernetes/client-go",
+        "exact_commit_sha": "877f5359348b5df85619f2aa379abc5bd74bca2d",
+        "tag_ref": "refs/tags/v0.36.2",
+        "tag_kind": "annotated",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    },
+    {
+      "priority_rank": 12,
+      "name": "k8s.io/utils",
+      "version": "v0.0.0-20260210185600-b8788abfbbc2",
+      "triage_score": 16,
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION"
+      },
+      "evidence_record": {
+        "review_id": "R013",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R013.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r013.json"
+      },
+      "source": {
+        "repository": "kubernetes/utils",
+        "exact_commit_sha": "b8788abfbbc27cab6c8732274b5c2ae213868854",
+        "tag_ref": null,
+        "tag_kind": "none",
+        "root_license": "Apache-2.0",
+        "root_notice_observed": false,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-02-10T18:56:01Z"
+        },
+        "evidence_level": "EXACT_COMMIT_AND_ROOT_FILE_REVIEW"
+      },
+      "qualification": {
+        "source_provenance_recorded": true,
+        "root_rights_observed": true,
+        "license_refs_cleared": false,
+        "package_rights_cleared": false,
+        "transitive_rights_cleared": false,
+        "security_cleared": false,
+        "compatibility_cleared": false,
+        "resource_cleared": false,
+        "decision_status": "PENDING",
+        "proposed_mechanism": "LINK_SPEC",
+        "import_or_runtime_action": "NONE",
+        "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+      }
+    }
+  ],
+  "reconciliation": {
+    "priority_count": 12,
+    "exact_source_records": 12,
+    "root_license_records": 12,
+    "pending_count": 12,
+    "unresolved_license_refs_cleared": false,
+    "package_rights_cleared": false,
+    "transitive_rights_cleared": false,
+    "security_cleared": false,
+    "compatibility_cleared": false,
+    "resource_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "proposed_mechanism": "LINK_SPEC",
+    "import_or_runtime_action": "NONE",
+    "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+  },
+  "decision": "The complete priority list is provenance-indexed but not adoption-cleared. Preserve all records, keep the Cosign candidate pending, and perform targeted LicenseRef/transitive-rights and non-rights gate work before any installation, integration or runtime decision.",
+  "next_gate": "Create a targeted unresolved-rights crosswalk for the remaining SPDX LicenseRefs and direct/transitive closures, then separately qualify security, compatibility, resource and production constraints. Do not install or execute Cosign solely because the source review is complete."
+}
