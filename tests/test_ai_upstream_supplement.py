@@ -63,7 +63,7 @@ def pending_record_is_closed(item):
     if not item["synthetic_negative_control"].endswith("NOT EXECUTED."):
         return False
     if (
-        item["proposed_mechanism"] not in MECHANISMS
+        item["proposed_mechanism"] != "LINK_SPEC"
         or item["import_or_runtime_action"] != "NONE"
         or item["decision_status"] != "PENDING"
         or item["decision_date_utc"] is not None
