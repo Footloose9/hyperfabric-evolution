@@ -1,0 +1,154 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_RELEASE_RIGHTS_R004_V1",
+  "observed_date_utc": "2026-12-23",
+  "candidate_id": "sigstore-cosign",
+  "candidate_name": "Sigstore Cosign",
+  "source_catalog": {
+    "path": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+    "blob": "6e38bc641953971e8edbd0d33d6700675ef9f825",
+    "review_commit": "0db4ab1dc6efd58a70522c22abafffce06b05d57",
+    "prior_status": "PENDING",
+    "prior_mechanism": "LINK_SPEC"
+  },
+  "review": {
+    "document_path": "docs/AI_UPSTREAM_COSIGN_RELEASE_R004.md",
+    "hyperfabric_base_commit": "4f56aa1add28f795e9aadd803ae7509c7c1f299d",
+    "evidence_class": "VERIFIED_PUBLIC_GITHUB_METADATA_AND_SOURCE_OBSERVATION",
+    "boundary": [
+      "public GitHub metadata and exact-tag source files only",
+      "no binary or package download",
+      "no installation",
+      "no execution",
+      "no dependency resolution",
+      "no runtime adoption"
+    ]
+  },
+  "release": {
+    "repository_url": "https://github.com/sigstore/cosign",
+    "tag": "v3.1.7",
+    "release_url": "https://github.com/sigstore/cosign/releases/tag/v3.1.7",
+    "api_release_url": "https://api.github.com/repos/sigstore/cosign/releases/486746755",
+    "release_id": 486746755,
+    "immutable": true,
+    "published_at_utc": "2026-12-17T18:32:50Z",
+    "tag_object_sha": "f45ba0e796bc66c5674e7195a099ec9cde2dae3a",
+    "commit_sha": "b885999ed48e497e2d8992e9bb89a3b69eedf687",
+    "tag_verification": {
+      "github_reported_verified": true,
+      "github_reported_reason": "valid",
+      "independent_reverification": false
+    },
+    "release_asset_count": 83,
+    "release_focus": "ECDSA P-384 support and related Sigstore/Rekor verification changes",
+    "assets": [
+      {
+        "name": "cosign-linux-amd64",
+        "size": 147611357,
+        "digest": "sha256:51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe",
+        "api_asset_id": 896918533
+      },
+      {
+        "name": "cosign-linux-amd64.sigstore.json",
+        "size": 6228,
+        "digest": "sha256:4780d395b5365d9ce41aab3ffea7d6047ff6d6ff965c8cf5d986076685b3ad44",
+        "api_asset_id": 896929817
+      },
+      {
+        "name": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+        "size": 442898,
+        "digest": "sha256:3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+        "api_asset_id": 896928433
+      },
+      {
+        "name": "cosign_checksums.txt",
+        "size": 3908,
+        "digest": "sha256:a993a0ba9c9b2a0dbf20eef97d5a1cd29b969e606c9ba6488ba568025b553a61",
+        "api_asset_id": 896929118
+      },
+      {
+        "name": "cosign_checksums.txt.sigstore.json",
+        "size": 6373,
+        "digest": "sha256:84315d6d9be1da6265460937f8c72dbc53f8dae18295859848015999bb3d0fd3",
+        "api_asset_id": 896930638
+      },
+      {
+        "name": "release-cosign.pub",
+        "size": 178,
+        "digest": "sha256:f4cea466e5e887a45da5031757fa1d32655d83420639dc1758749b744179f126",
+        "api_asset_id": 896931829
+      }
+    ]
+  },
+  "source_files": [
+    {
+      "path": "LICENSE",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "url": "https://github.com/sigstore/cosign/blob/v3.1.7/LICENSE"
+    },
+    {
+      "path": "COPYRIGHT.txt",
+      "blob": "7a01c84986423e740cae3be6db386f27a0347a25",
+      "url": "https://github.com/sigstore/cosign/blob/v3.1.7/COPYRIGHT.txt"
+    },
+    {
+      "path": "go.mod",
+      "blob": "65bc9d3a3004bfb777225f63a56bb16ec275ed29",
+      "url": "https://github.com/sigstore/cosign/blob/v3.1.7/go.mod"
+    },
+    {
+      "path": "go.sum",
+      "blob": "c438d4bdab3ffc537878ed61577ee7a4fef9ffdb",
+      "url": "https://github.com/sigstore/cosign/blob/v3.1.7/go.sum"
+    },
+    {
+      "path": "README.md",
+      "blob": "293d76bc813a579636e1030575ce604959b17615",
+      "url": "https://github.com/sigstore/cosign/blob/v3.1.7/README.md"
+    }
+  ],
+  "license_observation": {
+    "root_license": "Apache-2.0",
+    "root_license_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "copyright_text": "Copyright 2021 The Sigstore Authors.",
+    "copyright_blob": "7a01c84986423e740cae3be6db386f27a0347a25",
+    "root_notice_listing": "NOT_PRESENT_IN_TAG_ROOT_LISTING",
+    "not_global_notice_conclusion": true
+  },
+  "dependency_observation": {
+    "module": "github.com/sigstore/cosign/v3",
+    "go_version": "1.27.3",
+    "direct_require_count": 60,
+    "indirect_require_block_present": true,
+    "go_mod_blob": "65bc9d3a3004bfb777225f63a56bb16ec275ed29",
+    "go_sum_blob": "c438d4bdab3ffc537878ed61577ee7a4fef9ffdb",
+    "representative_domains": [
+      "Sigstore/Rekor/in-toto/TUF",
+      "OCI and container registries",
+      "AWS/Azure/Google/KMS",
+      "Kubernetes",
+      "PKCS#11/SPIFFE/security identity",
+      "policy/CLI/API clients"
+    ]
+  },
+  "rights_resolution": {
+    "status": "INCOMPLETE_NOT_CLEARED",
+    "component_license_terms": "NOT_REVIEWED",
+    "distribution_notice": "NOT_REVIEWED",
+    "transitive_license_terms": "NOT_REVIEWED",
+    "security_advisories": "NOT_REVIEWED",
+    "compatibility": "NOT_REVIEWED",
+    "resource_budget": "NOT_REVIEWED",
+    "release_signature_and_bundle_contents": "NOT_INDEPENDENTLY_VERIFIED",
+    "sbom_contents": "NOT_INDEPENDENTLY_PARSED"
+  },
+  "decision_status": "PENDING",
+  "proposed_mechanism": "LINK_SPEC",
+  "import_or_runtime_action": "NONE",
+  "next_gate": "Text-only review of selected release checksum/SBOM/signature metadata followed by pinned component/transitive-rights matrix; no install or execution.",
+  "evidence_urls": [
+    "https://github.com/sigstore/cosign/releases/tag/v3.1.7",
+    "https://api.github.com/repos/sigstore/cosign/releases/486746755",
+    "https://github.com/sigstore/cosign/tree/v3.1.7",
+    "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+  ]
+}
