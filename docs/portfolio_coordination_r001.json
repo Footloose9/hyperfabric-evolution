@@ -1,0 +1,76 @@
+{
+  "schema": "hyperfabric.portfolio-coordination.v1",
+  "review_id": "R001",
+  "observed_date_utc": "2026-12-23",
+  "scope": "public-repository-coordination",
+  "identity_reconciliation": {
+    "source_review": "docs/AI_UPSTREAM_CHOICE_IDENTITY_RECONCILIATION_R018.md",
+    "status": "RESOLVED_DISTINCT_SCOPES",
+    "historical_rara_count": 9,
+    "current_external_catalog_count": 11,
+    "historical_scope": "RaRa Hyperfabric branches or snapshots",
+    "external_scope": "current public upstream catalog",
+    "restoration_authorized": false,
+    "external_adoption_authorized": false
+  },
+  "cosign": {
+    "research_preserved": true,
+    "transitive_rights_status": "DEFERRED_UNTIL_CONCRETE_IMPLEMENTATION",
+    "adoption_status": "PENDING"
+  },
+  "repositories": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "main_head": "0b1a383f5946785a39f6c1c2c667013e34242ea9",
+      "role": "universal-provider-neutral-benchmarking-and-protocol-qualification",
+      "status": "MCP_INITIALIZE_BOUNDARY_AND_SCIENTIA_GRAPH_BENCHMARK_MERGED",
+      "next_gate": "declare transport role endpoint and credential policy before any local MCP session qualification"
+    },
+    {
+      "repository": "Footloose9/scientia-universalis",
+      "main_head": "37001356bdca8aab783efe60b36b0d1a507562d6",
+      "role": "bounded-structural-reconstruction-and-mathematical-falsification",
+      "status": "PARTIAL_GRAPH_COMPLETION_MERGED",
+      "next_gate": "add bounded reference problems with explicit ambiguity and refusal cases"
+    },
+    {
+      "repository": "Footloose9/hyperfabric-evolution",
+      "main_head": "521aec2dd118f9152730aeebbf9b0dbea81e394b",
+      "role": "evidence-graphs-provenance-and-interoperability-coordination",
+      "status": "R018_IDENTITY_RECONCILIATION_AUTHORITATIVE_FOR_PUBLIC_CATALOG",
+      "next_gate": "consume qualification evidence without silently promoting upstreams"
+    },
+    {
+      "repository": "Footloose9/pro-se-legal-assistant",
+      "role": "legal-evidence-temporal-integrity-and-jurisdiction-aware-reasoning",
+      "status": "INDEPENDENT_LANE_UNCHANGED",
+      "next_gate": "publish one synthetic legal-source evaluation contract"
+    },
+    {
+      "repository": "Footloose9/acpx",
+      "main_head": "e2f7a3bbf7499625e76dd5fd7a7c454501946bc3",
+      "role": "ACP-upstream-compatibility-and-execution-reliability",
+      "status": "NO_NEW_PATCH_FROM_UNCLASSIFIED_CHECK_FAILURES",
+      "next_gate": "classify observed test failures before source modification"
+    }
+  ],
+  "exchange_artifacts": [
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "path": "benchmarks/scientia-graph-completion-v1/manifest.json",
+      "status": "MERGED"
+    },
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "path": "harness/mcp_protocol.py",
+      "status": "MERGED_BOUNDED_INITIALIZE_SUPPORT"
+    }
+  ],
+  "limitations": [
+    "No full MCP conformance run was executed.",
+    "No live endpoint or credential was used.",
+    "No ACPX source change was justified by the observed failures.",
+    "The record is not a transitive dependency inventory or license clearance.",
+    "Clawmas remains outside this workstream."
+  ]
+}
