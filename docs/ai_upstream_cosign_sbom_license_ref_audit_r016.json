@@ -1,0 +1,149 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_SBOM_LICENSE_REF_AUDIT_R016_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R016",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_LICENSE_REF_CROSSWALK_R015_V1",
+    "main_commit": "9836f79638a4dc57bf3a6bcaf6944bfbd014396a",
+    "source_document": "docs/AI_UPSTREAM_COSIGN_LICENSE_REF_CROSSWALK_R015.md"
+  },
+  "release_asset": {
+    "repository": "sigstore/cosign",
+    "release_tag": "v3.1.7",
+    "asset_name": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "asset_api_url": "https://api.github.com/repos/sigstore/cosign/releases/assets/896928433",
+    "asset_download_url": "https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "asset_size_bytes": 442898,
+    "asset_sha256": "sha256:3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "format": "SPDX-2.3",
+    "generator": "Anchore Syft 1.57.1"
+  },
+  "findings": {
+    "package_count": 259,
+    "has_extracted_licensing_infos_count": 25,
+    "license_ref_definition_count": 25,
+    "full_sbom_packages_with_license_ref_in_conclusion": 16,
+    "full_sbom_mixed_conclusion_count": 37,
+    "priority_subset_license_ref_token_count": 13,
+    "priority_subset_packages_with_license_refs": 6,
+    "all_priority_subset_extracted_text_exact": "NOASSERTION",
+    "all_priority_subset_extracted_text_length": 11,
+    "priority_subset_package_license_info_from_files": null
+  },
+  "priority_subset_refs": [
+    {
+      "package_name": "github.com/cyberphone/json-canonicalization",
+      "license_ref": "LicenseRef-af99833f38f9849acc41e2ca1de50a3cb266e712713efa6f377bae4befb16482",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "github.com/google/go-github/v88",
+      "license_ref": "LicenseRef-599d2ea023572aef0129ce460657be6a632d6533c41d9a3c358b4fb86be0b05c",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "github.com/google/go-github/v88",
+      "license_ref": "LicenseRef-d90552fb690177a30e98c9fd343f2f9eaa4ea7305558ac992b8da652812ac6b8",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "github.com/google/go-github/v88",
+      "license_ref": "LicenseRef-e5ca5674485514ab2d40b1f390c0b408f1ddb17ec903a3a75e001a108756589c",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "github.com/open-policy-agent/opa",
+      "license_ref": "LicenseRef-d64678da511cc3c76e1b20cd7074c102a62de0685d486eba144e3ff7b3ee60f3",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "github.com/sigstore/rekor-tiles/v2",
+      "license_ref": "LicenseRef-cd0f83aaa808006ab03665fbdcde7d3baf51168d3bfcb3f9f0239b3e307d1c31",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "github.com/theupdateframework/go-tuf/v2",
+      "license_ref": "LicenseRef-86ce5e2bb72f603a8849e085524022bdac6668df4f0baca507033610237365f3",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "license_ref": "LicenseRef-188cc0c81baf783982b041dd136af3067ff9b82abe8a1a743c771b5128ba4a07",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "license_ref": "LicenseRef-6b7630a5fd288f5edc6fb36c07d6c018c48c615b96d3b29a4e9a1af65ba0aad8",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "license_ref": "LicenseRef-9b53bf4648af7e25ccd8c3bd51f1ef560dd4bd1c4ba5d1cabb1fc5ff4c0e575d",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "license_ref": "LicenseRef-a3b549bce836e34bdc382973881b21e6b90dcf3367ba16c8f7afb85fabae3bcd",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "license_ref": "LicenseRef-b31968430cc286d4ec10daab8e0958614debbadc40d76969f0988bf0c141655e",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    },
+    {
+      "package_name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "license_ref": "LicenseRef-cc25584fadcb937c6b6235c3f34b7b54be7f8e10c75e799d4a77136851d858d9",
+      "extracted_text": "NOASSERTION",
+      "extracted_text_length": 11,
+      "package_license_info_from_files": null,
+      "resolution": "UNRESOLVED"
+    }
+  ],
+  "interpretation": "The SBOM preserves opaque LicenseRef identifiers but supplies no extracted license text beyond NOASSERTION for the priority-subset definitions. The SBOM alone cannot map these tokens to governing license terms, source components, or notice obligations.",
+  "qualification": {
+    "decision_status": "PENDING",
+    "proposed_mechanism": "LINK_SPEC",
+    "import_or_runtime_action": "NONE",
+    "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+    "license_refs_cleared": false,
+    "dependency_adoption_authorized": false
+  }
+}

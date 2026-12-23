@@ -93,6 +93,8 @@ The [Cosign priority reconciliation R014](docs/AI_UPSTREAM_COSIGN_PRIORITY_RECON
 
 The [Cosign LicenseRef crosswalk R015](docs/AI_UPSTREAM_COSIGN_LICENSE_REF_CROSSWALK_R015.md) identifies the unresolved package-level and transitive rights questions without authorizing dependency adoption.
 
+The [Cosign SBOM LicenseRef audit R016](docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.md) records that the release SBOM's extracted LicenseRef text is NOASSERTION and cannot itself resolve the priority rights questions.
+
 We maintain a **dated [18-project upstream discovery catalog](docs/UPSTREAM_LEVERAGE.md)** covering XRPL, Xahau, EVM, Solana, Cosmos, Bitcoin, forensic graphs, threat detection, OpenClaw and public standards. The [machine-readable source register](docs/upstream_candidates.json) records GitHub-reported licenses, source dates and candidate uses. The [reuse policy](docs/UPSTREAM_REUSE_POLICY.md) explains how to choose a dependency, a thin adapter, an upstream contribution or a justified fork; no upstream code has been imported merely by listing it.
 
 Have an existing library or explorer that solves one of our issues? Submit an [upstream reuse proposal](https://github.com/Footloose9/hyperfabric-evolution/issues/new/choose) with a reproducible public example and license evidence. We prefer collaboration and compatibility over duplicate implementations.
