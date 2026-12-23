@@ -2,6 +2,7 @@
   "schema": "hyperfabric.portfolio-coordination.v1",
   "review_id": "R001",
   "observed_date_utc": "2026-12-23",
+  "last_updated_utc": "2026-12-23",
   "scope": "public-repository-coordination",
   "identity_reconciliation": {
     "source_review": "docs/AI_UPSTREAM_CHOICE_IDENTITY_RECONCILIATION_R018.md",
@@ -21,9 +22,10 @@
   "repositories": [
     {
       "repository": "Footloose9/agent-conformance-lab",
-      "main_head": "0b1a383f5946785a39f6c1c2c667013e34242ea9",
+      "main_head": "ba591814aaeaceb28f5e7577821bbf0865986e18",
+      "merged_change": "PR #83 — Scientia graph-completion domain scorer",
       "role": "universal-provider-neutral-benchmarking-and-protocol-qualification",
-      "status": "MCP_INITIALIZE_BOUNDARY_AND_SCIENTIA_GRAPH_BENCHMARK_MERGED",
+      "status": "MCP_INITIALIZE_BOUNDARY_SCIENTIA_GRAPH_BENCHMARK_AND_DOMAIN_SCORER_MERGED",
       "next_gate": "declare transport role endpoint and credential policy before any local MCP session qualification"
     },
     {
@@ -35,9 +37,9 @@
     },
     {
       "repository": "Footloose9/hyperfabric-evolution",
-      "main_head": "521aec2dd118f9152730aeebbf9b0dbea81e394b",
+      "main_head": "26839b8fc4854657931bb1b6cc6af349c1beca5e",
       "role": "evidence-graphs-provenance-and-interoperability-coordination",
-      "status": "R018_IDENTITY_RECONCILIATION_AUTHORITATIVE_FOR_PUBLIC_CATALOG",
+      "status": "R018_IDENTITY_RECONCILIATION_AND_PORTFOLIO_CHECKPOINT_ON_MAIN",
       "next_gate": "consume qualification evidence without silently promoting upstreams"
     },
     {
@@ -64,6 +66,11 @@
       "repository": "Footloose9/agent-conformance-lab",
       "path": "harness/mcp_protocol.py",
       "status": "MERGED_BOUNDED_INITIALIZE_SUPPORT"
+    },
+    {
+      "repository": "Footloose9/agent-conformance-lab",
+      "path": "harness/scientia_graph.py",
+      "status": "MERGED_DOMAIN_SCORER"
     }
   ],
   "limitations": [
