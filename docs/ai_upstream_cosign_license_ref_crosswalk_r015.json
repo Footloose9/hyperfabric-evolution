@@ -1,0 +1,412 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_LICENSE_REF_CROSSWALK_R015_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R015",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_RECONCILIATION_R014_V1",
+    "main_commit": "7035a8b40417395c200d2f062ef7417a03b3c684",
+    "source_document": "docs/AI_UPSTREAM_COSIGN_PRIORITY_RECONCILIATION_R014.md"
+  },
+  "purpose": "Identify the unresolved SPDX LicenseRef tokens, mixed expressions and package/transitive rights questions in the complete twelve-package Cosign priority set.",
+  "sbom": {
+    "asset": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "asset_digest": "sha256:3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "format": "SPDX-2.3",
+    "generator": "Anchore Syft 1.57.1",
+    "package_count": 259,
+    "full_sbom_license_ref_concluded_count": 16,
+    "full_sbom_mixed_concluded_count": 37,
+    "full_sbom_download_location_noassertion": 259
+  },
+  "priority_subset": {
+    "package_count": 12,
+    "packages_with_license_refs": 6,
+    "license_ref_token_count": 13
+  },
+  "packages": [
+    {
+      "priority_rank": 1,
+      "name": "github.com/cyberphone/json-canonicalization",
+      "version": "v0.0.0-20241213102144-19d51d7fe467",
+      "triage_score": 19,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-af99833f38f9849acc41e2ca1de50a3cb266e712713efa6f377bae4befb16482",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0"
+      ],
+      "license_refs": [
+        "LicenseRef-af99833f38f9849acc41e2ca1de50a3cb266e712713efa6f377bae4befb16482"
+      ],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R008",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R008.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r008.json"
+      },
+      "unresolved_questions": [
+        "Map each LicenseRef to its exact component, source text, and notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 2,
+      "name": "github.com/google/go-github/v88",
+      "version": "v88.0.0",
+      "triage_score": 19,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "BSD-3-Clause AND LicenseRef-599d2ea023572aef0129ce460657be6a632d6533c41d9a3c358b4fb86be0b05c AND LicenseRef-d90552fb690177a30e98c9fd343f2f9eaa4ea7305558ac992b8da652812ac6b8 AND LicenseRef-e5ca5674485514ab2d40b1f390c0b408f1ddb17ec903a3a75e001a108756589c",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "BSD-3-Clause"
+      ],
+      "license_refs": [
+        "LicenseRef-599d2ea023572aef0129ce460657be6a632d6533c41d9a3c358b4fb86be0b05c",
+        "LicenseRef-d90552fb690177a30e98c9fd343f2f9eaa4ea7305558ac992b8da652812ac6b8",
+        "LicenseRef-e5ca5674485514ab2d40b1f390c0b408f1ddb17ec903a3a75e001a108756589c"
+      ],
+      "root_license_observed": "BSD-3-Clause",
+      "source_evidence_record": {
+        "review_id": "R008",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R008.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r008.json"
+      },
+      "unresolved_questions": [
+        "Map each LicenseRef to its exact component, source text, and notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 3,
+      "name": "github.com/open-policy-agent/opa",
+      "version": "v1.20.2",
+      "triage_score": 19,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause AND LicenseRef-d64678da511cc3c76e1b20cd7074c102a62de0685d486eba144e3ff7b3ee60f3",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ],
+      "license_refs": [
+        "LicenseRef-d64678da511cc3c76e1b20cd7074c102a62de0685d486eba144e3ff7b3ee60f3"
+      ],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R009",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R009.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r009.json"
+      },
+      "unresolved_questions": [
+        "Map each LicenseRef to its exact component, source text, and notice/attribution obligations.",
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 4,
+      "name": "github.com/sigstore/rekor-tiles/v2",
+      "version": "v2.4.11",
+      "triage_score": 19,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-cd0f83aaa808006ab03665fbdcde7d3baf51168d3bfcb3f9f0239b3e307d1c31",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0"
+      ],
+      "license_refs": [
+        "LicenseRef-cd0f83aaa808006ab03665fbdcde7d3baf51168d3bfcb3f9f0239b3e307d1c31"
+      ],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R009",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R009.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r009.json"
+      },
+      "unresolved_questions": [
+        "Map each LicenseRef to its exact component, source text, and notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 5,
+      "name": "github.com/theupdateframework/go-tuf/v2",
+      "version": "v2.6.0",
+      "triage_score": 19,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-86ce5e2bb72f603a8849e085524022bdac6668df4f0baca507033610237365f3",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0"
+      ],
+      "license_refs": [
+        "LicenseRef-86ce5e2bb72f603a8849e085524022bdac6668df4f0baca507033610237365f3"
+      ],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R006",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_CORE_COMPONENTS_R006.md",
+        "json": "docs/ai_upstream_cosign_core_components_r006.json"
+      },
+      "unresolved_questions": [
+        "Map each LicenseRef to its exact component, source text, and notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 6,
+      "name": "gitlab.com/gitlab-org/api/client-go/v3",
+      "version": "v3.13.0",
+      "triage_score": 19,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND LicenseRef-188cc0c81baf783982b041dd136af3067ff9b82abe8a1a743c771b5128ba4a07 AND LicenseRef-6b7630a5fd288f5edc6fb36c07d6c018c48c615b96d3b29a4e9a1af65ba0aad8 AND LicenseRef-9b53bf4648af7e25ccd8c3bd51f1ef560dd4bd1c4ba5d1cabb1fc5ff4c0e575d AND LicenseRef-a3b549bce836e34bdc382973881b21e6b90dcf3367ba16c8f7afb85fabae3bcd AND LicenseRef-b31968430cc286d4ec10daab8e0958614debbadc40d76969f0988bf0c141655e AND LicenseRef-cc25584fadcb937c6b6235c3f34b7b54be7f8e10c75e799d4a77136851d858d9",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0"
+      ],
+      "license_refs": [
+        "LicenseRef-188cc0c81baf783982b041dd136af3067ff9b82abe8a1a743c771b5128ba4a07",
+        "LicenseRef-6b7630a5fd288f5edc6fb36c07d6c018c48c615b96d3b29a4e9a1af65ba0aad8",
+        "LicenseRef-9b53bf4648af7e25ccd8c3bd51f1ef560dd4bd1c4ba5d1cabb1fc5ff4c0e575d",
+        "LicenseRef-a3b549bce836e34bdc382973881b21e6b90dcf3367ba16c8f7afb85fabae3bcd",
+        "LicenseRef-b31968430cc286d4ec10daab8e0958614debbadc40d76969f0988bf0c141655e",
+        "LicenseRef-cc25584fadcb937c6b6235c3f34b7b54be7f8e10c75e799d4a77136851d858d9"
+      ],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R010",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R010.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r010.json"
+      },
+      "unresolved_questions": [
+        "Map each LicenseRef to its exact component, source text, and notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 7,
+      "name": "github.com/go-jose/go-jose/v4",
+      "version": "v4.1.9",
+      "triage_score": 16,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ],
+      "license_refs": [],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R010",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R010.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r010.json"
+      },
+      "unresolved_questions": [
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 8,
+      "name": "github.com/go-openapi/runtime",
+      "version": "v0.33.6",
+      "triage_score": 16,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND MIT",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "MIT"
+      ],
+      "license_refs": [],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R011",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r011.json"
+      },
+      "unresolved_questions": [
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 9,
+      "name": "github.com/sigstore/rekor",
+      "version": "v1.6.6",
+      "triage_score": 16,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ],
+      "license_refs": [],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R011",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r011.json"
+      },
+      "unresolved_questions": [
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 10,
+      "name": "k8s.io/apimachinery",
+      "version": "v0.36.2",
+      "triage_score": 16,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ],
+      "license_refs": [],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R012",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r012.json"
+      },
+      "unresolved_questions": [
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 11,
+      "name": "k8s.io/client-go",
+      "version": "v0.36.2",
+      "triage_score": 16,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause AND MIT",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "BSD-3-Clause",
+        "MIT"
+      ],
+      "license_refs": [],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R012",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r012.json"
+      },
+      "unresolved_questions": [
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    },
+    {
+      "priority_rank": 12,
+      "name": "k8s.io/utils",
+      "version": "v0.0.0-20260210185600-b8788abfbbc2",
+      "triage_score": 16,
+      "license_declared": "NOASSERTION",
+      "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+      "download_location": "NOASSERTION",
+      "recognized_spdx_ids": [
+        "Apache-2.0",
+        "BSD-3-Clause"
+      ],
+      "license_refs": [],
+      "root_license_observed": "Apache-2.0",
+      "source_evidence_record": {
+        "review_id": "R013",
+        "markdown": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R013.md",
+        "json": "docs/ai_upstream_cosign_priority_components_r013.json"
+      },
+      "unresolved_questions": [
+        "Map non-root SPDX terms to exact source components and preserve their notice/attribution obligations.",
+        "Resolve the direct/transitive dependency closure and package-distribution notice requirements."
+      ],
+      "resolution_status": "OPEN",
+      "decision_status": "PENDING",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+    }
+  ],
+  "required_clearance_steps": [
+    "Bind every LicenseRef token to the exact package/component and governing license or notice text.",
+    "Resolve mixed expressions against the exact source tree and dependency relationship that caused each expression.",
+    "Complete direct and transitive dependency closure for redistribution and attribution obligations.",
+    "Separate legal/rights resolution from security, compatibility, resource and production qualification.",
+    "Do not install, execute, enable, or authorize a dependency while any required gate remains incomplete."
+  ],
+  "conclusion": {
+    "all_priority_packages_indexed": true,
+    "all_priority_packages_rights_cleared": false,
+    "license_refs_cleared": false,
+    "transitive_rights_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "proposed_mechanism": "LINK_SPEC",
+    "import_or_runtime_action": "NONE",
+    "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+    "next_gate": "Resolve the 13 LicenseRef tokens in the priority subset against exact package/source evidence, then reconcile the result with the 16-token full-SBOM count and remaining mixed expressions."
+  }
+}
