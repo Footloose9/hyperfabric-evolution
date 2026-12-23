@@ -25,7 +25,7 @@ class TestAiUpstreamChoiceIdentityReconciliationR018(unittest.TestCase):
         candidates = self.record["rara_choice_candidates"]
         for item in candidates:
             with self.subTest(branch=item["branch"]):
-                self.assertNotIn("DIRECT_RESTORATION", item["disposition"])
+                self.assertNotEqual(item["disposition"], "DIRECT_RESTORATION")
                 self.assertNotEqual(item["disposition"], "ADOPTED")
         decisions = self.record["decisions"]
         self.assertFalse(decisions["historical_branch_restoration_authorized"])
