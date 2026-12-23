@@ -1,0 +1,107 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_AI_UPSTREAM_CHOICE_IDENTITY_RECONCILIATION_R018_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R018",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_AI_UPSTREAM_CHOICE_RECONCILIATION_R017_V1",
+    "main_commit": "e16e70530ac20e63c444c642b7ed43fdb1f5c362",
+    "source_document": "docs/AI_UPSTREAM_CHOICE_RECONCILIATION_R017.md"
+  },
+  "source_dossier": {
+    "path": "C:\\Users\\iamhu\\Documents\\_RaRa_Dossiers\\20261222-CURRENT_MAIN_QUALIFICATION_HYPERFABRIC_CHOICE_RECONCILIATION.md",
+    "observed_date_utc": "2026-12-22",
+    "historical_qualification_point": "12afb02def688e0b98a69fee137c89989ebdd39b",
+    "live_head_at_source_review": "0c9688f6ac6e65f2c4e7bba862105fce9815bb43",
+    "source_statement": "The nine branches were compared against the preserved main tree; no old branch was eligible for direct cherry-pick without new scoped requalification."
+  },
+  "rara_choice_candidates": [
+    {
+      "branch": "brainhub/observed/6511f538...",
+      "precision": "truncated_in_source_dossier",
+      "function": "61-file historical portfolio snapshot containing multiple chain adapters, synthetic fixtures, portal work and governance material",
+      "disposition": "PRESERVE_HISTORICAL_NO_DIRECT_RESTORATION"
+    },
+    {
+      "branch": "research/github-main-observed",
+      "precision": "exact_in_source_dossier",
+      "function": "broad historical state matching the observed repository lineage; not a clean additive feature",
+      "disposition": "PRESERVE_OBSERVATION_LINEAGE_NO_DIRECT_RESTORATION"
+    },
+    {
+      "branch": "docs/bitx-public-evidence-mev-research-20261120",
+      "precision": "exact_in_source_dossier",
+      "function": "BITx public evidence/MEV research; reviewed docs were byte-identical or superseded by current main",
+      "disposition": "RETAIN_CURRENT_MAIN_NO_PATCH"
+    },
+    {
+      "branch": "docs/contributor-pr-workflow-20261120",
+      "precision": "exact_in_source_dossier",
+      "function": "historical governance wording in CONTRIBUTING.md and SECURITY.md",
+      "disposition": "REVIEW_ONLY_IF_CURRENT_GAP_NO_PATCH"
+    },
+    {
+      "branch": "docs/public-multichain-explorer-wallet-research-20261120",
+      "precision": "exact_in_source_dossier",
+      "function": "multichain explorer and wallet research represented in current architecture",
+      "disposition": "RETAIN_CURRENT_MAIN_NO_PATCH"
+    },
+    {
+      "branch": "docs/reciprocal-priority-guidance-r001",
+      "precision": "exact_in_source_dossier",
+      "function": "large composite mixing contribution integrity, synthetic chain work, site assets and guidance",
+      "disposition": "PRESERVE_HISTORICAL_COMPOSITE_NO_DIRECT_RESTORATION"
+    },
+    {
+      "branch": "feat/public-crosschain-research-portal-20261120",
+      "precision": "exact_in_source_dossier",
+      "function": "public cross-chain research portal; current guide and portal implementation carried forward and evolved",
+      "disposition": "RETAIN_CURRENT_MAIN_NO_PATCH"
+    },
+    {
+      "branch": "feat/xrpl-synthetic-typed-event-conformance-20261120",
+      "precision": "exact_in_source_dossier",
+      "function": "XRPL synthetic typed-event conformance; source/docs byte-identical to current main",
+      "disposition": "ALREADY_ASSIMILATED_NO_PATCH"
+    },
+    {
+      "branch": "research/upstream-leverage-20261120",
+      "precision": "exact_in_source_dossier",
+      "function": "upstream leverage catalog; source register byte-identical while leverage document evolved",
+      "disposition": "RETAIN_CURRENT_MAIN_NO_PATCH"
+    }
+  ],
+  "current_external_upstream_catalog": {
+    "count": 11,
+    "record": "docs/ai_upstream_choice_reconciliation_r017.json",
+    "candidate_ids": [
+      "mcp-python-sdk",
+      "opentelemetry-python",
+      "in-toto",
+      "a2a-protocol",
+      "openclaw",
+      "langgraph",
+      "crewai",
+      "temporal-python-sdk",
+      "sigstore-cosign",
+      "osv-scanner",
+      "cyclonedx-python-lib"
+    ]
+  },
+  "identity_reconciliation": {
+    "rara_count": 9,
+    "external_catalog_count": 11,
+    "status": "RESOLVED_DISTINCT_SCOPES",
+    "identity_overlap": "NONE_ESTABLISHED",
+    "thematic_overlap": "POSSIBLE_BUT_NOT_IDENTITY",
+    "interpretation": "The nine RaRa items are historical Hyperfabric branch candidates. The eleven public catalog items are current external upstream candidates. Their counts must not be merged or treated as competing enumerations of the same set."
+  },
+  "decisions": {
+    "historical_branch_restoration_authorized": false,
+    "external_candidate_adoption_authorized": false,
+    "current_main_preferred": true,
+    "all_nine_branch_dispositions_recorded": true,
+    "next_action": "Select a current function-specific gap and prepare a new narrow proposal; do not cherry-pick or transplant historical composite branches."
+  },
+  "qualification_boundary": "Historical candidate preservation, current-main assimilation and external upstream choice qualification are separate scopes. No branch or external candidate is authorized merely because it appears in a catalog."
+}
