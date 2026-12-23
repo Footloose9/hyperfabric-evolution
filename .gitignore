@@ -111,3 +111,6 @@
 !docs/AI_UPSTREAM_COSIGN_RELEASE_R004.md
 !docs/ai_upstream_cosign_release_r004.json
 !tests/test_ai_upstream_cosign_release_r004.py
+!docs/AI_UPSTREAM_COSIGN_RELEASE_METADATA_R005.md
+!docs/ai_upstream_cosign_release_metadata_r005.json
+!tests/test_ai_upstream_cosign_release_metadata_r005.py
