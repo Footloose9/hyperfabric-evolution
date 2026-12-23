@@ -1,0 +1,134 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R008_V1",
+  "observed_date_utc": "2026-12-23",
+  "candidate_id": "sigstore-cosign",
+  "parent_matrix": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_SBOM_PRIORITY_R007_V1",
+    "asset": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "asset_digest": "sha256:3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "priority_scope": "first two packages in the deterministic R007 priority order"
+  },
+  "method": {
+    "boundary": "GitHub API source and metadata inspection only",
+    "matching_rule": "exact package identity from R007",
+    "source_review": "exact upstream commit/ref, root license, README, module metadata, and root NOTICE presence",
+    "excluded": [
+      "package installation",
+      "dependency resolution",
+      "compilation",
+      "execution",
+      "service startup",
+      "credential or key use",
+      "independent signature or trust-root verification"
+    ]
+  },
+  "packages": [
+    {
+      "name": "github.com/cyberphone/json-canonicalization",
+      "version": "v0.0.0-20241213102144-19d51d7fe467",
+      "purl": "pkg:golang/github.com/cyberphone/json-canonicalization@v0.0.0-20241213102144-19d51d7fe467",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-af99833f38f9849acc41e2ca1de50a3cb266e712713efa6f377bae4befb16482",
+        "download_location": "NOASSERTION",
+        "triage_score": 19
+      },
+      "upstream": {
+        "repository": "https://github.com/cyberphone/json-canonicalization",
+        "exact_commit_sha": "19d51d7fe467d4706a3ff08adf8a748f29fc21e0",
+        "commit_date_utc": "2024-12-13T10:21:44Z",
+        "commit_message": "Update .project",
+        "ref_resolution": "pseudo-version resolves to the exact commit above; no release tag was used in this record",
+        "github_commit_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "source_blobs": {
+          "LICENSE": "591211595aaa8d4b842a3aff2fcf26e32dc7f747",
+          "README.md": "433c8062339013431c3bff15fd4f55ae8cabb11d",
+          "go/README.md": "d00d441b46b6d37e3e85755a4d4960485405d817",
+          "go/src/webpki.org/jsoncanonicalizer/jsoncanonicalizer.go": "661f41055e4618c426c76595bba30d2463d8185b",
+          "go/src/webpki.org/jsoncanonicalizer/es6numfmt.go": "92574a3f4f303a8f8a38b7e775dd46b60334f96b"
+        },
+        "root_notice": {
+          "observed": false,
+          "basis": "exact commit recursive tree had root LICENSE and README.md; no root NOTICE entry was present"
+        },
+        "root_license": "Apache-2.0",
+        "module_metadata": {
+          "go_module_file": false,
+          "source_layout": "GOPATH-style source under go/src/webpki.org/jsoncanonicalizer",
+          "go_readme_build_note": "README describes GOPATH-based build and test commands"
+        },
+        "rights_observation": "Root LICENSE grants Apache-2.0 terms to the repository contents; no root NOTICE was observed in the exact tree. The SPDX LicenseRef remains unresolved by this source review.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+        }
+      }
+    },
+    {
+      "name": "github.com/google/go-github/v88",
+      "version": "v88.0.0",
+      "purl": "pkg:golang/github.com/google/go-github/v88@v88.0.0",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "BSD-3-Clause AND LicenseRef-599d2ea023572aef0129ce460657be6a632d6533c41d9a3c358b4fb86be0b05c AND LicenseRef-d90552fb690177a30e98c9fd343f2f9eaa4ea7305558ac992b8da652812ac6b8 AND LicenseRef-e5ca5674485514ab2d40b1f390c0b408f1ddb17ec903a3a75e001a108756589c",
+        "download_location": "NOASSERTION",
+        "triage_score": 19
+      },
+      "upstream": {
+        "repository": "https://github.com/google/go-github",
+        "tag_ref": "refs/tags/v88.0.0",
+        "ref_object_type": "commit",
+        "exact_commit_sha": "0766356912a34cc51a71f81b108c9e53bd9404d4",
+        "commit_date_utc": "2026-05-21T14:47:51Z",
+        "commit_message": "chore: Bump version of go-github to v88.0.0 (#4245)",
+        "ref_resolution": "lightweight tag ref resolves directly to the exact commit above",
+        "github_commit_verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature_type_reported": "PGP",
+          "independently_verified": false
+        },
+        "source_blobs": {
+          "LICENSE": "28b6486f0b8eea5b7c5c36e90ce8becf23356596",
+          "README.md": "7d087afa462e34fc71f2eedc2d7fcbf9c67f691b",
+          "go.mod": "778fad6df2738b1c434fb72b47d68aaecb3925f0"
+        },
+        "root_notice": {
+          "observed": false,
+          "basis": "exact commit root contents had LICENSE, README.md, and go.mod; no root NOTICE entry was present"
+        },
+        "root_license": "BSD-3-Clause",
+        "module_metadata": {
+          "module": "github.com/google/go-github/v88",
+          "go": "1.25.0",
+          "direct_requirements": [
+            "github.com/google/go-cmp v0.7.0",
+            "github.com/google/go-querystring v1.2.0"
+          ]
+        },
+        "rights_observation": "Root LICENSE contains the BSD 3-Clause terms and the README identifies the library as distributed under that license; no root NOTICE was observed in the exact release tree. Three SPDX LicenseRef identifiers remain unresolved by this source review.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+        }
+      }
+    }
+  ],
+  "conclusion": {
+    "exact_source_provenance_recorded": true,
+    "source_rights_partially_observed": true,
+    "unresolved_license_refs_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "next_gate": "Review exact source, notice, and LicenseRef evidence for github.com/open-policy-agent/opa v1.20.2 and github.com/sigstore/rekor-tiles/v2 v2.4.11; retain no-install/no-execution boundary."
+  }
+}

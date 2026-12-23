@@ -95,7 +95,6 @@
 !docs/MONERO_VISIBILITY_SYNTHETIC.md
 !hyperfabric_public/monero_visibility.py
 !tests/test_monero_visibility.py
-!hyperfabric_public/zano_visibility.py
 !tests/test_zano_visibility.py
 !docs/ZANO_VISIBILITY_SYNTHETIC.md
 !docs/CRYPTO_SECURITY_UPSTREAMS.md
@@ -120,3 +119,6 @@
 !docs/AI_UPSTREAM_COSIGN_SBOM_PRIORITY_R007.md
 !docs/ai_upstream_cosign_sbom_priority_r007.json
 !tests/test_ai_upstream_cosign_sbom_priority_r007.py
+!docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R008.md
+!docs/ai_upstream_cosign_priority_components_r008.json
+!tests/test_ai_upstream_cosign_priority_components_r008.py
