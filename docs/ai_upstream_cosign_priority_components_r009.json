@@ -1,0 +1,163 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R009_V1",
+  "observed_date_utc": "2026-12-23",
+  "candidate_id": "sigstore-cosign",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R008_V1",
+    "priority_scope": "third and fourth packages in the deterministic R007 priority order"
+  },
+  "method": {
+    "boundary": "GitHub API source and metadata inspection only",
+    "source_review": "exact release ref/tag object, tagged commit, root license, root NOTICE/COPYRIGHT entries, README and go.mod blobs",
+    "excluded": [
+      "package installation",
+      "dependency resolution",
+      "compilation",
+      "execution",
+      "service startup",
+      "credential or key use",
+      "independent signature or trust-root verification"
+    ]
+  },
+  "packages": [
+    {
+      "name": "github.com/open-policy-agent/opa",
+      "version": "v1.20.2",
+      "purl": "pkg:golang/github.com/open-policy-agent/opa@v1.20.2",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause AND LicenseRef-d64678da511cc3c76e1b20cd7074c102a62de0685d486eba144e3ff7b3ee60f3",
+        "download_location": "NOASSERTION",
+        "triage_score": 19
+      },
+      "upstream": {
+        "repository": "https://github.com/open-policy-agent/opa",
+        "tag_ref": "refs/tags/v1.20.2",
+        "ref_object_type": "commit",
+        "exact_commit_sha": "b2c26708e9d55645d7f837db495031f7e4152594",
+        "commit_author_date_utc": "2026-09-03T18:19:38Z",
+        "commit_committer_date_utc": "2026-09-03T20:35:14Z",
+        "commit_message": "Prepare v1.20.2 release",
+        "ref_resolution": "tag ref resolves directly to the exact commit above",
+        "github_commit_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "source_blobs": {
+          "LICENSE": "8f71f43fee3f78649d238238cbde51e6d7055c82",
+          "README.md": "2bca946b9f9e6cc6696ce1c66c720f26861ea634",
+          "CHANGELOG.md": "0a8f848a79845b9027c0348db6a3dbe1b2bdaa41",
+          "go.mod": "aaea9c2662a46e113c407f79f2f2bc8e919d26f2"
+        },
+        "root_notice": {
+          "observed": false,
+          "basis": "exact v1.20.2 recursive tree had LICENSE, README.md and go.mod but no root NOTICE entry"
+        },
+        "root_copyright": {
+          "observed": false,
+          "basis": "no separate root COPYRIGHT file was present in the exact root listing"
+        },
+        "root_license": "Apache-2.0",
+        "module_metadata": {
+          "module": "github.com/open-policy-agent/opa",
+          "go": "1.26.0",
+          "selected_direct_requirements": [
+            "github.com/google/go-cmp v0.7.0",
+            "github.com/dgraph-io/badger/v4 v4.9.6",
+            "github.com/lestrrat-go/jwx/v3 v3.2.0",
+            "github.com/opencontainers/image-spec v1.1.1",
+            "github.com/prometheus/client_golang v1.24.1",
+            "go.opentelemetry.io/otel v1.46.0"
+          ],
+          "note": "go.mod contains a large direct and indirect dependency set; this list is a representative identity sample, not a complete dependency census"
+        },
+        "release_note": "CHANGELOG v1.20.2 describes a parser bug fix and dependency updates.",
+        "rights_observation": "Root LICENSE supports Apache-2.0. No root NOTICE or separate root COPYRIGHT file was observed in the exact tree. The SPDX BSD-3-Clause and LicenseRef conclusions remain unresolved by this source review.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+        }
+      }
+    },
+    {
+      "name": "github.com/sigstore/rekor-tiles/v2",
+      "version": "v2.4.11",
+      "purl": "pkg:golang/github.com/sigstore/rekor-tiles/v2@v2.4.11",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND LicenseRef-cd0f83aaa808006ab03665fbdcde7d3baf51168d3bfcb3f9f0239b3e307d1c31",
+        "download_location": "NOASSERTION",
+        "triage_score": 19
+      },
+      "upstream": {
+        "repository": "https://github.com/sigstore/rekor-tiles",
+        "tag_ref": "refs/tags/v2.4.11",
+        "ref_object_type": "tag",
+        "annotated_tag_sha": "939d0d9bd3ade80a90cefbe9804b0b6a7102c045",
+        "exact_commit_sha": "cd757451195c1c9b67fc716e6e71905ceb939145",
+        "tag_date_utc": "2026-12-15T01:06:55Z",
+        "commit_date_utc": "2026-12-15T01:04:57Z",
+        "commit_message": "Build inclusion proofs from a shared tile cache (#1080)",
+        "ref_resolution": "annotated tag object resolves to the exact commit above",
+        "github_tag_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "github_commit_verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature_type_reported": "PGP",
+          "independently_verified": false
+        },
+        "source_blobs": {
+          "LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "COPYRIGHT.txt": "8bb896e7f90438122c7070680c43478732a93caa",
+          "README.md": "ddd22398e8fd297b3e7bbc84f97d54e47e98fbec",
+          "go.mod": "07f4197cff89c4ba757c8ec2265ba2d4e38c13ab"
+        },
+        "root_notice": {
+          "observed": false,
+          "basis": "exact v2.4.11 recursive tree had LICENSE, COPYRIGHT.txt, README.md and go.mod but no root NOTICE entry"
+        },
+        "root_copyright": {
+          "observed": true,
+          "file": "COPYRIGHT.txt",
+          "blob": "8bb896e7f90438122c7070680c43478732a93caa"
+        },
+        "root_license": "Apache-2.0",
+        "module_metadata": {
+          "module": "github.com/sigstore/rekor-tiles/v2",
+          "go": "1.27.3",
+          "selected_direct_requirements": [
+            "github.com/cyberphone/json-canonicalization v0.0.0-20241213102144-19d51d7fe467",
+            "github.com/go-jose/go-jose/v4 v4.1.9",
+            "github.com/sigstore/sigstore v1.11.4",
+            "github.com/sigstore/sigstore-go v1.4.1",
+            "github.com/transparency-dev/tessera v1.0.4",
+            "google.golang.org/grpc v1.85.0"
+          ],
+          "note": "go.mod contains a large direct and indirect dependency set; this list is a representative identity sample, not a complete dependency census"
+        },
+        "rights_observation": "Root LICENSE and COPYRIGHT.txt support Apache-2.0 attribution and copyright treatment. No root NOTICE was observed. The SPDX LicenseRef remains unresolved by this source review.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED"
+        }
+      }
+    }
+  ],
+  "conclusion": {
+    "exact_source_provenance_recorded": true,
+    "source_rights_partially_observed": true,
+    "unresolved_license_refs_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "next_gate": "Review exact source, notice, COPYRIGHT and LicenseRef evidence for gitlab.com/gitlab-org/api/client-go/v3 v3.13.0 and github.com/go-jose/go-jose/v4 v4.1.9; retain no-install/no-execution boundary."
+  }
+}
