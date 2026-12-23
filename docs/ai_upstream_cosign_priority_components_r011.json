@@ -1,0 +1,170 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R011_V1",
+  "observed_date_utc": "2026-12-23",
+  "review_id": "R011",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "parent_review": {
+    "schema": "HYPERFABRIC_PUBLIC_COSIGN_PRIORITY_COMPONENTS_R010_V1",
+    "main_commit": "08e988e76950bba8f5a3c5c6aa365ccd20bb6167",
+    "source_document": "docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R010.md"
+  },
+  "purpose": "Exact public source, tag, root-rights and SBOM crosswalk review for the next two priority components identified by the Cosign v3.1.7 SPDX SBOM.",
+  "scope_boundary": {
+    "sbom_file": "cosign-linux-amd64_3.1.7_linux_amd64.sbom.json",
+    "sbom_sha256": "3e66ad087f423164061ff03f85284591c7594ab2f5b610661f84fd111e2fc469",
+    "sbom_format": "SPDX-2.3",
+    "sbom_generator": "Syft 1.57.1",
+    "source_review_method": "GitHub REST metadata and exact tagged-commit file reads; no upstream source was copied, installed, built or executed."
+  },
+  "packages": [
+    {
+      "name": "github.com/go-openapi/runtime",
+      "version": "v0.33.6",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND MIT",
+        "download_location": "NOASSERTION",
+        "priority_rank": 7,
+        "triage_score": 16
+      },
+      "upstream": {
+        "repository": "go-openapi/runtime",
+        "repository_url": "https://github.com/go-openapi/runtime",
+        "tag_ref": "refs/tags/v0.33.6",
+        "tag_type": "annotated",
+        "tag_object_sha": "416ddcb72788009961e36e1dfb1085378b942376",
+        "tagger": "bot-go-openapi",
+        "tag_date_utc": "2026-12-07T08:17:29Z",
+        "tag_target_commit": "750da6d608447c63cd085133db4cf6cddc307472",
+        "tag_verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-12-07T08:21:58Z"
+        },
+        "exact_commit_sha": "750da6d608447c63cd085133db4cf6cddc307472",
+        "commit_date_utc": "2026-12-07T08:16:34Z",
+        "commit_message": "Merge pull request #569 from fredbi/fix/tls-transport-proxy — Fix/tls transport proxy",
+        "github_commit_verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-12-07T08:16:35Z"
+        },
+        "root_license_metadata": "Apache-2.0",
+        "root_files": [
+          {
+            "path": "LICENSE",
+            "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+            "observed": "Apache License 2.0"
+          },
+          {
+            "path": "NOTICE",
+            "blob_sha": "b9153aae9ebbe401f6b947ed7db0eb6c1ea90464",
+            "observed": "SPDX Apache-2.0 project notice plus embedded MIT notice for Naoya Inada"
+          },
+          {
+            "path": "README.md",
+            "blob_sha": "270200eaa3bd74223d7e6c514da798ea8f1fa93b",
+            "observed": "Identifies the library as SPDX Apache-2.0 and points to NOTICE"
+          },
+          {
+            "path": "go.mod",
+            "blob_sha": "ae8f9532af6b03858566536edfba37e05ca313a8",
+            "observed": "module github.com/go-openapi/runtime; go 1.26.0"
+          }
+        ],
+        "rights_assessment": "The root release evidence explains the SBOM's Apache-2.0 AND MIT conclusion at a high level: the project is Apache-2.0 and its NOTICE carries an embedded MIT component notice. The package-level SBOM declaration remains NOASSERTION and the full dependency-rights closure was not independently re-resolved in this gate.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+          "reason": "Exact provenance and root notices are recorded, but this does not constitute a complete package-level rights clearance or authorization to add Cosign/runtime functionality."
+        }
+      }
+    },
+    {
+      "name": "github.com/sigstore/rekor",
+      "version": "v1.6.6",
+      "sbom": {
+        "direct": true,
+        "license_declared": "NOASSERTION",
+        "license_concluded": "Apache-2.0 AND BSD-3-Clause",
+        "download_location": "NOASSERTION",
+        "priority_rank": 9,
+        "triage_score": 16
+      },
+      "upstream": {
+        "repository": "sigstore/rekor",
+        "repository_url": "https://github.com/sigstore/rekor",
+        "tag_ref": "refs/tags/v1.6.6",
+        "tag_type": "annotated",
+        "tag_object_sha": "0e64c011a57f06cabd005c16bf4dd4c4d78616ea",
+        "tagger": "Bob Callaway",
+        "tag_date_utc": "2026-12-14T22:17:05Z",
+        "tag_target_commit": "441aff9a872df6204ebf5fa905ee440bad0fcfee",
+        "tag_verification": {
+          "verified": false,
+          "reason": "unsigned"
+        },
+        "exact_commit_sha": "441aff9a872df6204ebf5fa905ee440bad0fcfee",
+        "commit_date_utc": "2026-12-14T16:35:00Z",
+        "commit_message": "build(deps): Bump github.com/klauspost/compress from 1.20.1 to 1.20.2 (#3125)",
+        "github_commit_verification": {
+          "verified": true,
+          "reason": "valid",
+          "verified_at_utc": "2026-12-14T16:35:01Z"
+        },
+        "root_license_metadata": "Apache-2.0",
+        "root_files": [
+          {
+            "path": "LICENSE",
+            "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+            "observed": "Apache License 2.0"
+          },
+          {
+            "path": "COPYRIGHT.txt",
+            "blob_sha": "7a01c84986423e740cae3be6db386f27a0347a25",
+            "observed": "Copyright 2021 The Sigstore Authors; Apache-2.0 notice"
+          },
+          {
+            "path": "README.md",
+            "blob_sha": "83478fc485c136ef5a75be85dbad7b0ddcbb20a3",
+            "observed": "project documentation; no separate root license declaration observed in the reviewed text"
+          },
+          {
+            "path": "go.mod",
+            "blob_sha": "19481a551cbcf5422939705591e62a1e89dfb300",
+            "observed": "module github.com/sigstore/rekor; go 1.27"
+          }
+        ],
+        "root_notice": {
+          "observed": false,
+          "path": "NOTICE"
+        },
+        "rights_assessment": "The exact root release evidence is Apache-2.0 with an Apache-2.0 COPYRIGHT file. The SBOM's BSD-3-Clause conclusion was not mapped to a specific root artifact in this gate and may reflect a transitive or embedded component; it remains unresolved for adoption purposes.",
+        "qualification": {
+          "decision_status": "PENDING",
+          "proposed_mechanism": "LINK_SPEC",
+          "import_or_runtime_action": "NONE",
+          "rights_resolution": "INCOMPLETE_NOT_CLEARED",
+          "reason": "The annotated release tag is unsigned, the package-level SBOM declaration is NOASSERTION, and the BSD-3-Clause conclusion is not yet resolved to an exact component/license notice."
+        }
+      }
+    }
+  ],
+  "conclusion": {
+    "exact_source_provenance_recorded": true,
+    "source_rights_partially_observed": true,
+    "unresolved_license_refs_cleared": false,
+    "dependency_adoption_authorized": false,
+    "candidate_status": "PENDING",
+    "next_gate": "Review k8s.io/apimachinery v0.36.2 and k8s.io/client-go v0.36.2 with exact tag/commit, root license, NOTICE/COPYRIGHT and unresolved-LicenseRef evidence."
+  },
+  "evidence_urls": [
+    "https://api.github.com/repos/go-openapi/runtime/contents?ref=750da6d608447c63cd085133db4cf6cddc307472",
+    "https://api.github.com/repos/go-openapi/runtime/commits/750da6d608447c63cd085133db4cf6cddc307472",
+    "https://api.github.com/repos/sigstore/rekor/contents?ref=441aff9a872df6204ebf5fa905ee440bad0fcfee",
+    "https://api.github.com/repos/sigstore/rekor/commits/441aff9a872df6204ebf5fa905ee440bad0fcfee"
+  ]
+}
