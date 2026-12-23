@@ -146,3 +146,6 @@
 !docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.md
 !docs/ai_upstream_cosign_sbom_license_ref_audit_r016.json
 !tests/test_ai_upstream_cosign_sbom_license_ref_audit_r016.py
+!docs/AI_UPSTREAM_CHOICE_RECONCILIATION_R017.md
+!docs/ai_upstream_choice_reconciliation_r017.json
+!tests/test_ai_upstream_choice_reconciliation_r017.py
