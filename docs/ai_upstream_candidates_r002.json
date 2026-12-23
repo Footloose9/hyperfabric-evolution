@@ -1,0 +1,308 @@
+{
+  "schema": "HYPERFABRIC_PUBLIC_AI_UPSTREAM_SUPPLEMENT_R002_V1",
+  "observed_date_utc": "2026-12-23",
+  "source_document": {
+    "path": "docs/AI_UPSTREAM_CANDIDATES_R002.md",
+    "blob": "6e38bc641953971e8edbd0d33d6700675ef9f825",
+    "review_commit": "0db4ab1dc6efd58a70522c22abafffce06b05d57",
+    "url": "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+  },
+  "scope": "Machine-readable companion to the six-candidate R002 supplement. Public research only; no adoption, dependency, runtime, security, rights or performance clearance.",
+  "decision_policy": "Inclusion is not adoption. Only a separately evidenced dated owner or maintainer decision may change PENDING to ADOPTED or REJECTED.",
+  "candidates": [
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "source": {
+        "repository_url": "https://github.com/langchain-ai/langgraph",
+        "default_branch_ref": "main",
+        "exact_commit": "2d0dc8c66c5b11e74e58dbe7fa01a09b28158d26",
+        "readme_url": "https://github.com/langchain-ai/langgraph/blob/2d0dc8c66c5b11e74e58dbe7fa01a09b28158d26/README.md",
+        "license_url": "https://github.com/langchain-ai/langgraph/blob/2d0dc8c66c5b11e74e58dbe7fa01a09b28158d26/LICENSE",
+        "license_observation": "Root LICENSE observed; package, component and transitive terms not cleared."
+      },
+      "reusable_public_behavior": "State-graph and checkpoint-oriented workflow concepts.",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "synthetic_negative_control": "Duplicate or out-of-order checkpoint event must be rejected or remain UNKNOWN, never silently accepted. NOT EXECUTED.",
+      "decision_status": "PENDING",
+      "decision_reason": "Root source and license observation do not clear package, component, transitive, security, compatibility or resource gates.",
+      "decision_date_utc": null,
+      "decision_evidence": [
+        "https://github.com/langchain-ai/langgraph/blob/2d0dc8c66c5b11e74e58dbe7fa01a09b28158d26/README.md",
+        "https://github.com/langchain-ai/langgraph/blob/2d0dc8c66c5b11e74e58dbe7fa01a09b28158d26/LICENSE",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+      ],
+      "review_trigger": {
+        "kind": "PUBLIC_RELEASE_OR_ADVISORY_OR_REVIEW_DATE",
+        "on_events": [
+          "new upstream release",
+          "relevant published security advisory",
+          "material license or dependency change"
+        ],
+        "review_no_later_than_utc": "2027-02-01",
+        "recheck": [
+          "exact source revision",
+          "component and distribution license/NOTICE terms",
+          "dependency and transitive rights",
+          "security/advisory state",
+          "compatibility and resource budget",
+          "negative-control behavior"
+        ]
+      },
+      "rights_resolution": {
+        "status": "INCOMPLETE_NOT_CLEARED",
+        "component_license_terms": "NOT_REVIEWED",
+        "distribution_notice": "NOT_REVIEWED",
+        "transitive_license_terms": "NOT_REVIEWED",
+        "security_advisories": "NOT_REVIEWED",
+        "resource_budget": "NOT_REVIEWED"
+      }
+    },
+    {
+      "id": "crewai",
+      "name": "CrewAI",
+      "source": {
+        "repository_url": "https://github.com/crewAIInc/crewAI",
+        "default_branch_ref": "main",
+        "exact_commit": "787e76622bab063a5aa1f1490ec91e5739ed1714",
+        "readme_url": "https://github.com/crewAIInc/crewAI/blob/787e76622bab063a5aa1f1490ec91e5739ed1714/README.md",
+        "license_url": "https://github.com/crewAIInc/crewAI/blob/787e76622bab063a5aa1f1490ec91e5739ed1714/LICENSE",
+        "license_observation": "Root MIT-form permission language observed; SPDX labeling, package, component and transitive terms not cleared."
+      },
+      "reusable_public_behavior": "Role, task and crew orchestration concepts with explicit task-failure boundaries.",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "synthetic_negative_control": "Undeclared tool or unavailable agent must refuse or preserve an explicit failure, not silently fall back. NOT EXECUTED.",
+      "decision_status": "PENDING",
+      "decision_reason": "Root license observation is insufficient to clear package, component, transitive, security, compatibility or resource gates.",
+      "decision_date_utc": null,
+      "decision_evidence": [
+        "https://github.com/crewAIInc/crewAI/blob/787e76622bab063a5aa1f1490ec91e5739ed1714/README.md",
+        "https://github.com/crewAIInc/crewAI/blob/787e76622bab063a5aa1f1490ec91e5739ed1714/LICENSE",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+      ],
+      "review_trigger": {
+        "kind": "PUBLIC_RELEASE_OR_ADVISORY_OR_REVIEW_DATE",
+        "on_events": [
+          "new upstream release",
+          "relevant published security advisory",
+          "material license or dependency change"
+        ],
+        "review_no_later_than_utc": "2027-02-01",
+        "recheck": [
+          "exact source revision",
+          "component and distribution license/NOTICE terms",
+          "dependency and transitive rights",
+          "security/advisory state",
+          "compatibility and resource budget",
+          "negative-control behavior"
+        ]
+      },
+      "rights_resolution": {
+        "status": "INCOMPLETE_NOT_CLEARED",
+        "component_license_terms": "NOT_REVIEWED",
+        "distribution_notice": "NOT_REVIEWED",
+        "transitive_license_terms": "NOT_REVIEWED",
+        "security_advisories": "NOT_REVIEWED",
+        "resource_budget": "NOT_REVIEWED"
+      }
+    },
+    {
+      "id": "temporal-python-sdk",
+      "name": "Temporal Python SDK",
+      "source": {
+        "repository_url": "https://github.com/temporalio/sdk-python",
+        "default_branch_ref": "main",
+        "exact_commit": "93fc7628e7dffbc14f5e97157a7af50a7bada570",
+        "readme_url": "https://github.com/temporalio/sdk-python/blob/93fc7628e7dffbc14f5e97157a7af50a7bada570/README.md",
+        "license_url": "https://github.com/temporalio/sdk-python/blob/93fc7628e7dffbc14f5e97157a7af50a7bada570/LICENSE",
+        "license_observation": "Root LICENSE observed; package, server, component and transitive terms not cleared."
+      },
+      "reusable_public_behavior": "Durable workflow/activity separation and replay-oriented failure semantics.",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "synthetic_negative_control": "Nondeterministic workflow branch or changed replay history must fail visibly, not produce a new accepted result. NOT EXECUTED.",
+      "decision_status": "PENDING",
+      "decision_reason": "Root license observation does not clear package, server compatibility, replay, dependency, security or resource gates.",
+      "decision_date_utc": null,
+      "decision_evidence": [
+        "https://github.com/temporalio/sdk-python/blob/93fc7628e7dffbc14f5e97157a7af50a7bada570/README.md",
+        "https://github.com/temporalio/sdk-python/blob/93fc7628e7dffbc14f5e97157a7af50a7bada570/LICENSE",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+      ],
+      "review_trigger": {
+        "kind": "PUBLIC_RELEASE_OR_ADVISORY_OR_REVIEW_DATE",
+        "on_events": [
+          "new upstream release",
+          "relevant published security advisory",
+          "material license or dependency change"
+        ],
+        "review_no_later_than_utc": "2027-02-01",
+        "recheck": [
+          "exact source revision",
+          "component and distribution license/NOTICE terms",
+          "dependency and transitive rights",
+          "security/advisory state",
+          "compatibility and resource budget",
+          "negative-control behavior"
+        ]
+      },
+      "rights_resolution": {
+        "status": "INCOMPLETE_NOT_CLEARED",
+        "component_license_terms": "NOT_REVIEWED",
+        "distribution_notice": "NOT_REVIEWED",
+        "transitive_license_terms": "NOT_REVIEWED",
+        "security_advisories": "NOT_REVIEWED",
+        "resource_budget": "NOT_REVIEWED"
+      }
+    },
+    {
+      "id": "sigstore-cosign",
+      "name": "Sigstore Cosign",
+      "source": {
+        "repository_url": "https://github.com/sigstore/cosign",
+        "default_branch_ref": "main",
+        "exact_commit": "f3f035b91096657a55e06b250a0c60218b92c76d",
+        "readme_url": "https://github.com/sigstore/cosign/blob/f3f035b91096657a55e06b250a0c60218b92c76d/README.md",
+        "license_url": "https://github.com/sigstore/cosign/blob/f3f035b91096657a55e06b250a0c60218b92c76d/LICENSE",
+        "license_observation": "Root Apache-2.0 LICENSE observed; component, release, identity-provider, transparency-log and transitive terms not cleared."
+      },
+      "reusable_public_behavior": "Artifact signature and identity/provenance verification concepts.",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "synthetic_negative_control": "Wrong digest, signer, issuer, missing provenance or stale transparency metadata must fail closed or remain UNKNOWN. NOT EXECUTED.",
+      "decision_status": "PENDING",
+      "decision_reason": "Root license observation does not clear component, release, identity, transparency-log, dependency, key-policy or resource gates.",
+      "decision_date_utc": null,
+      "decision_evidence": [
+        "https://github.com/sigstore/cosign/blob/f3f035b91096657a55e06b250a0c60218b92c76d/README.md",
+        "https://github.com/sigstore/cosign/blob/f3f035b91096657a55e06b250a0c60218b92c76d/LICENSE",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+      ],
+      "review_trigger": {
+        "kind": "PUBLIC_RELEASE_OR_ADVISORY_OR_REVIEW_DATE",
+        "on_events": [
+          "new upstream release",
+          "relevant published security advisory",
+          "material license or dependency change"
+        ],
+        "review_no_later_than_utc": "2027-02-01",
+        "recheck": [
+          "exact source revision",
+          "component and distribution license/NOTICE terms",
+          "dependency and transitive rights",
+          "security/advisory state",
+          "compatibility and resource budget",
+          "negative-control behavior"
+        ]
+      },
+      "rights_resolution": {
+        "status": "INCOMPLETE_NOT_CLEARED",
+        "component_license_terms": "NOT_REVIEWED",
+        "distribution_notice": "NOT_REVIEWED",
+        "transitive_license_terms": "NOT_REVIEWED",
+        "security_advisories": "NOT_REVIEWED",
+        "resource_budget": "NOT_REVIEWED"
+      }
+    },
+    {
+      "id": "osv-scanner",
+      "name": "OSV-Scanner",
+      "source": {
+        "repository_url": "https://github.com/google/osv-scanner",
+        "default_branch_ref": "main",
+        "exact_commit": "39c075afd740cfff8a573a85e51547500e22147d",
+        "readme_url": "https://github.com/google/osv-scanner/blob/39c075afd740cfff8a573a85e51547500e22147d/README.md",
+        "license_url": "https://github.com/google/osv-scanner/blob/39c075afd740cfff8a573a85e51547500e22147d/LICENSE",
+        "license_observation": "Root Apache-2.0 LICENSE observed; database, dependency, advisory and transitive terms not cleared."
+      },
+      "reusable_public_behavior": "Vulnerability matching against declared dependency or artifact identities.",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "synthetic_negative_control": "Unknown identity, malformed lockfile, stale database snapshot or unsupported ecosystem must remain UNKNOWN/HOLD, not become clean. NOT EXECUTED.",
+      "decision_status": "PENDING",
+      "decision_reason": "Root license observation does not clear database terms, scanner dependencies, advisory freshness, coverage, false-negative or resource gates.",
+      "decision_date_utc": null,
+      "decision_evidence": [
+        "https://github.com/google/osv-scanner/blob/39c075afd740cfff8a573a85e51547500e22147d/README.md",
+        "https://github.com/google/osv-scanner/blob/39c075afd740cfff8a573a85e51547500e22147d/LICENSE",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+      ],
+      "review_trigger": {
+        "kind": "PUBLIC_RELEASE_OR_ADVISORY_OR_REVIEW_DATE",
+        "on_events": [
+          "new upstream release",
+          "relevant published security advisory",
+          "material license or dependency change"
+        ],
+        "review_no_later_than_utc": "2027-02-01",
+        "recheck": [
+          "exact source revision",
+          "component and distribution license/NOTICE terms",
+          "dependency and transitive rights",
+          "security/advisory state",
+          "compatibility and resource budget",
+          "negative-control behavior"
+        ]
+      },
+      "rights_resolution": {
+        "status": "INCOMPLETE_NOT_CLEARED",
+        "component_license_terms": "NOT_REVIEWED",
+        "distribution_notice": "NOT_REVIEWED",
+        "transitive_license_terms": "NOT_REVIEWED",
+        "security_advisories": "NOT_REVIEWED",
+        "resource_budget": "NOT_REVIEWED"
+      }
+    },
+    {
+      "id": "cyclonedx-python-lib",
+      "name": "CycloneDX Python library",
+      "source": {
+        "repository_url": "https://github.com/CycloneDX/cyclonedx-python-lib",
+        "default_branch_ref": "main",
+        "exact_commit": "722853297a80233bb35fe0fb0c4c1ca0dde53cd3",
+        "readme_url": "https://github.com/CycloneDX/cyclonedx-python-lib/blob/722853297a80233bb35fe0fb0c4c1ca0dde53cd3/README.md",
+        "license_url": "https://github.com/CycloneDX/cyclonedx-python-lib/blob/722853297a80233bb35fe0fb0c4c1ca0dde53cd3/LICENSE",
+        "license_observation": "Root Apache-2.0 LICENSE observed; package extras, dependency, schema and transitive terms not cleared."
+      },
+      "reusable_public_behavior": "SBOM component/dependency object and serialization concepts.",
+      "proposed_mechanism": "LINK_SPEC",
+      "import_or_runtime_action": "NONE",
+      "synthetic_negative_control": "Missing identity, invalid package URL, conflicting hash or unsupported relation must be rejected or marked incomplete. NOT EXECUTED.",
+      "decision_status": "PENDING",
+      "decision_reason": "Root license observation does not clear package, dependency, schema, output-completeness or resource gates.",
+      "decision_date_utc": null,
+      "decision_evidence": [
+        "https://github.com/CycloneDX/cyclonedx-python-lib/blob/722853297a80233bb35fe0fb0c4c1ca0dde53cd3/README.md",
+        "https://github.com/CycloneDX/cyclonedx-python-lib/blob/722853297a80233bb35fe0fb0c4c1ca0dde53cd3/LICENSE",
+        "https://github.com/Footloose9/hyperfabric-evolution/blob/0db4ab1dc6efd58a70522c22abafffce06b05d57/docs/AI_UPSTREAM_CANDIDATES_R002.md"
+      ],
+      "review_trigger": {
+        "kind": "PUBLIC_RELEASE_OR_ADVISORY_OR_REVIEW_DATE",
+        "on_events": [
+          "new upstream release",
+          "relevant published security advisory",
+          "material license or dependency change"
+        ],
+        "review_no_later_than_utc": "2027-02-01",
+        "recheck": [
+          "exact source revision",
+          "component and distribution license/NOTICE terms",
+          "dependency and transitive rights",
+          "security/advisory state",
+          "compatibility and resource budget",
+          "negative-control behavior"
+        ]
+      },
+      "rights_resolution": {
+        "status": "INCOMPLETE_NOT_CLEARED",
+        "component_license_terms": "NOT_REVIEWED",
+        "distribution_notice": "NOT_REVIEWED",
+        "transitive_license_terms": "NOT_REVIEWED",
+        "security_advisories": "NOT_REVIEWED",
+        "resource_budget": "NOT_REVIEWED"
+      }
+    }
+  ]
+}
