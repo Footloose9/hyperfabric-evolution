@@ -122,6 +122,7 @@ Only files separately reviewed for public release belong here; a GitHub permissi
 - [Chain adapter contributor guide](docs/CHAIN_ADAPTER_GUIDE.md) — how XRPL, Xahau, EVM, Solana, Cosmos and Bitcoin communities can propose tests without live wallets
 - [XRPL typed-event conformance](docs/XRPL_TYPED_EVENT_CONFORMANCE.md) — deterministic, synthetic-only Payment/Offer and MPT test contract (not a live ledger decoder)
 - [Upstream leverage catalog](docs/UPSTREAM_LEVERAGE.md) — 18 verified public discovery candidates and specific reuse opportunities
+- [Portfolio coordination checkpoint R001](docs/PORTFOLIO_COORDINATION_R001.md) — cross-repository roles, merged exchange artifacts, and unresolved qualification gates — 18 verified public discovery candidates and specific reuse opportunities
 - [Source-and-license reuse policy](docs/UPSTREAM_REUSE_POLICY.md) — dependencies, upstream PRs, interoperability, forks and admission gates
 - [Explorer proposal](docs/EXPLORER_PROPOSAL.md) — initial offline, read-only public explorer design
 - [Wallet interoperability proposal](docs/WALLET_INTEROP_PROPOSAL.md) — generic watch-only research, no signing
