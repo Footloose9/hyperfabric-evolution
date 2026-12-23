@@ -5,7 +5,7 @@
   "repository": "Footloose9/hyperfabric-evolution",
   "parent_review": {
     "schema": "HYPERFABRIC_PUBLIC_COSIGN_SBOM_PRIORITY_R007_V1",
-    "main_commit": "bc599812767a331749783234bee54c00c897f388",
+    "main_commit": "dfa92b740e07194d3b28f9e4e9b74bc19d8469de",
     "source_document": "docs/AI_UPSTREAM_COSIGN_SBOM_PRIORITY_R007.md"
   },
   "purpose": "Reconcile the complete twelve-package Cosign v3.1.7 SPDX priority list with the exact source/root-rights records completed in R006 and R008-R013.",
