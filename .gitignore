@@ -143,3 +143,6 @@
 !docs/AI_UPSTREAM_COSIGN_LICENSE_REF_CROSSWALK_R015.md
 !docs/ai_upstream_cosign_license_ref_crosswalk_r015.json
 !tests/test_ai_upstream_cosign_license_ref_crosswalk_r015.py
+!docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.md
+!docs/ai_upstream_cosign_sbom_license_ref_audit_r016.json
+!tests/test_ai_upstream_cosign_sbom_license_ref_audit_r016.py
