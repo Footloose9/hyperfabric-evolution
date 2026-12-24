@@ -103,6 +103,7 @@
 !conformance-profile.json
 !PUBLICATION_STATUS.md
 !.github/workflows/profile-validation.yml
+!.github/workflows/rara-read-only-audit.yml
 !docs/PORTFOLIO_CONVERGENCE.md
 !docs/portfolio_upstream_crosswalk.json
 !docs/AI_UPSTREAM_COSIGN_RELEASE_R004.md
