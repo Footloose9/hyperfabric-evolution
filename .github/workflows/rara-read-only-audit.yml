@@ -1,0 +1,18 @@
+name: RaRa read-only audit
+
+# Optional, manually dispatched maintenance audit.
+# The reusable workflow is pinned to an immutable Agent Lab merge commit.
+# It produces recommendations only and never mutates this repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    uses: Footloose9/agent-conformance-lab/.github/workflows/rara-read-only-audit.yml@c81959e1788f8aad4fbbee9b32b994153a66aab2
+    with:
+      subject_repository: Footloose9/hyperfabric-evolution
+      subject_ref: main
