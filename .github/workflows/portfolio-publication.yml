@@ -44,6 +44,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: read
     steps:
       - name: Bind native execution to dispatch
         env:
@@ -58,7 +59,29 @@ jobs:
             [[ "$PACKAGE" =~ ^[0-9a-f]{40}$ ]]
           fi
           jq -n --arg dispatch "$DISPATCH_ID" --arg revision "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,revision:$revision,run:$run,attempt:$attempt}' > "$RUNNER_TEMP/native-binding.json"
+      - name: Resolve completed semantic replay
+        id: replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH: ${{ inputs.dispatch_id }}
+          PACKAGE: ${{ inputs.package_revision }}
+        run: |
+          set -euo pipefail
+          replay=false
+          if [[ -n "$DISPATCH" ]]; then
+            runs=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$GITHUB_SHA&per_page=100")
+            while IFS= read -r run; do
+              tmp=$(mktemp -d)
+              gh run download "$run" --name native-execution-binding --dir "$tmp" --repo "$GITHUB_REPOSITORY" || continue
+              if jq -e --arg dispatch "$DISPATCH" --arg package "$PACKAGE" --arg revision "$GITHUB_SHA" '.dispatch_id == $dispatch and .package_revision == $package and .revision == $revision' "$tmp/native-binding.json" >/dev/null; then
+                replay=true
+                break
+              fi
+            done < <(jq -r --arg title "Portfolio publication $DISPATCH" --arg current "$GITHUB_RUN_ID" '.[].workflow_runs[] | select(.display_title == $title and (.id|tostring) != $current and .conclusion == "success") | .id' <<< "$runs")
+          fi
+          echo "completed=$replay" >> "$GITHUB_OUTPUT"
       - name: Retrieve pinned engineering engine and retained work
+        if: steps.replay.outputs.completed != 'true'
         env:
           PACKAGE: ${{ inputs.package_revision }}
         run: |
@@ -78,6 +101,7 @@ jobs:
             git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"
           fi
       - name: Execute destination-scoped retained engineering
+        if: steps.replay.outputs.completed != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RARA_PUBLICATION_REPOSITORY: ${{ github.repository }}
@@ -110,7 +134,7 @@ jobs:
           python3 -m tools.rara_publication "$scoped"
           python3 -m tools.upstream_publication "$scoped"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.replay.outputs.completed != 'true'
         with:
           name: native-engineering-receipts
           path: ${{ runner.temp }}/native-projection
