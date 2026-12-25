@@ -38,9 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           git init engine
-          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 0ad555dbc1cba611dc07428cb99326f6b379db21
+          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 2a9105dc0f4941feb1e72a52921a336c3871267a
           git -C engine checkout --detach FETCH_HEAD
-          test "$(git -C engine rev-parse HEAD)" = 0ad555dbc1cba611dc07428cb99326f6b379db21
+          test "$(git -C engine rev-parse HEAD)" = 2a9105dc0f4941feb1e72a52921a336c3871267a
           git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census
           mkdir -p "$RUNNER_TEMP/native-ledger"
           git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"
@@ -53,10 +53,13 @@ jobs:
           set -euo pipefail
           gh auth setup-git
           ledger="$RUNNER_TEMP/native-ledger/portfolio-ledger/census"
-          python3 -m tools.rara_publication "$ledger"
-          python3 -m tools.upstream_publication "$ledger"
+          scoped="$RUNNER_TEMP/native-projection"
+          mkdir -p "$scoped"
+          python3 -m tools.destination_evidence_projection "$ledger" "$scoped" "$GITHUB_REPOSITORY"
+          python3 -m tools.rara_publication "$scoped"
+          python3 -m tools.upstream_publication "$scoped"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: native-engineering-receipts
-          path: ${{ runner.temp }}/native-ledger/portfolio-ledger/census
+          path: ${{ runner.temp }}/native-projection
