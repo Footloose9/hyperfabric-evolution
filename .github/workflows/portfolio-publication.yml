@@ -1,6 +1,17 @@
 name: Portfolio advisory publication
+run-name: Portfolio publication ${{ inputs.dispatch_id || github.sha }}
 on:
   workflow_dispatch:
+    inputs:
+      dispatch_id:
+        required: false
+        type: string
+      package_revision:
+        required: false
+        type: string
+      expected_revision:
+        required: false
+        type: string
   schedule:
     - cron: '17 */6 * * *'
   push:
@@ -34,16 +45,38 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      - name: Bind native execution to dispatch
+        env:
+          EXPECTED: ${{ inputs.expected_revision }}
+          DISPATCH_ID: ${{ inputs.dispatch_id }}
+          PACKAGE: ${{ inputs.package_revision }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$DISPATCH_ID" ]]; then
+            [[ "$DISPATCH_ID" =~ ^[0-9a-f]{64}$ ]]
+            test "$EXPECTED" = "$GITHUB_SHA"
+            [[ "$PACKAGE" =~ ^[0-9a-f]{40}$ ]]
+          fi
+          jq -n --arg dispatch "$DISPATCH_ID" --arg revision "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" --arg package "$PACKAGE" '{package_revision:$package,dispatch_id:$dispatch,revision:$revision,run:$run,attempt:$attempt}' > "$RUNNER_TEMP/native-binding.json"
       - name: Retrieve pinned engineering engine and retained work
+        env:
+          PACKAGE: ${{ inputs.package_revision }}
         run: |
           set -euo pipefail
           git init engine
-          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 2a9105dc0f4941feb1e72a52921a336c3871267a
+          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 3fc9b8967e8fdd55789acbca06ce1a396db7e29e
           git -C engine checkout --detach FETCH_HEAD
-          test "$(git -C engine rev-parse HEAD)" = 2a9105dc0f4941feb1e72a52921a336c3871267a
-          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census
+          test "$(git -C engine rev-parse HEAD)" = 3fc9b8967e8fdd55789acbca06ce1a396db7e29e
           mkdir -p "$RUNNER_TEMP/native-ledger"
-          git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"
+          if [[ -n "$PACKAGE" ]]; then
+            [[ "$PACKAGE" =~ ^[0-9a-f]{40}$ ]]
+            git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git "$PACKAGE"
+            test "$(git -C engine rev-parse FETCH_HEAD)" = "$PACKAGE"
+            git -C engine archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/native-ledger"
+          else
+            git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census
+            git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"
+          fi
       - name: Execute destination-scoped retained engineering
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,7 +88,25 @@ jobs:
           ledger="$RUNNER_TEMP/native-ledger/portfolio-ledger/census"
           scoped="$RUNNER_TEMP/native-projection"
           mkdir -p "$scoped"
-          python3 -m tools.destination_evidence_projection "$ledger" "$scoped" "$GITHUB_REPOSITORY"
+          if [[ -f "$RUNNER_TEMP/native-ledger/manifest.json" ]]; then
+            python3 - "$RUNNER_TEMP/native-ledger" "$scoped" "$GITHUB_REPOSITORY" <<'VERIFY'
+          import json, sys
+          from pathlib import Path
+          from tools.reconciliation_store import load_retained, retain
+          root, dest = map(Path, sys.argv[1:3])
+          manifest = json.loads((root/'manifest.json').read_text())
+          if manifest['repository'] != sys.argv[3].casefold():
+              raise ValueError('destination mismatch')
+          records = sorted(p.stem for p in (root/'census').glob('*.json'))
+          if records != manifest['records']:
+              raise ValueError('closure coverage mismatch')
+          for key in records:
+              if retain(dest, load_retained(root/'census', key)) != key:
+                  raise ValueError('closure identity mismatch')
+          VERIFY
+          else
+            python3 -m tools.destination_evidence_projection "$ledger" "$scoped" "$GITHUB_REPOSITORY"
+          fi
           python3 -m tools.rara_publication "$scoped"
           python3 -m tools.upstream_publication "$scoped"
       - uses: actions/upload-artifact@v4
@@ -63,3 +114,8 @@ jobs:
         with:
           name: native-engineering-receipts
           path: ${{ runner.temp }}/native-projection
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-execution-binding
+          path: ${{ runner.temp }}/native-binding.json
