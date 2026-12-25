@@ -20,9 +20,6 @@ on:
 permissions:
   contents: read
   issues: write
-concurrency:
-  group: portfolio-advisory-publication
-  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-24.04
@@ -69,15 +66,18 @@ jobs:
           set -euo pipefail
           replay=false
           if [[ -n "$DISPATCH" ]]; then
-            runs=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/portfolio-publication.yml/runs?event=workflow_dispatch&head_sha=$GITHUB_SHA&per_page=100")
-            while IFS= read -r run; do
-              tmp=$(mktemp -d)
-              gh run download "$run" --name native-execution-binding --dir "$tmp" --repo "$GITHUB_REPOSITORY" || continue
-              if jq -e --arg dispatch "$DISPATCH" --arg package "$PACKAGE" --arg revision "$GITHUB_SHA" '.dispatch_id == $dispatch and .package_revision == $package and .revision == $revision' "$tmp/native-binding.json" >/dev/null; then
+            origin=https://github.com/Footloose9/agent-conformance-lab.git
+            tmp=$(mktemp -d)
+            git -C "$tmp" init -q
+            while read -r sha ref; do
+              [[ -n "$sha" ]] || continue
+              git -C "$tmp" fetch -q --depth 1 "$origin" "$ref"
+              git -C "$tmp" show FETCH_HEAD:completion.json > "$tmp/completion.json"
+              if jq -e --arg dispatch "$DISPATCH" --arg package "$PACKAGE" --arg revision "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '.dispatch.dispatch_id == $dispatch and .dispatch.package_revision == $package and .dispatch.observed_revision == $revision and (.dispatch.repository|ascii_downcase) == ($repo|ascii_downcase) and .execution.head_sha == $revision and .execution.status == "completed" and .effects.publication_fulfilled == true' "$tmp/completion.json" >/dev/null; then
                 replay=true
                 break
               fi
-            done < <(jq -r --arg title "Portfolio publication $DISPATCH" --arg current "$GITHUB_RUN_ID" '.[].workflow_runs[] | select(.display_title == $title and (.id|tostring) != $current and .conclusion == "success") | .id' <<< "$runs")
+            done < <(git ls-remote "$origin" "refs/heads/evidence/dispatch-completion/$DISPATCH/*")
           fi
           echo "completed=$replay" >> "$GITHUB_OUTPUT"
       - name: Retrieve pinned engineering engine and retained work
