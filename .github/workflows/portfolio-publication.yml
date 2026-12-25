@@ -64,9 +64,9 @@ jobs:
         run: |
           set -euo pipefail
           git init engine
-          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 3fc9b8967e8fdd55789acbca06ce1a396db7e29e
+          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git bcfe40023c1479cb913f3aac3900c334e154a2de
           git -C engine checkout --detach FETCH_HEAD
-          test "$(git -C engine rev-parse HEAD)" = 3fc9b8967e8fdd55789acbca06ce1a396db7e29e
+          test "$(git -C engine rev-parse HEAD)" = bcfe40023c1479cb913f3aac3900c334e154a2de
           mkdir -p "$RUNNER_TEMP/native-ledger"
           if [[ -n "$PACKAGE" ]]; then
             [[ "$PACKAGE" =~ ^[0-9a-f]{40}$ ]]
