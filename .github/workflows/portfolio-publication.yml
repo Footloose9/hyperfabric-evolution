@@ -77,7 +77,7 @@ jobs:
                 replay=true
                 break
               fi
-            done < <(git ls-remote "$origin" "refs/heads/evidence/dispatch-completion/$DISPATCH/*")
+            done < <(git ls-remote "$origin" "refs/heads/evidence/dispatch-completion/$DISPATCH/*" "refs/heads/evidence/dispatch-observation/$DISPATCH/*")
           fi
           echo "completed=$replay" >> "$GITHUB_OUTPUT"
       - name: Retrieve pinned engineering engine and retained work
