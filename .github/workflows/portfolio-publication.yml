@@ -38,9 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           git init engine
-          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 6888b600bf0f1aa949c4ee44d7611f408f26ba3c
+          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 0ad555dbc1cba611dc07428cb99326f6b379db21
           git -C engine checkout --detach FETCH_HEAD
-          test "$(git -C engine rev-parse HEAD)" = 6888b600bf0f1aa949c4ee44d7611f408f26ba3c
+          test "$(git -C engine rev-parse HEAD)" = 0ad555dbc1cba611dc07428cb99326f6b379db21
           git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census
           mkdir -p "$RUNNER_TEMP/native-ledger"
           git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"
