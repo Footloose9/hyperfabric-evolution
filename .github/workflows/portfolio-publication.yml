@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   push:
-    branches: ["feat/portfolio-publication-r002"]
+    branches: ["main"]
     paths: [".github/workflows/portfolio-publication.yml"]
 permissions:
   contents: read
@@ -27,3 +27,36 @@ jobs:
         run: |
           export PROVIDER_SHA="$(git -C provider rev-parse HEAD)"
           python3 publisher.py
+  native-engineering:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Retrieve pinned engineering engine and retained work
+        run: |
+          set -euo pipefail
+          git init engine
+          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git 6888b600bf0f1aa949c4ee44d7611f408f26ba3c
+          git -C engine checkout --detach FETCH_HEAD
+          test "$(git -C engine rev-parse HEAD)" = 6888b600bf0f1aa949c4ee44d7611f408f26ba3c
+          git -C engine fetch --depth 1 https://github.com/Footloose9/agent-conformance-lab.git refs/heads/evidence/federated-census
+          mkdir -p "$RUNNER_TEMP/native-ledger"
+          git -C engine archive FETCH_HEAD portfolio-ledger/census | tar -x -C "$RUNNER_TEMP/native-ledger"
+      - name: Execute destination-scoped retained engineering
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RARA_PUBLICATION_REPOSITORY: ${{ github.repository }}
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          ledger="$RUNNER_TEMP/native-ledger/portfolio-ledger/census"
+          python3 -m tools.rara_publication "$ledger"
+          python3 -m tools.upstream_publication "$ledger"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-engineering-receipts
+          path: ${{ runner.temp }}/native-ledger/portfolio-ledger/census
