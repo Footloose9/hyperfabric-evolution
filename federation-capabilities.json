@@ -1,0 +1,61 @@
+{
+  "schema_version": "public-integrity.federation-capabilities.v1",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "default_branch": "main",
+  "role": "public research umbrella and interoperability dogfooding track",
+  "side_effect_policy": "manual-opt-in",
+  "surfaces": [
+    {
+      "kind": "tests",
+      "path": "tests",
+      "visibility": "public"
+    },
+    {
+      "kind": "documentation",
+      "path": "docs",
+      "visibility": "public"
+    },
+    {
+      "kind": "public-artifacts",
+      "path": "hyperfabric_public",
+      "visibility": "public"
+    },
+    {
+      "kind": "research",
+      "path": "research",
+      "visibility": "public"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "hyperfabric-python-tests",
+      "kind": "native-ci",
+      "path": "tests",
+      "command": "python3 -B -m unittest discover -s tests -v",
+      "runtime": "python3",
+      "side_effects": "local-output-only"
+    },
+    {
+      "id": "hyperfabric-javascript-tests",
+      "kind": "native-ci",
+      "path": "tests",
+      "command": "node --test tests/*.test.cjs",
+      "runtime": "node",
+      "side_effects": "local-output-only"
+    },
+    {
+      "id": "hyperfabric-site-syntax",
+      "kind": "native-ci",
+      "path": "docs",
+      "command": "for script in docs/*.js; do node --check \"$script\"; done",
+      "runtime": "node",
+      "side_effects": "none"
+    }
+  ],
+  "dogfood": {
+    "mode": "contract-first",
+    "fixture_policy": "central-synthetic-fixtures",
+    "consumer_selection": "central-federation-manifest",
+    "promotion": "never-implicit"
+  }
+}
