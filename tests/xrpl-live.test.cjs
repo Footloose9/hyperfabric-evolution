@@ -76,10 +76,14 @@ test("parseLedger requires a successful validated ledger with consistent anchors
     }
   );
 
+  const mismatchedHash = ledgerPayload();
+  mismatchedHash.result.ledger.ledger_hash = OTHER_HASH;
+  const mismatchedIndex = ledgerPayload();
+  mismatchedIndex.result.ledger.ledger_index = 101;
   for (const payload of [
     ledgerPayload({result: {validated: false}}),
-    ledgerPayload({ledger_hash: OTHER_HASH}),
-    ledgerPayload({ledger: {ledger_index: 101}})
+    mismatchedHash,
+    mismatchedIndex
   ]) {
     assert.throws(() => xrpl.parseLedger(payload), /refused|inconsistent|validated/i);
   }
@@ -123,7 +127,7 @@ test("request has a strict read-only method allowlist and no credentials", async
   assert.equal(calls[0].options.referrerPolicy, "no-referrer");
   assert.equal(JSON.parse(calls[0].options.body).method, "ledger");
   assert.equal(JSON.parse(calls[1].options.body).method, "account_info");
-  assert.throws(
+  await assert.rejects(
     () => xrpl.request("submit", {}, fetcher),
     /read-only/i
   );
