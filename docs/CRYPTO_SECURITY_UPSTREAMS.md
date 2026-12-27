@@ -247,3 +247,35 @@ external signer, query a wallet, submit a transaction, or invoke a background se
 **R004 disposition:** durable public-source catalog appended; no dependency, code, vector,
 key, signer, wallet, or runtime adoption. The next qualified action should be selected
 from a demonstrated Hyperfabric requirement and remain a separate, small reviewable change.
+
+---
+
+## R005 current-head revalidation
+
+Observation date: 2026-12-27 UTC. This addendum preserves the earlier R001-R004 records and adds a current-head revalidation. It remains documentation/reference only: no upstream code, package, vector, key, credential, network client, signer, wallet path, service, scheduler, or deployment behavior was imported or executed.
+
+The current-head values below were obtained from the public GitHub repository object, the first commit on the repository's default branch, and the exact root LICENSE path. The exact root NOTICE path was not returned in this bounded scan for these entries. That is not evidence that transitive dependencies or generated artifacts have no notices. No code-reuse or redistribution decision is made here.
+
+| Candidate | Default branch and observed head | Rights observation | Maintenance observation | Current decision |
+|---|---|---|---|---|
+| [C2SP/Wycheproof](https://github.com/C2SP/wycheproof) | main; [cb2308fa39a7451e03405ef4796d62dc9924d82d](https://github.com/C2SP/wycheproof/commit/cb2308fa39a7451e03405ef4796d62dc9924d82d); 2026-12-14 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/C2SP/wycheproof/blob/cb2308fa39a7451e03405ef4796d62dc9924d82d/LICENSE) is Apache 2.0 | Active at the observation; latest commit updated the Go toolchain | PENDING; link/specification for fabricated offline crypto negative controls |
+| [sigstore/cosign](https://github.com/sigstore/cosign) | main; [f3f035b91096657a55e06b250a0c60218b92c76d](https://github.com/sigstore/cosign/commit/f3f035b91096657a55e06b250a0c60218b92c76d); 2026-12-21 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/sigstore/cosign/blob/f3f035b91096657a55e06b250a0c60218b92c76d/LICENSE) is Apache 2.0 | Active at the observation; dependency maintenance commits present | PENDING; link/specification for artifact identity and provenance boundaries |
+| [slsa-framework/slsa-github-generator](https://github.com/slsa-framework/slsa-github-generator) | main; [0e6b7f6378de8afbc8b31f7f6f820efc6d186552](https://github.com/slsa-framework/slsa-github-generator/commit/0e6b7f6378de8afbc8b31f7f6f820efc6d186552); 2026-12-02 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/slsa-framework/slsa-github-generator/blob/0e6b7f6378de8afbc8b31f7f6f820efc6d186552/LICENSE) is Apache 2.0 | Repository is archived; current compatibility cannot be assumed | HOLD; historical comparison only |
+| [theupdateframework/python-tuf](https://github.com/theupdateframework/python-tuf) | develop; [ce26d244cc94e419ab758740064227daa7a918fb](https://github.com/theupdateframework/python-tuf/commit/ce26d244cc94e419ab758740064227daa7a918fb); 2026-12-16 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/theupdateframework/python-tuf/blob/ce26d244cc94e419ab758740064227daa7a918fb/LICENSE) is Apache 2.0 | Active at the observation; default branch is develop, not main | PENDING; link/specification for offline metadata and rollback fixtures |
+| [in-toto/in-toto](https://github.com/in-toto/in-toto) | develop; [e352b43ad7cb8915d84c36d791aa61346152a0a3](https://github.com/in-toto/in-toto/commit/e352b43ad7cb8915d84c36d791aa61346152a0a3); 2026-08-27 | GitHub metadata reports NOASSERTION; [root LICENSE](https://github.com/in-toto/in-toto/blob/e352b43ad7cb8915d84c36d791aa61346152a0a3/LICENSE) contains Apache 2.0 terms. This discrepancy remains unresolved. | Active, but no newer default-branch commit was observed in this snapshot | HOLD; resolve component and transitive rights before reuse |
+| [ossf/scorecard](https://github.com/ossf/scorecard) | main; [c8e32a17617919167120268f1f362f735c521cb3](https://github.com/ossf/scorecard/commit/c8e32a17617919167120268f1f362f735c521cb3); 2026-12-27 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/ossf/scorecard/blob/c8e32a17617919167120268f1f362f735c521cb3/LICENSE) is Apache 2.0 | Active at the observation; same-day maintenance commit observed | PENDING; external checklist/reference only, never a security certification |
+| [google/osv-scanner](https://github.com/google/osv-scanner) | main; [39c075afd740cfff8a573a85e51547500e22147d](https://github.com/google/osv-scanner/commit/39c075afd740cfff8a573a85e51547500e22147d); 2026-12-23 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/google/osv-scanner/blob/39c075afd740cfff8a573a85e51547500e22147d/LICENSE) is Apache 2.0 | Active at the observation | PENDING; offline vulnerability-record matching reference only |
+| [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | master; [5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c](https://github.com/gitleaks/gitleaks/commit/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c); 2026-10-23 | GitHub metadata MIT; [root LICENSE](https://github.com/gitleaks/gitleaks/blob/5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c/LICENSE) is MIT | Active, but the observed head predates this snapshot | PENDING; synthetic secret-pattern negative controls only |
+| [anchore/syft](https://github.com/anchore/syft) | main; [34cc8f92b7eaca8d4c4fee1bb5245ea4445c549f](https://github.com/anchore/syft/commit/34cc8f92b7eaca8d4c4fee1bb5245ea4445c549f); 2026-12-25 | GitHub metadata Apache-2.0; [root LICENSE](https://github.com/anchore/syft/blob/34cc8f92b7eaca8d4c4fee1bb5245ea4445c549f/LICENSE) is Apache 2.0 | Active at the observation; dependency maintenance commit observed | PENDING; SBOM schema/reference only, not license clearance |
+
+### Current disposition
+
+The current-head revalidation changes no adoption status:
+
+- SLSA GitHub Generator remains HOLD because it is archived.
+- in-toto remains HOLD because GitHub metadata reports NOASSERTION despite Apache terms in the root LICENSE; that is a rights discrepancy, not permission.
+- The other seven candidates remain PENDING. PENDING means “requires a named future review,” not approval.
+- The exact source, component, transitive-license, notice, security-advisory, and maintenance gates remain separate.
+- A signature, attestation, score, SBOM, scan, or test-vector result remains evidence of only the property it actually measures. None creates execution authority or proves safety.
+
+The next permitted step is a separate, narrow qualification of one concrete public interface or fabricated fixture family with exact source files, rights mapping, failure behavior, and independently reviewable tests. No dependency or source import is part of this revalidation.
