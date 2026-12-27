@@ -82,6 +82,7 @@
 !tests/test_contribution_integrity.py
 !tests/test_xrpl_conformance.py
 !tests/capability-gallery.test.cjs
+!tests/xrpl-live.test.cjs
 !docs/SOLANA_SYNTHETIC_CONFORMANCE.md
 !hyperfabric_public/solana_conformance.py
 !tests/fixtures/solana_synthetic.json
