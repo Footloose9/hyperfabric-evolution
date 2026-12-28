@@ -167,6 +167,8 @@ class ReplayCandidate:
             raise ValueError("delivered values must be AssetAmount values")
         if any(not isinstance(item, VenueDelta) for item in self.venue_deltas):
             raise ValueError("venue deltas must be VenueDelta values")
+        if any(item.transaction_hash != self.transaction_hash for item in self.venue_deltas):
+            raise ValueError("venue delta must belong to candidate transaction")
 
 
 @dataclass(frozen=True)
