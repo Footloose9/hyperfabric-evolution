@@ -254,5 +254,31 @@
       "delta_lamports": "90316567724",
       "delta_sol": "90.316567724"
     }
+  ],
+  "receiver_summary": [
+    {
+      "address": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "expected_count": 6,
+      "expected_lamport_subtotal": "91045996728",
+      "expected_sol_subtotal": "91.045996728"
+    },
+    {
+      "address": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "expected_count": 6,
+      "expected_lamport_subtotal": "81311307277",
+      "expected_sol_subtotal": "81.311307277"
+    },
+    {
+      "address": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW",
+      "expected_count": 3,
+      "expected_lamport_subtotal": "58075219114",
+      "expected_sol_subtotal": "58.075219114"
+    },
+    {
+      "address": "2MvedfmXiKJzuSn8e7FXQnn6A5jHxaEqJW1XmD5ZjwPi",
+      "expected_count": 2,
+      "expected_lamport_subtotal": "180583986989",
+      "expected_sol_subtotal": "180.583986989"
+    }
   ]
 }
