@@ -196,7 +196,7 @@ class RouteAssessmentTests(unittest.TestCase):
 
     def test_hypothesis_or_unknown_state_is_inconclusive(self):
         route = CrossChainRoute(
-            self.route.endpoints,
+            self.route.endpoints.values(),
             [
                 self.route.legs["sim:deposit"],
                 self.route.legs["sim:bridge_settlement"],
