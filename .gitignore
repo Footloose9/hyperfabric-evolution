@@ -211,3 +211,6 @@
 !docs/BITX_EVM_EVENT_DELTA_R002.md
 !docs/bitx_evm_event_delta_r002.json
 !tests/test_bitx_evm_event_delta_r002.py
+!docs/BITX_COSMOS_IBC_DENOM_TRACE_R001.md
+!docs/bitx_cosmos_ibc_denom_trace_r001.json
+!tests/test_bitx_cosmos_ibc_denom_trace_r001.py
