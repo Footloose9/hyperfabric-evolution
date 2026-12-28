@@ -206,3 +206,5 @@
 !docs/xrpl_transaction_index_replay_r001.json
 !hyperfabric_public/xrpl_replay_contract.py
 !tests/test_xrpl_replay_contract.py
+!docs/BITX_CROSS_CHAIN_DOGFOOD_R001.md
+!docs/bitx_cross_chain_dogfood_r001.json
