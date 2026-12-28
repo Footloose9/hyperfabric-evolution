@@ -179,3 +179,6 @@
 !docs/EVERNODE_SOLANA_ROUTE_SLICE_R005.md
 !tests/fixtures/evernode_solana_route_slice_r005.json
 !tests/test_evernode_solana_route_slice_r005.py
+!hyperfabric_public/evernode_anchor_contract.py
+!tests/test_evernode_anchor_contract.py
+!docs/EVERNODE_ANCHOR_CONTRACT_R005.md
