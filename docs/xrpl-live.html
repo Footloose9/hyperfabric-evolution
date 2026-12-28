@@ -53,6 +53,7 @@
       <p>This makes three manual read-only calls: a validated ledger header, account_info, and a bounded account_lines page, all pinned to the same ledger hash. It reports public account state only; it never proves ownership, spendability, token custody, or signing authority.</p>
       <button id="read-account-state" type="button">Read watch-only account state</button>
       <div id="state-result" class="status" role="status" aria-live="polite">Not queried.</div>
+      <pre id="state-lines" class="status" role="region" aria-label="Reported trust lines" aria-live="polite">Not queried.</pre>
     </section>
     <section aria-labelledby="limits-heading">
       <h2 id="limits-heading">Scope and limitations</h2>
