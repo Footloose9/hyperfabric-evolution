@@ -176,3 +176,6 @@
 !docs/EVERNODE_XAHAU_CROSSCHAIN_R004.md
 !tests/fixtures/evernode_xahau_crosschain_r004.json
 !tests/test_evernode_xahau_crosschain_r004.py
+!docs/EVERNODE_SOLANA_ROUTE_SLICE_R005.md
+!tests/fixtures/evernode_solana_route_slice_r005.json
+!tests/test_evernode_solana_route_slice_r005.py
