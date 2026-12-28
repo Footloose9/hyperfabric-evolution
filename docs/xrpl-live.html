@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://xrplcluster.com; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Read-only XRP Ledger validated ledger and public XRP balance observations. Manual, provider-reported, no wallet or signing.">
+  <meta name="description" content="Read-only XRP Ledger validated ledger and watch-only public account observations. Manual, provider-reported, no wallet or signing.">
   <title>XRPL Mainnet — read-only validated observations | Hyperfabric Evolution</title>
   <link rel="stylesheet" href="./xrpl-live.css">
   <link rel="stylesheet" href="./retro-future.css">
@@ -17,7 +17,7 @@
   <header>
     <a href="./">Hyperfabric Evolution — research portal</a>
     <p class="tag">XRPL MAINNET / MANUAL READ ONLY / PUBLIC PROVIDER</p>
-    <h1>Real ledger observations. No wallet required.</h1>
+    <h1>Real ledger observations. Watch-only account state.</h1>
     <p>This page can query a public XRP Ledger node on demand. It does not sign,
       submit transactions, manage wallets, provide financial advice, or infer account ownership.
       The separate research graph remains explicitly synthetic.</p>
@@ -49,15 +49,21 @@
         No account address is intentionally stored by this page.</small></p>
       <button id="read-account" type="button">Read public XRP balance</button>
       <div id="account-result" class="status" role="status" aria-live="polite">Not queried.</div>
+      <h3>Complete watch-only account state</h3>
+      <p>This makes three manual read-only calls: a validated ledger header, account_info, and a bounded account_lines page, all pinned to the same ledger hash. It reports public account state only; it never proves ownership, spendability, token custody, or signing authority.</p>
+      <button id="read-account-state" type="button">Read watch-only account state</button>
+      <div id="state-result" class="status" role="status" aria-live="polite">Not queried.</div>
+      <pre id="state-lines" class="status" role="region" aria-label="Reported trust lines" aria-live="polite">Not queried.</pre>
     </section>
     <section aria-labelledby="limits-heading">
       <h2 id="limits-heading">Scope and limitations</h2>
       <ul>
-        <li>One manually initiated ledger query, or two read-only RPC calls for an account query
-          (validated ledger header followed by account_info pinned to its hash).
-          No polling or background service.</li>
-        <li>Native XRP balance only. Issued tokens require exact currency plus issuer;
-          MPTs have different identities. This utility reports none of those balances.</li>
+        <li>One manually initiated ledger query; two calls for the native-XRP view; or three calls
+          for complete bounded watch-only state (validated ledger header, account_info and
+          account_lines pinned to the same hash). No polling or background service.</li>
+        <li>The watch-only state includes provider-reported native XRP, account sequence,
+          owner count and a complete bounded trust-line set with exact currency identifiers.
+          It does not calculate spendable XRP, issued-asset value, MPT balances or prices.</li>
         <li>Queries always use XRPL Mainnet and a validated ledger. The provider-reported
           ledger close time is shown. Live results more than 120 seconds old or more than
           30 seconds ahead of the device clock are refused. An incorrect clock may cause
@@ -66,7 +72,8 @@
         <li>The public provider may rate-limit, change policy, become unavailable, or return errors.
           A single provider's response is not independently authenticated consensus evidence.</li>
         <li>No wallet extension, signer, transaction builder, funded transaction, API key, cookie,
-          analytics tracker, account history storage, or user account is used.</li>
+          analytics tracker, account history storage, or user account is used. Enter only public
+          classic addresses; never enter seed phrases, secrets or private keys.</li>
       </ul>
       <p>Source: <a href="https://github.com/Footloose9/hyperfabric-evolution/blob/main/docs/xrpl-live.js"
         rel="noopener noreferrer" referrerpolicy="no-referrer">public client code</a>.

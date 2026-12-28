@@ -8,6 +8,8 @@
   var ADDRESS_SHAPE = /^r[A-Za-z0-9]{24,34}$/;
   var HASH_SHAPE = /^[0-9A-Fa-f]{64}$/;
   var INTEGER_SHAPE = /^(0|[1-9][0-9]*)$/;
+  var DECIMAL_SHAPE = /^[+-]?(?:0|[1-9][0-9]*)(?:[.][0-9]+)?(?:[eE][+-]?[0-9]{1,3})?$/;
+  var MAX_ACCOUNT_LINES = 200;
 
   function refuse(reason) { throw new Error(reason); }
   function isObject(x) { return x !== null && typeof x === "object" && !Array.isArray(x); }
@@ -71,6 +73,28 @@
     }
     return account;
   }
+  function nonNegativeInteger(value, label) {
+    var str = String(value);
+    if (!INTEGER_SHAPE.test(str)) { refuse("Invalid " + label + ". Observation refused."); }
+    var n = Number(str);
+    if (!Number.isSafeInteger(n) || n < 0) { refuse("Invalid " + label + ". Observation refused."); }
+    return n;
+  }
+  function decimalText(value, label) {
+    if (typeof value !== "string" || value.length > 80 || !DECIMAL_SHAPE.test(value)) {
+      refuse("Invalid " + label + ". Observation refused.");
+    }
+    return value;
+  }
+  function validTrustlineCurrency(value) {
+    if (typeof value !== "string" ||
+        (value.length !== 3 && value.length !== 40) ||
+        (value.length === 3 && !/^[A-Za-z0-9]{3}$/.test(value)) ||
+        (value.length === 40 && !/^[0-9A-Fa-f]{40}$/.test(value))) {
+      refuse("Invalid trust-line currency. Observation refused.");
+    }
+    return value.length === 40 ? value.toUpperCase() : value;
+  }
   function formatDrops(drops) {
     if (typeof drops !== "string" || drops.length > 40 || !INTEGER_SHAPE.test(drops)) {
       refuse("Invalid XRP drops value; no balance displayed.");
@@ -93,16 +117,63 @@
     var index = ledgerIndex(r.ledger_index);
     var hash = validHash(r.ledger_hash);
     var balance = formatDrops(r.account_data.Balance);
+    var sequence = r.account_data.Sequence === undefined ? null : nonNegativeInteger(r.account_data.Sequence, "account sequence");
+    var ownerCount = r.account_data.OwnerCount === undefined ? null : nonNegativeInteger(r.account_data.OwnerCount, "account owner count");
+    var flags = r.account_data.Flags === undefined ? null : nonNegativeInteger(r.account_data.Flags, "account flags");
     return Object.freeze({
       network: "XRPL Mainnet", account: account, xrp: balance,
+      sequence: sequence, owner_count: ownerCount, flags: flags,
       ledger_index: index, ledger_hash: hash,
       source: ENDPOINT, provider_reports_validated: true,
-      scope: "Native XRP balance only; excludes trust-line tokens and MPTs."
+      scope: "Native XRP balance only; excludes trust-line tokens and MPTs. Optional account metadata is provider-reported and does not prove ownership or spendability."
+    });
+  }
+  function parseAccountLines(payload, requestedAddress) {
+    var account = checkAddressShape(requestedAddress);
+    var r = getResult(payload);
+    if (r.error === "actNotFound") {
+      refuse("Account is not present in this validated ledger. This is not an empty wallet.");
+    }
+    ensureValidated(r);
+    if (r.account !== account || !Array.isArray(r.lines)) {
+      refuse("Provider trust-line identity or data mismatch. Observation refused.");
+    }
+    var index = ledgerIndex(r.ledger_index);
+    var hash = validHash(r.ledger_hash);
+    if (r.marker !== undefined && r.marker !== null) {
+      refuse("Provider returned an incomplete trust-line page; full watch-only state is unavailable.");
+    }
+    if (r.lines.length > MAX_ACCOUNT_LINES) {
+      refuse("Trust-line response exceeds the bounded observation limit.");
+    }
+    var lines = r.lines.map(function (line) {
+      if (!isObject(line)) { refuse("Malformed trust-line entry. Observation refused."); }
+      var peer = checkAddressShape(line.account);
+      var currency = validTrustlineCurrency(line.currency);
+      var balance = decimalText(line.balance, "trust-line balance");
+      var limit = decimalText(line.limit, "trust-line limit");
+      var limitPeer = decimalText(line.limit_peer, "peer trust-line limit");
+      return Object.freeze({
+        account: peer, currency: currency, balance: balance,
+        limit: limit, limit_peer: limitPeer,
+        no_ripple: line.no_ripple === true,
+        no_ripple_peer: line.no_ripple_peer === true,
+        freeze: line.freeze === true,
+        freeze_peer: line.freeze_peer === true,
+        authorized: line.authorized === true,
+        peer_authorized: line.peer_authorized === true
+      });
+    });
+    return Object.freeze({
+      network: "XRPL Mainnet", account: account, ledger_index: index,
+      ledger_hash: hash, trust_lines: Object.freeze(lines),
+      trust_line_count: lines.length, page_complete: true,
+      source: ENDPOINT, provider_reports_validated: true
     });
   }
   async function request(method, args, fetcher) {
-    if (method !== "ledger" && method !== "account_info") {
-      refuse("This public view supports read-only ledger and account_info only.");
+    if (method !== "ledger" && method !== "account_info" && method !== "account_lines") {
+      refuse("This public view supports read-only ledger, account_info and account_lines only.");
     }
     var f = fetcher || (typeof root.fetch === "function" ? root.fetch.bind(root) : null);
     if (!f) { refuse("Browser fetch is unavailable."); }
@@ -156,10 +227,40 @@
       pinned_to_observed_ledger: true
     }));
   }
+  async function readAccountState(address, fetcher) {
+    checkAddressShape(address);
+    // The complete watch-only state is pinned to one provider-reported validated ledger.
+    var ledger = await readLedger(fetcher);
+    var account = parseAccount(await request("account_info", {
+      account: address, ledger_hash: ledger.ledger_hash
+    }, fetcher), address);
+    if (account.sequence === null || account.owner_count === null) {
+      refuse("Provider omitted required account state fields.");
+    }
+    var lines = parseAccountLines(await request("account_lines", {
+      account: address, ledger_hash: ledger.ledger_hash, limit: MAX_ACCOUNT_LINES
+    }, fetcher), address);
+    for (var observation of [account, lines]) {
+      if (observation.ledger_index !== ledger.ledger_index ||
+          observation.ledger_hash !== ledger.ledger_hash) {
+        refuse("Watch-only account data disagrees with the pinned validated ledger.");
+      }
+    }
+    return Object.freeze(Object.assign({}, account, {
+      ledger_close_time_utc: ledger.ledger_close_time_utc,
+      trust_lines: lines.trust_lines,
+      trust_line_count: lines.trust_line_count,
+      trust_line_page_complete: lines.page_complete,
+      pinned_to_observed_ledger: true,
+      state_scope: "Provider-reported account_info and complete account_lines at one validated ledger."
+    }));
+  }
   var api = Object.freeze({
     endpoint: ENDPOINT, checkAddressShape: checkAddressShape, formatDrops: formatDrops,
     parseLedger: parseLedger, parseAccount: parseAccount,
-    readLedger: readLedger, readAccount: readAccount, request: request
+    parseAccountLines: parseAccountLines,
+    readLedger: readLedger, readAccount: readAccount,
+    readAccountState: readAccountState, request: request
   });
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   root.HyperfabricXRPLReadOnly = api;
@@ -170,7 +271,7 @@
     if (element) { element.textContent = text; }
   }
   function busy(flag) {
-    for (var id of ["read-ledger", "read-account"]) {
+    for (var id of ["read-ledger", "read-account", "read-account-state"]) {
       var element = document.getElementById(id);
       if (element) { element.disabled = flag; }
     }
@@ -208,10 +309,43 @@
       setText("account-result", "UNAVAILABLE — " + error.message);
     } finally { busy(false); }
   }
+  async function showAccountState() {
+    busy(true);
+    setText("state-result", "Preparing complete watch-only account observation...");
+    try {
+      var element = document.getElementById("public-address");
+      var address = element ? element.value.trim() : "";
+      var state = await readAccountState(address);
+      var trustlineText = state.trust_line_count === 0
+        ? "No reported trust lines."
+        : state.trust_line_count + " complete reported trust line(s).";
+      setText("state-result",
+        "Watch-only state at validated ledger " + state.ledger_index +
+        ": " + state.account + " reports " + state.xrp + " native XRP" +
+        " | Sequence: " + state.sequence +
+        " | Owner count: " + state.owner_count +
+        " | " + trustlineText +
+        " | Ledger hash: " + state.ledger_hash +
+        " | Closed: " + state.ledger_close_time_utc +
+        ". This is provider-reported public state, not ownership, spendability, or signing authority." +
+        " Source: " + state.source + ".");
+      var linesText = state.trust_lines.map(function (line) {
+        return line.currency + " | peer " + line.account +
+          " | balance " + line.balance +
+          " | limit " + line.limit +
+          " | peer limit " + line.limit_peer;
+      }).join("\\n");
+      setText("state-lines", linesText || "No reported trust lines.");
+    } catch (error) {
+      setText("state-result", "UNAVAILABLE — " + error.message);
+    } finally { busy(false); }
+  }
   document.addEventListener("DOMContentLoaded", function () {
     var ledger = document.getElementById("read-ledger");
     var account = document.getElementById("read-account");
+    var state = document.getElementById("read-account-state");
     if (ledger) { ledger.addEventListener("click", showLedger); }
     if (account) { account.addEventListener("click", showAccount); }
+    if (state) { state.addEventListener("click", showAccountState); }
   });
 })(typeof globalThis !== "undefined" ? globalThis : this);
