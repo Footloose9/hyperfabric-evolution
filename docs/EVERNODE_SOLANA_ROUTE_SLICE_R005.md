@@ -11,7 +11,7 @@ R005 adds a second independently reproduced Solana transfer to the R004 slice. B
 
 | Signature | Destination | Finalized slot/time | SOL delta |
 |---|---|---|---:|
-| 52ecFJYEDMrPvNmDs4Wk8p6fZbNuaheBShMqbNt1Ggq1jPsaZwn21rajr72q8iuktEHguXKwqXuhiCpU4UtpUrg1 | HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW | 484580142 / 2026-12-22T11:16:50Z | 14.522430022 |
+| 52ecFJYJEDMrPvNmDs4Wk8p6fZbNuaheBShMqbNt1Ggq1jPsaZwn21rajr72q8iuktEHguXKwqXuhiCpU4UtpUrg1 | HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW | 484580142 / 2026-12-22T11:16:50Z | 14.522430022 |
 | 4dXSKNcTf9BgBJqVUskBHfK6bhanop28XXqdvJn5UNrz99GYaUrfukr6ApapZsf9TZ1gyX88MiM1WzEoU7r3matr | EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L | 484532987 / 2026-12-22T08:26:44Z | 12.826772467 |
 | **Reproduced slice total** | — | — | **27.349202489** |
 
