@@ -238,3 +238,79 @@ def from_r004_fixture(fixture: Mapping[str, object]) -> ValidatedAnchorSet:
         route_context_limit=limit,
         prohibited_inferences=tuple(prohibited),
     )
+
+
+def from_r005_slice_fixture(fixture: Mapping[str, object]) -> ValidatedAnchorSet:
+    """Parse the partial finalized Solana slice without promoting its context."""
+    if not isinstance(fixture, Mapping):
+        raise ValueError("fixture object required")
+    if fixture.get("schema_version") != "hyperfabric.evernode_solana_route_slice.v1":
+        raise ValueError("unsupported R005 slice schema")
+    if fixture.get("status") != "partial_finalized_slice":
+        raise ValueError("R005 slice must remain partial")
+    source = _mapping("R005 source", fixture.get("source"))
+    if source.get("method") != "getTransaction":
+        raise ValueError("R005 source must use getTransaction")
+    if source.get("commitment") != "finalized" or source.get("max_supported_transaction_version") != 0:
+        raise ValueError("R005 source must be finalized and version-bounded")
+    source_endpoint = _required_string("source endpoint", source.get("endpoint"))
+    program_id = _required_string("program id", source.get("program_id"))
+    instruction_log = _required_string("instruction log", source.get("instruction_log"))
+    if not program_id or instruction_log != "FinalizeTransferSol":
+        raise ValueError("unsupported R005 Solana source")
+
+    asset = AssetIdentity("solana", "native", "SOL")
+    anchors = []
+    raw_anchors = fixture.get("anchors")
+    if not isinstance(raw_anchors, list) or not raw_anchors:
+        raise ValueError("R005 slice requires anchors")
+    for raw in raw_anchors:
+        row = _mapping("R005 anchor", raw)
+        if row.get("evidence_class") != _LEDGER_FACT:
+            raise ValueError("R005 anchor must remain a ledger-derived fact")
+        if row.get("execution_error") is not None:
+            raise ValueError("R005 anchor has an execution error")
+        anchor_id = _required_string("R005 anchor id", row.get("id"))
+        signature = _required_string("R005 signature", row.get("signature"))
+        slot = _optional_int("R005 slot", row.get("slot"))
+        if slot is None:
+            raise ValueError("R005 anchor requires a slot")
+        delta_lamports = _required_string("R005 lamport delta", row.get("delta_lamports"))
+        delta_sol = _required_string("R005 SOL delta", row.get("delta_sol"))
+        try:
+            sender_delta = int(row["sender_pre_lamports"]) - int(row["sender_post_lamports"])
+            receiver_delta = int(row["receiver_post_lamports"]) - int(row["receiver_pre_lamports"])
+            declared_delta = int(delta_lamports)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("R005 balance fields must be integer strings") from exc
+        if sender_delta != receiver_delta or receiver_delta != declared_delta:
+            raise ValueError("R005 sender and receiver deltas do not reconcile")
+        anchors.append(ValidatedLedgerAnchor(
+            anchor_id=anchor_id,
+            network="solana",
+            asset=asset,
+            amount=AssetAmount(asset, delta_sol),
+            reference_kind="signature",
+            reference=signature,
+            finality=_FINALIZED,
+            completeness=_COMPLETE,
+            evidence_class=_LEDGER_FACT,
+            result_state="finalized",
+            source_endpoint=source_endpoint,
+            source_methods=("getTransaction",),
+            slot=slot,
+        ))
+
+    reported = _mapping("R005 reported context", fixture.get("reported_context"))
+    if reported.get("evidence_class") != "REPORTED_NOT_CANONICAL":
+        raise ValueError("R005 reported context cannot be promoted")
+    limit = _required_string("R005 context limit", reported.get("limit"))
+    prohibited = fixture.get("prohibited_inferences", ())
+    if not isinstance(prohibited, list) or any(not isinstance(item, str) for item in prohibited):
+        raise ValueError("R005 prohibited inferences must be a string list")
+    return ValidatedAnchorSet(
+        anchors=tuple(anchors),
+        route_context_class="REPORTED_NOT_CANONICAL",
+        route_context_limit=limit,
+        prohibited_inferences=tuple(prohibited),
+    )
