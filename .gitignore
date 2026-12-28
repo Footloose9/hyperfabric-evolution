@@ -167,3 +167,5 @@
 !docs/EVERNODE_XAHAU_INCIDENT_R001.md
 !tests/fixtures/evernode_xahau_incident_r001.json
 !tests/test_evernode_xahau_incident_r001.py
+!hyperfabric_public/cross_chain_route.py
+!tests/test_cross_chain_route.py
