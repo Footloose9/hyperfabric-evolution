@@ -179,3 +179,5 @@
 !hyperfabric_public/route_conversion.py
 !tests/test_route_conversion.py
 !docs/ROUTE_CONVERSION_RECEIPT_R001.md
+!tests/test_evernode_route_dogfood.py
+!docs/EVERNODE_ROUTE_DOGFOOD_R001.md
