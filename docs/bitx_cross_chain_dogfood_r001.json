@@ -199,9 +199,8 @@
     }
   ],
   "next_bounded_work": [
-    "Synthetic EVM event-versus-balance-delta negative/positive fixtures.",
-    "XRPL same-symbol/different-issuer negative fixture.",
-    "One adapter contract or fixture family per change.",
+    "Synthetic XRPL same-symbol/different-issuer negative fixture.",
+    "Cross-fixture consistency review for the integrated EVM and Cosmos/IBC contracts.",
     "Public-source replay only after exact source bytes, network, finality, and reproduction procedure are pinned."
   ]
 }
