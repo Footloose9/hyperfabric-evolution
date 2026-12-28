@@ -1521,6 +1521,21 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         self.assertEqual(link.reason, "NOT_COMPLETE_BATCH_OR_MEMBERSHIP_PROOF")
         self.assertEqual(result.pagination, "MARKER_PRESENT_PARTIAL")
 
+    def test_batch_observed_inner_type_must_match_declared_type(self):
+        outer = tx(tx_type="Batch", delivered=None)
+        outer["tx_json"]["RawTransactions"] = [
+            {"RawTransaction": {"TransactionType": "Payment"}},
+            {"RawTransaction": {"TransactionType": "OfferCreate"}},
+        ]
+        outer["meta"]["TransactionIndex"] = 4
+        child = tx(transaction_hash=C, tx_type="TrustSet")
+        child["meta"].update(ParentBatchID=A, TransactionIndex=5)
+        result = evaluate(page(outer, child))
+        self.assertEqual(result.reason, "CONTRADICTORY_BATCH_RECEIPT")
+        self.assertEqual(result.batch_receipts[0].disposition, "CONFLICT")
+        self.assertEqual(result.batch_receipts[0].reason,
+                         "INNER_RECEIPT_TYPE_NOT_DECLARED")
+
     def test_batch_missing_parent_or_order_is_not_membership_proof(self):
         child = tx(transaction_hash=C)
         child["meta"]["ParentBatchID"] = A
