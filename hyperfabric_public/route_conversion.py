@@ -144,8 +144,8 @@ class ConversionAssertion:
                 receipt.status != "SETTLED"
                 or receipt.source.asset.key != self.source.asset.key
                 or receipt.destination.asset.key != self.destination.asset.key
-                or receipt.source.amount != self.source.amount.amount
-                or receipt.destination.amount != self.destination.amount.amount
+                or receipt.source.amount != self.source.amount
+                or receipt.destination.amount != self.destination.amount
                 or receipt.source_completeness != "COMPLETE"
                 or receipt.target_completeness != "COMPLETE"
             ):
