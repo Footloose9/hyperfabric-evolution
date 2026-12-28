@@ -1,0 +1,258 @@
+{
+  "schema_version": "hyperfabric.evernode_solana_route_census.v1",
+  "case_id": "evernode-solana-route-census-2026-r006",
+  "captured_utc": "2026-12-28",
+  "status": "complete_reproduced_address_window",
+  "parent_case": "evernode-solana-route-slice-2026-r005",
+  "scope": "Complete census of the 17 reported transfers across the four cited receiver addresses in the cited December 22, 2026 window; not a claim about activity outside that address/time scope.",
+  "source": {
+    "endpoint": "https://api.mainnet-beta.solana.com",
+    "method": "getTransaction",
+    "encoding": "json",
+    "commitment": "finalized",
+    "max_supported_transaction_version": 0,
+    "program_id": "dahPEoZGXfyV58JqqH85okdHmpN8U2q8owgPUXSCPxe",
+    "instruction_log": "FinalizeTransferSol"
+  },
+  "sender_account": "6tckHFBpiJ8YgYN8FUskvtvTpXQZ55g5LHeo1kvELoDQ",
+  "sender_evidence_class": "REPORTED_NOT_CANONICAL",
+  "census": {
+    "observed_count": 17,
+    "expected_count": 17,
+    "total_lamports": "411016510108",
+    "total_sol": "411.016510108",
+    "reported_rounded_sol": "411.02",
+    "reconciles_to_reported_rounding": true
+  },
+  "reported_context": {
+    "evidence_class": "REPORTED_NOT_CANONICAL",
+    "source_urls": [
+      "https://stalkchain.com/news/evernode-xahau-host-exploit-2049-accounts-drained",
+      "https://xrpl.to/insights/evernode-host-exploit-two-waves"
+    ],
+    "reported_transfer_count": 17,
+    "reported_total_sol": "411.02",
+    "claimed_near_linkage": "REPORTED_NOT_CANONICAL",
+    "limit": "The census independently reproduces the 17 transfers at the four cited receiver addresses in the cited window. It does not establish route activity outside that address/time scope or any service-level relationship."
+  },
+  "prohibited_inferences": [
+    "complete route activity beyond the four-address December 22, 2026 census window",
+    "common control of the sender or receiver accounts",
+    "attacker identity",
+    "NEAR linkage",
+    "incident proceeds or a complete loss total",
+    "Xahau or XRPL provenance from Solana finality alone"
+  ],
+  "safety_boundary": {
+    "signing": false,
+    "submission": false,
+    "wallet_operation": false,
+    "private_material_included": false
+  },
+  "anchors": [
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "CtfCJRHQh97E8sxjDuzDCPFgYKJzW6SNd5eiWgNvswPahx9xqRz1H8UcawJsGhdtX5uD9YTJrWDUaekFdx1DRsQ",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484534679,
+      "block_time_epoch": 1797928369,
+      "block_time": "2026-12-22T08:32:49Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "24517973491",
+      "delta_sol": "24.517973491"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4CBPobHJtiN7SJuAjjoSsLHQkmkpbjaafqaVJFUAvPZJ1AJzAsw5YrxqcoAVpNRTeLJsKybGVRL1KHi3EpaR6vZk",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484533973,
+      "block_time_epoch": 1797928217,
+      "block_time": "2026-12-22T08:30:17Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "24519836751",
+      "delta_sol": "24.519836751"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "2fGaJKYuroCQH4r7m3s5LPuR5LgjBMEB9s2283Hr3jXCMhGib7tgxKSqAZCpAgCS2q3oKm8gFn9xwYoSnMrcYprh",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484533462,
+      "block_time_epoch": 1797928107,
+      "block_time": "2026-12-22T08:28:27Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "16352411314",
+      "delta_sol": "16.352411314"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4bHc2gZethCJCqTqzHuBEqUzbRQHFyEYZRi9tBHdsCprkPjdnuFscBsiEnGGEKXL7zqtuzBSh9DdSVVqWMgkckzC",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484531843,
+      "block_time_epoch": 1797927760,
+      "block_time": "2026-12-22T08:22:40Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "3849057996",
+      "delta_sol": "3.849057996"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4dXSKNcTf9BgBJqVUskBHfK6bhanop28XXqdvJn5UNrz99GYaUrfukr6ApapZsf9TZ1gyX88MiM1WzEoU7r3matr",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484532987,
+      "block_time_epoch": 1797928004,
+      "block_time": "2026-12-22T08:26:44Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "12826772467",
+      "delta_sol": "12.826772467"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "Z5PrxkDos17NoMoKj2VQ37hGYQuUaHuvKEFmyYjgNTMXk5gaxyGArQuTcB83Dm9MzjTmhRqYMKYLS7CuTC49JuJ",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484532322,
+      "block_time_epoch": 1797927863,
+      "block_time": "2026-12-22T08:24:23Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "8979944709",
+      "delta_sol": "8.979944709"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "2qbB3YHa64nVN9X5tQnxEnAHwue5vRdM3pfAXorBAEDkSfDEqyrAAeLrdSFL9m5dBxkbA7SRj3yVMjm8dRCQVN7G",
+      "receiver_account": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "slot": 484578630,
+      "block_time_epoch": 1797937881,
+      "block_time": "2026-12-22T11:11:21Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "11634824017",
+      "delta_sol": "11.634824017"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4YLWY7FU7dDuXNALsuuBe76afeDN7WpoHskRJNsKBcL6LHeaAzuUPykQMnquV4RLbeycLjTZREqb37xowf6etK7x",
+      "receiver_account": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "slot": 484579531,
+      "block_time_epoch": 1797938074,
+      "block_time": "2026-12-22T11:14:34Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "17434960513",
+      "delta_sol": "17.434960513"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4DMrwrH9r3wb2hAqAHk3g8PUYWEUgvySNvYVQmPSYryTQPipscd1kHhpnYiLahenrj1K6QnvJhx7JwSQ4LZ4Mfve",
+      "receiver_account": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "slot": 484579319,
+      "block_time_epoch": 1797938029,
+      "block_time": "2026-12-22T11:13:49Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "17445844288",
+      "delta_sol": "17.445844288"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4XMjTEo9SvmmrFaVTxCrQ45xEzcg4FavzsyoN5tuvZYKi3oPGDrkAuTzAP1fgnesZj3239ubNkoTPtSMqmjPgHgu",
+      "receiver_account": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "slot": 484549032,
+      "block_time_epoch": 1797931487,
+      "block_time": "2026-12-22T09:24:47Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "15589098172",
+      "delta_sol": "15.589098172"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "5NXFuqSfZHkgAzbLqAxwZjTamY17RRzwy4JWrJZkNW56rnsfUbZfqApkqdfL4WAFUvASJFHFKpfejZPsg5acyrqt",
+      "receiver_account": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "slot": 484542550,
+      "block_time_epoch": 1797930074,
+      "block_time": "2026-12-22T09:01:14Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "6402637687",
+      "delta_sol": "6.402637687"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "5joR9SKgndiyXFDkCYJk41tG8SHHZAdLhMMVSHVS89X6iqNDGviz28xY3MBdc4XMhKyf89gvaCaWnh9NEZGDPqd9",
+      "receiver_account": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54",
+      "slot": 484542984,
+      "block_time_epoch": 1797930168,
+      "block_time": "2026-12-22T09:02:48Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "12803942600",
+      "delta_sol": "12.803942600"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "wzYsbh122pcA6More2FQskzvQ2cGXUfVEQjMEpBbP4hrcZuS3ctFQ4yoFE1euPPKqzb7LDMGoz18pMTZsFEzg7w",
+      "receiver_account": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW",
+      "slot": 484580753,
+      "block_time_epoch": 1797938342,
+      "block_time": "2026-12-22T11:19:02Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "21774181291",
+      "delta_sol": "21.774181291"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "52ecFJYJEDMrPvNmDs4Wk8p6fZbNuaheBShMqbNt1Ggq1jPsaZwn21rajr72q8iuktEHguXKwqXuhiCpU4UtpUrg1",
+      "receiver_account": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW",
+      "slot": 484580142,
+      "block_time_epoch": 1797938210,
+      "block_time": "2026-12-22T11:16:50Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "14522430022",
+      "delta_sol": "14.522430022"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "5BeGa37sAwy2wYCGC5h5rcUohSrjfURFFqBT9M1NLZrHSZMcEGSye5ey4DiCaXfjVC98kZyYr8w3McsT2sLqFe8s",
+      "receiver_account": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW",
+      "slot": 484580272,
+      "block_time_epoch": 1797938238,
+      "block_time": "2026-12-22T11:17:18Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "21778607801",
+      "delta_sol": "21.778607801"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4AgGW1wBprkWxpYKAgKn9HNhToVqheaHzAY26M38eD8JrrehdcUhp3ZBatePidQA8zm7JhtmMzJSSG8f27zCb6HL",
+      "receiver_account": "2MvedfmXiKJzuSn8e7FXQnn6A5jHxaEqJW1XmD5ZjwPi",
+      "slot": 484581483,
+      "block_time_epoch": 1797938499,
+      "block_time": "2026-12-22T11:21:39Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "90267419265",
+      "delta_sol": "90.267419265"
+    },
+    {
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "ZjpsfiKAqomMtb6oBZZsFJqzPmAr8aw4G39migN4mSUKvqx5hEs3USZd9La4vwT4mkTdr21u77GUudz2XV7qa5X",
+      "receiver_account": "2MvedfmXiKJzuSn8e7FXQnn6A5jHxaEqJW1XmD5ZjwPi",
+      "slot": 484581928,
+      "block_time_epoch": 1797938596,
+      "block_time": "2026-12-22T11:23:16Z",
+      "execution_error": null,
+      "finalize_instruction": true,
+      "delta_lamports": "90316567724",
+      "delta_sol": "90.316567724"
+    }
+  ]
+}
