@@ -27,7 +27,7 @@ class TestXRPLReadOnlyPublicPage(unittest.TestCase):
         scripts = [a.get("src") for tag, a in parsed.elements if tag == "script"]
         self.assertEqual(scripts, ["./xrpl-live.js"])
         buttons = {a.get("id") for tag, a in parsed.elements if tag == "button"}
-        self.assertEqual(buttons, {"read-ledger", "read-account"})
+        self.assertEqual(buttons, {"read-ledger", "read-account", "read-account-state"})
         inputs = [a for tag, a in parsed.elements if tag == "input"]
         self.assertEqual(len(inputs), 1)
         self.assertEqual(inputs[0].get("autocomplete"), "off")
