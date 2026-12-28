@@ -121,7 +121,7 @@ class ConservationLeg:
             status=status,
             input_amount=format(self.input.decimal, "f"),
             output_plus_fee=format(expected, "f"),
-            delta=format(delta, "f"),
+            delta=format(delta.normalize(), "f"),
             asset_key=self.input.asset.key,
         )
 
