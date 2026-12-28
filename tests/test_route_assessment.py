@@ -211,6 +211,7 @@ class RouteAssessmentTests(unittest.TestCase):
                     "UNKNOWN",
                     "UNKNOWN",
                     "UNKNOWN",
+                    ("sim:xrpl_payment",),
                 ),
                 self.route.legs["sim:solver_settlement"],
             ],
