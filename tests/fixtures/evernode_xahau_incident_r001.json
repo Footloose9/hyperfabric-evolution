@@ -1,0 +1,101 @@
+{
+  "schema_version": "hyperfabric.evernode_xahau_incident.v1",
+  "case_id": "evernode-xahau-host-compromise-2026-12-r001",
+  "captured_utc": "2026-12-28",
+  "status": "open_research",
+  "networks": [
+    {
+      "id": "xahau",
+      "role": "host_application_and_ledger",
+      "native_asset": "XAH"
+    },
+    {
+      "id": "xrpl",
+      "role": "separate_matching_account_risk",
+      "native_asset": "XRP"
+    }
+  ],
+  "observations": [
+    {
+      "id": "E1",
+      "evidence_class": "SOURCE_REPRODUCED",
+      "subject": "EvernodeXRPL/sashimono",
+      "source_url": "https://github.com/EvernodeXRPL/sashimono/commit/2d346cee06a99b9cdf8e14c0c88b54dc3e31b7e6",
+      "pinned_commit": "2d346cee06a99b9cdf8e14c0c88b54dc3e31b7e6",
+      "statement": "The public main branch is pinned to the cited commit dated 2025-09-01.",
+      "limit": "Repository state does not establish deployed-host state."
+    },
+    {
+      "id": "E2",
+      "evidence_class": "SOURCE_REPRODUCED",
+      "subject": "mb-xrpl/lib/sashi-cli.js",
+      "source_url": "https://github.com/EvernodeXRPL/sashimono/blob/2d346cee06a99b9cdf8e14c0c88b54dc3e31b7e6/mb-xrpl/lib/sashi-cli.js",
+      "statement": "Serialized lease data is interpolated into a shell command passed to child_process.exec().",
+      "limit": "Source observation is not proof of exploit execution."
+    },
+    {
+      "id": "E3",
+      "evidence_class": "SOURCE_REPRODUCED",
+      "subject": "src/hp_manager.cpp",
+      "source_url": "https://github.com/EvernodeXRPL/sashimono/blob/2d346cee06a99b9cdf8e14c0c88b54dc3e31b7e6/src/hp_manager.cpp",
+      "statement": "Tenant-derived image data reaches a system() command while the image-prefix rejection block is commented out.",
+      "limit": "Source observation is not proof of successful host escape."
+    },
+    {
+      "id": "E4",
+      "evidence_class": "SOURCE_REPRODUCED",
+      "subject": "EvernodeXRPL/sashimono PR #445",
+      "source_url": "https://github.com/EvernodeXRPL/sashimono/pull/445",
+      "statement": "A remediation PR proposed execFile, validation, shell quoting, cleanup separation, and symlink-write hardening; GitHub records it as closed and unmerged.",
+      "limit": "A proposed patch is not an independent audit or proof of deployment."
+    },
+    {
+      "id": "E5",
+      "evidence_class": "REPORTED_NOT_CANONICAL",
+      "subject": "December 2026 Evernode incident reports",
+      "source_url": "https://stalkchain.com/news/evernode-xahau-host-exploit-2049-accounts-drained",
+      "corroborating_sources": [
+        "https://coinmarketcap.com/academy/article/evernode-relaunch-attacker-vote-drain-evr",
+        "https://cryptopotato.com/evernode-hack-update-developers-plan-new-network-and-evr-token/",
+        "https://xrpl.to/learn/evernode-host-exploit-shutdown-validated-ledger-and-public-xrp-balance-report"
+      ],
+      "statement": "Secondary reports describe host-key exposure, registry-hook abuse, and a planned relaunch.",
+      "limit": "Direct canonical Evernode/Xahau post capture and ledger reproduction are still required."
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Tenant-controlled input may have enabled host command execution and access to host-stored account secrets.",
+      "status": "HYPOTHESIS",
+      "required_falsifier": "No matching execution evidence or signed ledger effects are found for a bounded host and time window."
+    },
+    {
+      "id": "H2",
+      "statement": "A host account on Xahau and a matching address on XRPL may share a derivation or operational key path.",
+      "status": "HYPOTHESIS",
+      "required_falsifier": "Protocol/source verification shows no shared signing path, or the exact accounts fail independent signature/key checks."
+    }
+  ],
+  "prohibited_inferences": [
+    "source-code vulnerability implies successful exploitation",
+    "matching address text implies common controller",
+    "funding, exchange, or graph proximity implies identity or intent",
+    "reported loss totals imply complete validated ledger accounting",
+    "Evernode application compromise implies Xahau validator or base-protocol compromise",
+    "ticker equality implies asset identity"
+  ],
+  "required_ledger_fields": [
+    "network",
+    "exact asset identity",
+    "validated ledger index and hash",
+    "transaction hash and transaction index",
+    "timestamp",
+    "engine result",
+    "batch parent/child relation when applicable",
+    "public source URL and RPC method",
+    "capture UTC",
+    "pagination completeness",
+    "source digest when raw content is retained"
+  ]
+}
