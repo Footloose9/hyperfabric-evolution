@@ -35,6 +35,10 @@ The reported earlier same-symbol token/rippling concern is a **separate mechanis
 
 No actual wallet identity claims, exploit demonstrations on live users, public accusation, trade signal, market manipulation coordination, or unreviewed private source publication.
 
+## Recovered public research integration
+
+The consolidated public findings and machine-readable evidence register are now maintained in [BITX_INVESTIGATION_RECOVERY_R001.md](BITX_INVESTIGATION_RECOVERY_R001.md) and [BITX_INVESTIGATION_EVIDENCE_R001.json](BITX_INVESTIGATION_EVIDENCE_R001.json). The earlier threat-watch work is preserved as a bounded protocol in [BITX_THREAT_WATCH_SPEC_R001.md](BITX_THREAT_WATCH_SPEC_R001.md).
+
 ## Public protocol references
 
 - [XRPL Batch transaction type](https://xrpl.org/docs/references/protocol/transactions/types/batch)
