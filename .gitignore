@@ -95,9 +95,7 @@
 !tests/test_watch_only_observation.py
 !docs/MONERO_VISIBILITY_SYNTHETIC.md
 !hyperfabric_public/monero_visibility.py
-!tests/test_monero_visibility.py
 !docs/ZANO_VISIBILITY_SYNTHETIC.md
-!tests/test_zano_visibility.py
 !docs/CRYPTO_SECURITY_UPSTREAMS.md
 !docs/OPEN_SOURCE_CONFORMANCE.md
 !docs/GUNPOWDERPLOT_TOKEN_HISTORY.md
@@ -136,7 +134,6 @@
 !tests/test_ai_upstream_cosign_priority_components_r012.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R013.md
 !docs/ai_upstream_cosign_priority_components_r013.json
-!tests/test_ai_upstream_cosign_priority_components_r013.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_RECONCILIATION_R014.md
 !docs/ai_upstream_cosign_priority_reconciliation_r014.json
 !tests/test_ai_upstream_cosign_priority_reconciliation_r014.py
@@ -145,12 +142,12 @@
 !tests/test_ai_upstream_cosign_license_ref_crosswalk_r015.py
 !docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.md
 !docs/ai_upstream_cosign_sbom_license_ref_audit_r016.json
-!tests/test_ai_upstream_cosign_sbom_license_ref_audit_r016.py
+!tests/test_ai_upstream_choice_reconciliation_r017.py
 !docs/AI_UPSTREAM_CHOICE_RECONCILIATION_R017.md
 !docs/ai_upstream_choice_reconciliation_r017.json
-!tests/test_ai_upstream_choice_reconciliation_r017.py
 !docs/AI_UPSTREAM_CHOICE_IDENTITY_RECONCILIATION_R018.md
 !docs/ai_upstream_choice_identity_reconciliation_r018.json
+!tests/test_ai_upstream_choice_reconciliation_r017.py
 !tests/test_ai_upstream_choice_identity_reconciliation_r018.py
 !docs/PORTFOLIO_COORDINATION_R001.md
 !docs/portfolio_coordination_r001.json
@@ -163,3 +160,5 @@
 !research/
 !research/federated-ecosystem-seeds-20261225.json
 !federation-capabilities.json
+!docs/EVERNODE_HOST_EXPLOIT_R001.md
+!docs/evernode_host_exploit_r001.json
