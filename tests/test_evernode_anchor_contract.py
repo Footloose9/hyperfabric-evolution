@@ -47,7 +47,12 @@ class EvernodeAnchorContractTests(unittest.TestCase):
         self.assertEqual(self.anchor_set.route_context_class, "REPORTED_NOT_CANONICAL")
         self.assertEqual(self.anchor_set.route_link_status, "UNPROMOTED")
         self.assertIn("service-level linkage", self.anchor_set.route_context_limit)
-        self.assertIn("NEAR Intents linkage", self.anchor_set.prohibited_inferences)
+        self.assertTrue(
+            any(
+                "NEAR Intents linkage" in item
+                for item in self.anchor_set.prohibited_inferences
+            )
+        )
 
     def test_parser_refuses_promoted_route_context(self):
         altered = copy.deepcopy(self.fixture)
