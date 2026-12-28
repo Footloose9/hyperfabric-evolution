@@ -47,6 +47,9 @@ class CrossChainRouteTests(unittest.TestCase):
     def route(self):
         return CrossChainRoute(self.endpoints, self.legs)
 
+    def route_from_legs(self, legs):
+        return CrossChainRoute(self.endpoints, legs)
+
     def test_explicit_route_preserves_ledger_and_service_domains(self):
         route = self.route()
         keys = (
@@ -136,10 +139,12 @@ class CrossChainRouteTests(unittest.TestCase):
                 )],
             )
         with self.assertRaises(ValueError):
-            leg(
-                "sim:self", "sim:xahau_account", "sim:xahau_account",
-                "bridge_transfer",
-            )
+            self.route_from_legs(self.legs + [
+                leg(
+                    "sim:self", "sim:xahau_account", "sim:xahau_account",
+                    "bridge_transfer",
+                ),
+            ])
 
     def test_no_cross_network_inference_is_added(self):
         route = self.route()
