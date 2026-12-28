@@ -170,3 +170,6 @@
 !docs/EVERNODE_XAHAU_INCIDENT_R002.md
 !tests/fixtures/evernode_xahau_incident_r002.json
 !tests/test_evernode_xahau_incident_r002.py
+!docs/EVERNODE_XAHAU_INCIDENT_R003.md
+!tests/fixtures/evernode_xahau_incident_r003.json
+!tests/test_evernode_xahau_incident_r003.py
