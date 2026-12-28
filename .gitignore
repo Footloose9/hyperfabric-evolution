@@ -173,3 +173,6 @@
 !hyperfabric_public/cross_chain_asset.py
 !tests/test_cross_chain_asset.py
 !docs/CROSS_CHAIN_ASSET_IDENTITY_R001.md
+!hyperfabric_public/route_conservation.py
+!tests/test_route_conservation.py
+!docs/ROUTE_CONSERVATION_R001.md
