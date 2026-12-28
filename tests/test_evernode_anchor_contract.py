@@ -5,7 +5,10 @@ import json
 from pathlib import Path
 import unittest
 
-from hyperfabric_public.evernode_anchor_contract import from_r004_fixture
+from hyperfabric_public.evernode_anchor_contract import (
+    from_r004_fixture,
+    from_r005_slice_fixture,
+)
 
 
 FIXTURE = (
@@ -14,6 +17,12 @@ FIXTURE = (
     / "fixtures"
     / "evernode_xahau_crosschain_r004.json"
 )
+SLICE_FIXTURE = (
+    Path(__file__).parents[1]
+    / "tests"
+    / "fixtures"
+    / "evernode_solana_route_slice_r005.json"
+)
 
 
 class EvernodeAnchorContractTests(unittest.TestCase):
@@ -21,6 +30,8 @@ class EvernodeAnchorContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
         cls.anchor_set = from_r004_fixture(cls.fixture)
+        cls.slice_fixture = json.loads(SLICE_FIXTURE.read_text(encoding="utf-8"))
+        cls.slice_anchor_set = from_r005_slice_fixture(cls.slice_fixture)
 
     def test_anchor_set_preserves_three_exact_native_asset_identities(self):
         self.assertEqual(
@@ -53,6 +64,47 @@ class EvernodeAnchorContractTests(unittest.TestCase):
                 for item in self.anchor_set.prohibited_inferences
             )
         )
+
+    def test_r005_slice_preserves_finalized_sol_transfers_exactly(self):
+        by_id = {item.anchor_id: item for item in self.slice_anchor_set.anchors}
+        self.assertEqual(len(by_id), 2)
+        self.assertEqual(
+            by_id["SOLANA_SLICE_01"].reference,
+            "52ecFJYJEDMrPvNmDs4Wk8p6fZbNuaheBShMqbNt1Ggq1jPsaZwn21rajr72q8iuktEHguXKwqXuhiCpU4UtpUrg1",
+        )
+        self.assertEqual(
+            by_id["SOLANA_SLICE_02"].reference,
+            "4dXSKNcTf9BgBJqVUskBHfK6bhanop28XXqdvJn5UNrz99GYaUrfukr6ApapZsf9TZ1gyX88MiM1WzEoU7r3matr",
+        )
+        self.assertEqual(by_id["SOLANA_SLICE_01"].slot, 484580142)
+        self.assertEqual(by_id["SOLANA_SLICE_02"].slot, 484532987)
+        self.assertEqual(by_id["SOLANA_SLICE_01"].amount.amount, "14.522430022")
+        self.assertEqual(by_id["SOLANA_SLICE_02"].amount.amount, "12.826772467")
+        self.assertEqual(
+            sum(float(item.amount.amount) for item in self.slice_anchor_set.anchors),
+            27.349202489,
+        )
+
+    def test_r005_slice_keeps_reported_context_unpromoted(self):
+        self.assertEqual(self.slice_anchor_set.route_context_class, "REPORTED_NOT_CANONICAL")
+        self.assertEqual(self.slice_anchor_set.route_link_status, "UNPROMOTED")
+        self.assertIn("Remaining transfers", self.slice_anchor_set.route_context_limit)
+        self.assertTrue(
+            any("NEAR Intents linkage" in item
+                for item in self.slice_anchor_set.prohibited_inferences)
+        )
+
+    def test_r005_parser_refuses_lamport_mismatch(self):
+        altered = copy.deepcopy(self.slice_fixture)
+        altered["anchors"][0]["receiver_post_lamports"] = "14522430021"
+        with self.assertRaisesRegex(ValueError, "do not reconcile"):
+            from_r005_slice_fixture(altered)
+
+    def test_r005_parser_refuses_promoted_context(self):
+        altered = copy.deepcopy(self.slice_fixture)
+        altered["reported_context"]["evidence_class"] = "SERVICE_RECEIPT"
+        with self.assertRaisesRegex(ValueError, "cannot be promoted"):
+            from_r005_slice_fixture(altered)
 
     def test_parser_refuses_promoted_route_context(self):
         altered = copy.deepcopy(self.fixture)
