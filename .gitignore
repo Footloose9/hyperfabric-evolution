@@ -193,3 +193,6 @@
 !hyperfabric_public/route_assessment.py
 !tests/test_route_assessment.py
 !docs/ROUTE_ASSESSMENT_R001.md
+!hyperfabric_public/evernode_anchor_contract.py
+!tests/test_evernode_anchor_contract.py
+!docs/EVERNODE_ANCHOR_CONTRACT_R005.md
