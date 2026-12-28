@@ -79,6 +79,30 @@ class ReplayContractTests(unittest.TestCase):
             ("sim:amm", self.xrp.key, "10"),
         ))
 
+    def test_venue_delta_must_belong_to_candidate_transaction(self):
+        receipt = SourceReceipt(
+            source="sim:source",
+            network="xrpl",
+            validated_ledger=100,
+            transaction_index=7,
+            complete=True,
+        )
+        with self.assertRaisesRegex(ValueError, "belong to candidate transaction"):
+            ReplayCandidate(
+                transaction_hash="sim:tx-a",
+                receipt=receipt,
+                assets=(self.usd_a, self.xrp),
+                roles=self.roles,
+                delivered=(
+                    AssetAmount(self.usd_a, "2.5"),
+                    AssetAmount(self.xrp, "10"),
+                ),
+                venue_deltas=(
+                    VenueDelta("sim:amm", self.usd_a, "-2.5", "sim:other-tx"),
+                    VenueDelta("sim:amm", self.xrp, "10", "sim:other-tx"),
+                ),
+            )
+
     def test_incomplete_source_is_evidence_gap(self):
         result = qualify_replay(
             [self.candidate(complete=False)],
