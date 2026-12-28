@@ -95,6 +95,7 @@
 !tests/test_watch_only_observation.py
 !docs/MONERO_VISIBILITY_SYNTHETIC.md
 !hyperfabric_public/monero_visibility.py
+!tests/test_monero_visibility.py
 !docs/ZANO_VISIBILITY_SYNTHETIC.md
 !tests/test_zano_visibility.py
 !docs/CRYPTO_SECURITY_UPSTREAMS.md
@@ -125,7 +126,7 @@
 !docs/ai_upstream_cosign_priority_components_r009.json
 !tests/test_ai_upstream_cosign_priority_components_r009.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R010.md
-!docs/ai_upstream_cosign_priority_components_r010.py
+!docs/ai_upstream_cosign_priority_components_r010.json
 !tests/test_ai_upstream_cosign_priority_components_r010.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md
 !docs/ai_upstream_cosign_priority_components_r011.json
@@ -135,7 +136,7 @@
 !tests/test_ai_upstream_cosign_priority_components_r012.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R013.md
 !docs/ai_upstream_cosign_priority_components_r013.json
-!tests/test_ai_upstream_cosIGN_PRIORITY_COMPONENTS_R013.py
+!tests/test_ai_upstream_cosign_priority_components_r013.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_RECONCILIATION_R014.md
 !docs/ai_upstream_cosign_priority_reconciliation_r014.json
 !tests/test_ai_upstream_cosign_priority_reconciliation_r014.py
@@ -178,6 +179,9 @@
 !docs/EVERNODE_SOLANA_ROUTE_SLICE_R005.md
 !tests/fixtures/evernode_solana_route_slice_r005.json
 !tests/test_evernode_solana_route_slice_r005.py
+!docs/EVERNODE_SOLANA_ROUTE_CENSUS_R006.md
+!tests/fixtures/evernode_solana_route_census_r006.json
+!tests/test_evernode_solana_route_census_r006.py
 !hyperfabric_public/cross_chain_route.py
 !tests/test_cross_chain_route.py
 !docs/CROSS_CHAIN_ROUTE_CONTRACT_R001.md
@@ -188,6 +192,7 @@
 !tests/test_route_conservation.py
 !docs/ROUTE_CONSERVATION_R001.md
 !hyperfabric_public/route_conversion.py
+!tests/test_route_conversion.py
 !docs/ROUTE_CONVERSION_RECEIPT_R001.md
 !tests/test_evernode_route_dogfood.py
 !docs/EVERNODE_ROUTE_DOGFOOD_R001.md
@@ -213,4 +218,4 @@
 !docs/bitx_xrpl_issuer_identity_r002.json
 !tests/test_bitx_xrpl_issuer_identity_r002.py
 !docs/BITX_CROSS_CHAIN_FIXTURE_CONSISTENCY_R001.md
-!tests/test_bitx_cross_chain_fixture_consistency_r001.py
+!tests/test_bitx_cross_chain_fixture_consistency_R001.py
