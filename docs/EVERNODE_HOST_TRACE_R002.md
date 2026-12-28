@@ -16,9 +16,10 @@ The hashes below are public transaction identifiers. Their inclusion does not es
 |---|---|---|---|---|
 | Wave 1 host transfer including EVR | Xahau | 5C4801381CF8E47F0FBAE505A66DB6ABB163E029CFFA779EB79C6287907686DB | [XAHSCAN](https://xahscan.com/tx/5C4801381CF8E47F0FBAE505A66DB6ABB163E029CFFA779EB79C6287907686DB) | hash linked by public trace; fields pending |
 | Wave 1 EVR sale | Xahau | FA87935FF959AB8E92FEEFEDB49E9FAF2B9EC56779D8EA59C60FA7DCB6AFE63F | [XAHSCAN](https://xahscan.com/tx/FA87935FF959AB8E92FEEFEDB49E9FAF2B9EC56779D8EA59C60FA7DCB6AFE63F) | hash linked by public trace; fields pending |
-| Wave 2 large Teleport transfer and refund request | Xahau | 565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405 | [XAHSCAN](https://xahscan.com/tx/565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405) | hash linked by public trace; fields pending |
-| Subsequent refund/credit request | Xahau | 92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E | [XAHSCAN](https://xahscan.com/tx/92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E) | hash linked by public trace; fields pending |
-| Third refund/credit request | Xahau | 2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49 | [XAHSCAN](https://xahscan.com/tx/2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49) | hash linked by public trace; fields pending |
+| Wave 2 large Teleport transfer referenced by later refund memo | Xahau | 565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405 | [XAHSCAN](https://xahscan.com/tx/565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405) | hash linked by public trace; fields pending |
+| First subsequent refund/credit request | Xahau | 92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E | [XAHSCAN](https://xahscan.com/tx/92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E) | hash linked by public trace; fields pending |
+| Second subsequent refund/credit request | Xahau | A297393605042D3A561469D54B4F86114E7161B3CA241F754B7E6740146EA957 | [XAHSCAN](https://xahscan.com/tx/A297393605042D3A561469D54B4F86114E7161B3CA241F754B7E6740146EA957) | hash linked by public trace; fields pending |
+| Third subsequent refund/credit request | Xahau | 2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49 | [XAHSCAN](https://xahscan.com/tx/2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49) | hash linked by public trace; fields pending |
 
 ## Candidate XRPL objects
 
