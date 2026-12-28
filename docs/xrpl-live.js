@@ -329,6 +329,13 @@
         " | Closed: " + state.ledger_close_time_utc +
         ". This is provider-reported public state, not ownership, spendability, or signing authority." +
         " Source: " + state.source + ".");
+      var linesText = state.trust_lines.map(function (line) {
+        return line.currency + " | peer " + line.account +
+          " | balance " + line.balance +
+          " | limit " + line.limit +
+          " | peer limit " + line.limit_peer;
+      }).join("\\n");
+      setText("state-lines", linesText || "No reported trust lines.");
     } catch (error) {
       setText("state-result", "UNAVAILABLE — " + error.message);
     } finally { busy(false); }
