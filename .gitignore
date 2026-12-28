@@ -163,3 +163,7 @@
 !research/
 !research/federated-ecosystem-seeds-20261225.json
 !federation-capabilities.json
+
+!docs/EVERNODE_XAHAU_INCIDENT_R001.md
+!tests/fixtures/evernode_xahau_incident_r001.json
+!tests/test_evernode_xahau_incident_r001.py
