@@ -20,20 +20,23 @@ The immediate goal is to dogfood the same evidence discipline across multiple ch
 
 Allowed:
 
-- public protocol documentation;
-- independently reproducible public transaction observations;
+- private-origin research that is explicitly based on public blockchain or protocol data and was intended for public release;
+- exact public transaction identifiers and account addresses when necessary for independent reproduction;
+- public protocol documentation and independently reproducible observations;
 - synthetic fixtures that are clearly labeled synthetic;
 - deterministic parsers, validators, and negative tests;
 - aggregate graph statements supported by cited public observations.
 
-Not allowed in this public repository:
+Still excluded from this public repository:
 
-- credentials, signing material, or wallet automation;
-- private workspace paths or private investigation records;
-- raw account rosters or personal labels;
+- credentials, signing material, private access tokens, or wallet automation;
+- internal filesystem paths and private operational configuration;
+- raw roster-style dossiers or personal labels detached from evidence;
 - unsupported identity, intent, criminality, or common-control claims;
 - live polling, automatic alerting, trading, or bridge execution;
 - treating a ticker, address label, timestamp, or shared venue as proof of equivalence or control.
+
+Private research is therefore not withheld merely because it was conducted privately. It is published after converting it into source-linked, claim-bounded, reproducible public research.
 
 ## Common evidence envelope
 
