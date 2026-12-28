@@ -146,6 +146,10 @@ Reviewers should independently fetch the validated ledger and transaction hashes
 
 The next public engineering step is an offline synthetic fixture and validator for this evidence contract. It should refuse ticker-only assets, incomplete source coverage, ambiguous Offer deletion, and unsupported attribution.
 
+## R002 batch and threat-vector assimilation
+
+The deeper batch, signer, conservation, funding-lane, and threat-vector recovery is maintained in [BITX_INVESTIGATION_ASSIMILATION_R002.md](BITX_INVESTIGATION_ASSIMILATION_R002.md), with machine-readable anchors in [BITX_INVESTIGATION_ASSIMILATION_R002.json](BITX_INVESTIGATION_ASSIMILATION_R002.json).
+
 ## Publication statement
 
 This file is an independently authored public synthesis classified PUBLIC_ORIGINAL and PUBLIC_PROTOCOL. It integrates the public research conclusions recovered from the earlier investigation without presenting private custody material, credentials, personal information, or unverified real-world identity claims as public facts.

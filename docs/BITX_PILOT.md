@@ -37,7 +37,7 @@ No actual wallet identity claims, exploit demonstrations on live users, public a
 
 ## Recovered public research integration
 
-The consolidated public findings and machine-readable evidence register are now maintained in [BITX_INVESTIGATION_RECOVERY_R001.md](BITX_INVESTIGATION_RECOVERY_R001.md) and [BITX_INVESTIGATION_EVIDENCE_R001.json](BITX_INVESTIGATION_EVIDENCE_R001.json). The earlier threat-watch work is preserved as a bounded protocol in [BITX_THREAT_WATCH_SPEC_R001.md](BITX_THREAT_WATCH_SPEC_R001.md).
+The consolidated public findings and machine-readable evidence register are now maintained in [BITX_INVESTIGATION_RECOVERY_R001.md](BITX_INVESTIGATION_RECOVERY_R001.md) and [BITX_INVESTIGATION_EVIDENCE_R001.json](BITX_INVESTIGATION_EVIDENCE_R001.json). The earlier threat-watch work is preserved as a bounded protocol in [BITX_THREAT_WATCH_SPEC_R001.md](BITX_THREAT_WATCH_SPEC_R001.md). The deeper Batch and threat-vector assimilation is maintained in [BITX_INVESTIGATION_ASSIMILATION_R002.md](BITX_INVESTIGATION_ASSIMILATION_R002.md).
 
 ## Public protocol references
 
