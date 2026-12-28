@@ -150,7 +150,7 @@ class EvernodeRouteDogfoodTests(unittest.TestCase):
             (("sim:xrp_to_sol", "CONVERSION_DERIVED_SYNTHETIC_ONLY"),),
         )
 
-    def test_missing_service_receipt_remains_inconclusive(self):
+    def test_direct_claim_and_pending_receipt_remain_distinct(self):
         conversion = ConversionAssertion(
             "sim:unbound_conversion",
             AssetAmount(XRP, "32199.40"),
