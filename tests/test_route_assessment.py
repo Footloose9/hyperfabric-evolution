@@ -145,10 +145,10 @@ class RouteAssessmentTests(unittest.TestCase):
         self.assertEqual(
             assessment.route_legs,
             (
-                ("sim:deposit", "OBSERVED"),
-                ("sim:bridge_settlement", "OBSERVED"),
-                ("sim:intent_order", "DERIVED"),
-                ("sim:solver_settlement", "DERIVED"),
+                ("sim:deposit", "OBSERVED_SYNTHETIC_ONLY"),
+                ("sim:bridge_settlement", "OBSERVED_SYNTHETIC_ONLY"),
+                ("sim:intent_order", "DERIVED_SYNTHETIC_ONLY"),
+                ("sim:solver_settlement", "DERIVED_SYNTHETIC_ONLY"),
             ),
         )
         self.assertEqual(
