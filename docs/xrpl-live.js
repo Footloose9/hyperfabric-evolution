@@ -117,15 +117,15 @@
     var index = ledgerIndex(r.ledger_index);
     var hash = validHash(r.ledger_hash);
     var balance = formatDrops(r.account_data.Balance);
-    var sequence = nonNegativeInteger(r.account_data.Sequence, "account sequence");
-    var ownerCount = nonNegativeInteger(r.account_data.OwnerCount, "account owner count");
-    var flags = nonNegativeInteger(r.account_data.Flags, "account flags");
+    var sequence = r.account_data.Sequence === undefined ? null : nonNegativeInteger(r.account_data.Sequence, "account sequence");
+    var ownerCount = r.account_data.OwnerCount === undefined ? null : nonNegativeInteger(r.account_data.OwnerCount, "account owner count");
+    var flags = r.account_data.Flags === undefined ? null : nonNegativeInteger(r.account_data.Flags, "account flags");
     return Object.freeze({
       network: "XRPL Mainnet", account: account, xrp: balance,
       sequence: sequence, owner_count: ownerCount, flags: flags,
       ledger_index: index, ledger_hash: hash,
       source: ENDPOINT, provider_reports_validated: true,
-      scope: "Native XRP balance plus provider-reported account state; no ownership or spendability proof."
+      scope: "Native XRP balance only; excludes trust-line tokens and MPTs. Optional account metadata is provider-reported and does not prove ownership or spendability."
     });
   }
   function parseAccountLines(payload, requestedAddress) {
@@ -234,6 +234,9 @@
     var account = parseAccount(await request("account_info", {
       account: address, ledger_hash: ledger.ledger_hash
     }, fetcher), address);
+    if (account.sequence === null || account.owner_count === null) {
+      refuse("Provider omitted required account state fields.");
+    }
     var lines = parseAccountLines(await request("account_lines", {
       account: address, ledger_hash: ledger.ledger_hash, limit: MAX_ACCOUNT_LINES
     }, fetcher), address);
