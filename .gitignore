@@ -95,6 +95,7 @@
 !tests/test_watch_only_observation.py
 !docs/MONERO_VISIBILITY_SYNTHETIC.md
 !hyperfabric_public/monero_visibility.py
+!tests/test_monero_visibility.py
 !docs/ZANO_VISIBILITY_SYNTHETIC.md
 !docs/CRYPTO_SECURITY_UPSTREAMS.md
 !docs/OPEN_SOURCE_CONFORMANCE.md
@@ -127,10 +128,8 @@
 !docs/ai_upstream_cosign_priority_components_r010.json
 !tests/test_ai_upstream_cosign_priority_components_r010.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.md
-!docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R011.json
+!docs/ai_upstream_cosign_priority_components_r011.json
 !tests/test_ai_upstream_cosign_priority_components_r011.py
-!docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md
-!docs/ai_upstream_cosign_priority_components_r012.py
 !docs/AI_UPSTREAM_COSIGN_PRIORITY_COMPONENTS_R012.md
 !docs/ai_upstream_cosign_priority_components_r012.json
 !tests/test_ai_upstream_cosign_priority_components_r012.py
@@ -142,10 +141,10 @@
 !tests/test_ai_upstream_cosign_priority_reconciliation_r014.py
 !docs/AI_UPSTREAM_COSIGN_LICENSE_REF_CROSSWALK_R015.md
 !docs/ai_upstream_cosign_license_ref_crosswalk_r015.json
-!tests/test_ai_upstream_cosign_priority_components_r016.py
-!docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.md
-!docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.json
 !tests/test_ai_upstream_cosign_license_ref_crosswalk_r015.py
+!docs/AI_UPSTREAM_COSIGN_SBOM_LICENSE_REF_AUDIT_R016.md
+!docs/ai_upstream_cosign_sbom_license_ref_audit_r016.json
+!tests/test_ai_upstream_cosign_priority_components_r016.py
 !docs/AI_UPSTREAM_CHOICE_RECONCILIATION_R017.md
 !docs/ai_upstream_choice_reconciliation_r017.json
 !tests/test_ai_upstream_choice_reconciliation_r017.py
