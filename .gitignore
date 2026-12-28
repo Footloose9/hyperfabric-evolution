@@ -163,3 +163,7 @@
 !research/
 !research/federated-ecosystem-seeds-20261225.json
 !federation-capabilities.json
+!docs/XRPL_TRANSACTION_INDEX_REPLAY_R001.md
+!docs/xrpl_transaction_index_replay_r001.json
+!hyperfabric_public/xrpl_replay_contract.py
+!tests/test_xrpl_replay_contract.py
