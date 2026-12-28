@@ -1,0 +1,207 @@
+{
+  "schema": "hyperfabric.bitx_cross_chain_dogfood",
+  "version": "R001",
+  "status": "research_preview",
+  "date": "2026-12-28",
+  "parent_investigation": "BITx/XRPL threat evaluation",
+  "publication_intent": "Private-origin research based on public blockchain/protocol data is intended for public research publication after evidence normalization and claim-bounded review.",
+  "prohibited_material": [
+    "credentials or signing material",
+    "internal filesystem paths",
+    "private access tokens",
+    "unsupported identity, intent, criminality, or common-control claims",
+    "live polling, automatic alerting, trading, wallet automation, or bridge execution"
+  ],
+  "common_observation_fields": [
+    "network",
+    "source",
+    "source_cutoff",
+    "finality",
+    "object_id",
+    "asset_ref",
+    "event_type",
+    "observed_fields",
+    "completeness",
+    "claim_class",
+    "falsifiers"
+  ],
+  "chain_contracts": [
+    {
+      "chain_family": "XRPL",
+      "identity_fields": [
+        "network",
+        "ledger_index_or_hash",
+        "transaction_hash",
+        "transaction_index",
+        "account",
+        "currency_plus_issuer"
+      ],
+      "native_fields": [
+        "AffectedNodes",
+        "meta.delivered_amount",
+        "AMM",
+        "Offer",
+        "TrustSet",
+        "Batch",
+        "amendment_context"
+      ],
+      "status": "REPLAYABLE_OR_EVIDENCE_GAP_BY_CLAIM"
+    },
+    {
+      "chain_family": "Xahau",
+      "identity_fields": [
+        "network",
+        "ledger_identity",
+        "transaction_hash",
+        "account",
+        "native_or_token_identifier"
+      ],
+      "native_fields": [
+        "hooks",
+        "emitted_events",
+        "finality"
+      ],
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "chain_family": "EVM",
+      "identity_fields": [
+        "chain_id",
+        "block_number_or_hash",
+        "transaction_hash",
+        "transaction_index",
+        "sender",
+        "recipient",
+        "contract_address"
+      ],
+      "native_fields": [
+        "logs",
+        "traces_if_available",
+        "receipt_status",
+        "erc20_contract",
+        "approval_spender",
+        "reorg_state"
+      ],
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "chain_family": "Bitcoin",
+      "identity_fields": [
+        "network",
+        "block_hash_or_height",
+        "txid",
+        "input_outpoints",
+        "output_scripts"
+      ],
+      "native_fields": [
+        "output_values",
+        "fee",
+        "confirmation_count",
+        "replaceability_if_available"
+      ],
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "chain_family": "Solana",
+      "identity_fields": [
+        "cluster",
+        "slot_or_blockhash",
+        "signature",
+        "account_keys",
+        "program_id",
+        "mint"
+      ],
+      "native_fields": [
+        "instructions",
+        "inner_instructions",
+        "token_account_deltas",
+        "commitment"
+      ],
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "chain_family": "Cosmos_IBC",
+      "identity_fields": [
+        "chain_id",
+        "height_or_block_hash",
+        "transaction_hash",
+        "denom_or_ibc_trace"
+      ],
+      "native_fields": [
+        "message_type",
+        "module_events",
+        "port",
+        "channel",
+        "sequence",
+        "acknowledgement",
+        "timeout",
+        "finalized_height"
+      ],
+      "status": "PUBLIC_PROTOCOL"
+    }
+  ],
+  "normalized_statuses": {
+    "REPLAYABLE": "Public source and deterministic fixture/parser support the claim.",
+    "PUBLIC_PROTOCOL": "Protocol documentation supports the rule; no transaction replay is asserted.",
+    "PUBLIC_SYNTHETIC": "Fixture or graph is intentionally synthetic.",
+    "EVIDENCE_GAP": "Observation is incomplete or not independently reproducible.",
+    "REJECTED": "Inference fails identity, completeness, causality, or attribution gates.",
+    "HOLD": "Potentially useful material is not publishable under the repository boundary."
+  },
+  "cross_chain_edge_requirements": [
+    "Both endpoints have exact network-qualified identities.",
+    "Each endpoint has an independently cited public source.",
+    "The edge type is explicit: bridge packet, message, deposit, withdrawal, or correlation.",
+    "The causal mechanism is known and source-backed.",
+    "Finality and completeness are recorded for both endpoints."
+  ],
+  "insufficient_cross_chain_inferences": [
+    "matching ticker or token name",
+    "matching account text across chains",
+    "close timestamps",
+    "shared exchange or venue",
+    "graph proximity",
+    "similar transaction shapes",
+    "unexplained price or liquidity movement"
+  ],
+  "current_status": [
+    {
+      "area": "XRPL BITx evidence and Batch replay",
+      "status": "REPLAYABLE_OR_EVIDENCE_GAP_BY_CLAIM"
+    },
+    {
+      "area": "Generic evidence envelope",
+      "status": "PUBLIC_SYNTHETIC"
+    },
+    {
+      "area": "Xahau adapter",
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "area": "EVM adapter",
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "area": "Bitcoin adapter",
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "area": "Solana adapter",
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "area": "Cosmos/IBC adapter",
+      "status": "PUBLIC_PROTOCOL"
+    },
+    {
+      "area": "Cross-chain graph",
+      "status": "PUBLIC_SYNTHETIC"
+    }
+  ],
+  "next_bounded_work": [
+    "Synthetic EVM event-versus-balance-delta negative/positive fixtures.",
+    "XRPL same-symbol/different-issuer negative fixture.",
+    "One adapter contract or fixture family per change.",
+    "Public-source replay only after exact source bytes, network, finality, and reproduction procedure are pinned."
+  ]
+}
