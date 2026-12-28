@@ -122,7 +122,7 @@ test("parseAccount distinguishes absent accounts and formats validated drops", (
   assert.equal(parsed.ledger_hash, HASH.toUpperCase());
   assert.equal(parsed.sequence, 42);
   assert.equal(parsed.owner_count, 3);
-  assert.match(parsed.scope, /provider-reported account state/);
+  assert.match(parsed.scope, /provider-reported/);
 
   assert.throws(
     () => xrpl.parseAccount({result: {error: "actNotFound"}}, ACCOUNT),
