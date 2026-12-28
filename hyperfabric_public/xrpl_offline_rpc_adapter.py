@@ -185,6 +185,7 @@ class OfflineTransaction:
     funding_observation: AccountFundingObservation | None = None
     account_setting_observation: AccountSettingObservation | None = None
     trust_line_setting_observation: TrustLineSettingObservation | None = None
+    declared_inner_types: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1184,6 +1185,16 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     nested = tx.get("RawTransactions")
     count = (len(nested) if assessment.transaction_type == "Batch"
              and isinstance(nested, list) and 2 <= len(nested) <= 8 else None)
+    declared_types = ()
+    if count is not None:
+        candidates = []
+        for wrapper in nested:
+            raw_tx = wrapper.get("RawTransaction") if isinstance(wrapper, dict) else None
+            typ = raw_tx.get("TransactionType") if isinstance(raw_tx, dict) else None
+            if isinstance(typ, str) and typ:
+                candidates.append(typ)
+        if len(candidates) == len(nested):
+            declared_types = tuple(candidates)
     parent = meta.get("ParentBatchID")
     balance_state, balances = ("NOT_ESTABLISHED", ())
     fee = None
@@ -1203,6 +1214,7 @@ def _with_receipt_anchors(assessment: OfflineTransaction, entry: object) -> Offl
     return replace(assessment, transaction_index=meta.get("TransactionIndex"),
                    parent_batch_id=parent.upper() if parent else None,
                    declared_inner_count=count,
+                   declared_inner_types=declared_types,
                    offer_reductions=_offer_reductions(meta, assessment.transaction_type)
                    if assessment.recorded_outcome == "VALIDATED_SUCCESS" else (),
                    amm_reserves=reserves,
@@ -1233,6 +1245,11 @@ def _batch_receipts(txs: tuple[OfflineTransaction, ...]) -> tuple[BatchReceiptOb
                 state, reason = "CONFLICT", "PARENT_NOT_SUCCESSFUL"
             elif not children:
                 reason = "NO_INNER_RECEIPTS_IN_CAPTURE"
+            elif (outer.declared_inner_types and any(
+                    sum(t.transaction_type == typ for t in children) >
+                    sum(declared == typ for declared in outer.declared_inner_types)
+                    for typ in {t.transaction_type for t in children})):
+                state, reason = "CONFLICT", "INNER_RECEIPT_TYPE_NOT_DECLARED"
             elif any((t.ledger_index != outer.ledger_index or
                       t.ledger_hash.upper() != outer.ledger_hash.upper())
                      for t in children):
