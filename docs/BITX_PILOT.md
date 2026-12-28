@@ -52,3 +52,6 @@ The consolidated public findings and machine-readable evidence register are now 
 The historical anchor and candidate identifiers are public-ledger research leads. Before publishing numerical event conclusions, wallet maps, attributed roles, adverse claims or downstream economic outcomes, require independent public-source reproduction, adverse/benign controls, reviewer provenance, scope/privacy review, and an explicit maintainer release decision. **No conclusions are released by this document.**
 
 The public lab provides no currently running monitor and does not assert that any wallet is a malicious actor. See [the contribution framework](THREAT_RESEARCH.md) and [MEV research methods](MEV_RESEARCH_METHODS.md).
+## Exhaustive ChatGPT research recovery
+
+The second recovery index assimilates additional Batch anatomy, liquidity-defense falsification, adversarial review, watch-boundary, and cross-chain dogfood findings: [BITX_CHATGPT_RECOVERY_INDEX_R004.md](BITX_CHATGPT_RECOVERY_INDEX_R004.md) with machine-readable anchors in [bitx_chatgpt_recovery_index_r004.json](bitx_chatgpt_recovery_index_r004.json).

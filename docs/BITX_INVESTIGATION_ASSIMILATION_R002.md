@@ -196,3 +196,8 @@ The owner-local source registry is the durable custody index. This public docume
 ## Publication statement
 
 R002 is an independently authored public synthesis of public-ledger observations and source-bound reproducibility results. It intentionally publishes the substantive findings, numbers, mechanisms, threat vectors, limits, and falsifiers while excluding credentials, private keys, private paths, raw custody artifacts, and unsupported real-world identity claims.
+
+
+## R004 recovery index
+
+The wider ChatGPT/Library recovery, including the dedicated Batch-defense and mesh-falsification layer, is indexed in [BITX_CHATGPT_RECOVERY_INDEX_R004.md](BITX_CHATGPT_RECOVERY_INDEX_R004.md).
