@@ -1,0 +1,41 @@
+{
+  "schema": "hyperfabric.xrpl.transaction-index-replay.v1",
+  "capability_class": "OFFLINE_SYNTHETIC_FUNCTION",
+  "publication_classes": [
+    "PUBLIC_ORIGINAL",
+    "PUBLIC_PROTOCOL"
+  ],
+  "issue": 144,
+  "status": "synthetic_contract_only",
+  "guarantees": [
+    "exact currency plus issuer identity",
+    "single validated ledger scope",
+    "unique transaction hashes",
+    "explicit source completeness",
+    "typed Batch roles",
+    "signed venue deltas without double counting",
+    "deleted Offer abstention"
+  ],
+  "statuses": [
+    "REPLAYABLE",
+    "EVIDENCE_GAP",
+    "REJECTED"
+  ],
+  "negative_controls": [
+    "same ticker different issuer",
+    "incomplete source",
+    "duplicate transaction",
+    "mixed validated ledgers",
+    "deleted Offer without fill proof",
+    "cancelled Offer",
+    "positive amount without proven balance delta"
+  ],
+  "nonclaims": [
+    "no live XRPL access",
+    "no private keys or credentials",
+    "no identity or intent inference",
+    "no trading or signing",
+    "no live monitoring",
+    "no reproduction of local investigation records"
+  ]
+}\n
