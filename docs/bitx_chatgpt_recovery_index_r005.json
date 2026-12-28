@@ -1,0 +1,91 @@
+{
+  "schema": "hyperfabric.bitx_chatgpt_recovery_index",
+  "version": "R005",
+  "date": "2026-12-28",
+  "status": "research_preview",
+  "parent": "BITx/XRPL threat evaluation and R004",
+  "search_summary": {
+    "broad_matches": 100,
+    "targeted_matches": 93,
+    "expanded_unique_artifact_names": 26
+  },
+  "classes": [
+    {
+      "id": "quant_system_r003",
+      "claim_class": "PUBLIC_PROTOCOL/HISTORICAL_REPORTED",
+      "disposition": "integrate_methodology",
+      "contributions": [
+        "paper-only deterministic replay",
+        "currency-plus-issuer identity",
+        "protocol-exact XRPL mechanics",
+        "rippled differential testing",
+        "pinned SDK reuse",
+        "no signing or submission"
+      ]
+    },
+    {
+      "id": "core10_amm_registries",
+      "claim_class": "HISTORICAL_REPORTED",
+      "artifacts": [
+        "guy_fawkes_openclaw_registry.xlsx",
+        "guy_fawkes_openclaw_registry(1).xlsx",
+        "guy_fawkes_openclaw_registry(3).xlsx",
+        "guy_fawkes_openclaw_registry(4).xlsx"
+      ],
+      "disposition": "integrate_snapshot_lineage"
+    },
+    {
+      "id": "phase8_r017_r023b_r030",
+      "claim_class": "HISTORICAL_REPORTED",
+      "disposition": "integrate_scoped_cohorts",
+      "reported_results": [
+        "4374 AMMs",
+        "4355 assets",
+        "159 LP holders",
+        "89 creators",
+        "2460 route replays",
+        "155 LP positions",
+        "293-node/722-edge graph"
+      ]
+    },
+    {
+      "id": "bitx_mesh_observation",
+      "claim_class": "HYPOTHESIS/OBSERVED_EVENT",
+      "disposition": "integrate_falsifier_design",
+      "falsifier": "controlled graph-cut and route-flow replay with unrelated-pool controls"
+    },
+    {
+      "id": "atlas_exact_payment",
+      "claim_class": "REPLAYABLE_REQUIRES_SOURCE_REPIN",
+      "disposition": "integrate_playback_methodology",
+      "reported_ledger": 107734681
+    },
+    {
+      "id": "anon_mask_role_separation",
+      "claim_class": "HISTORICAL_REPORTED",
+      "disposition": "integrate_accounting_controls",
+      "reported_ledger": 91919148
+    },
+    {
+      "id": "rippling_drainer_research",
+      "claim_class": "PUBLIC_PROTOCOL/EVIDENCE_GAP",
+      "disposition": "integrate_identity_and_noripple_controls"
+    }
+  ],
+  "non_claims": [
+    "unified controller",
+    "criminal intent",
+    "profit or damages",
+    "all deleted Offers executed",
+    "validator/orderer MEV",
+    "currentness of historical lock snapshots",
+    "live wallet or signer capability"
+  ],
+  "next_work": [
+    "declared-versus-delivered fixture",
+    "same-symbol/different-issuer and NoRipple negatives",
+    "cohort schema",
+    "BitX graph-cut synthetic test",
+    "one exact-source Atlas/ANON/MASK replay"
+  ]
+}
