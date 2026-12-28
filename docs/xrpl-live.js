@@ -93,7 +93,7 @@
         (value.length === 40 && !/^[0-9A-Fa-f]{40}$/.test(value))) {
       refuse("Invalid trust-line currency. Observation refused.");
     }
-    return value.toUpperCase();
+    return value.length === 40 ? value.toUpperCase() : value;
   }
   function formatDrops(drops) {
     if (typeof drops !== "string" || drops.length > 40 || !INTEGER_SHAPE.test(drops)) {
