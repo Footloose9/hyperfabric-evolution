@@ -214,3 +214,6 @@
 !docs/BITX_COSMOS_IBC_DENOM_TRACE_R001.md
 !docs/bitx_cosmos_ibc_denom_trace_r001.json
 !tests/test_bitx_cosmos_ibc_denom_trace_r001.py
+!docs/BITX_XRPL_ISSUER_IDENTITY_R002.md
+!docs/bitx_xrpl_issuer_identity_r002.json
+!tests/test_bitx_xrpl_issuer_identity_r002.py
