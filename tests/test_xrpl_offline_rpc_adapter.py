@@ -1531,7 +1531,7 @@ class OfflineXRPLSourceTests(unittest.TestCase):
         child = tx(transaction_hash=C, tx_type="TrustSet")
         child["meta"].update(ParentBatchID=A, TransactionIndex=5)
         result = evaluate(page(outer, child))
-        self.assertEqual(result.reason, "CONTRADICTORY_BATCH_RECEIPT")
+        self.assertEqual(result.reason, "CONTRADICTORY_BATCH_RECEIPT_LINK")
         self.assertEqual(result.batch_receipts[0].disposition, "CONFLICT")
         self.assertEqual(result.batch_receipts[0].reason,
                          "INNER_RECEIPT_TYPE_NOT_DECLARED")
