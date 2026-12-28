@@ -179,3 +179,6 @@
 !docs/EVERNODE_SOLANA_ROUTE_SLICE_R005.md
 !tests/fixtures/evernode_solana_route_slice_r005.json
 !tests/test_evernode_solana_route_slice_r005.py
+!docs/EVERNODE_SOLANA_ROUTE_CENSUS_R006.md
+!tests/fixtures/evernode_solana_route_census_r006.json
+!tests/test_evernode_solana_route_census_r006.py
