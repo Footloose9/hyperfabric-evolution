@@ -222,6 +222,9 @@ test("parseAccountLines preserves bounded public trust-line state and rejects in
   assert.equal(parsed.trust_line_count, 1);
   assert.equal(parsed.trust_lines[0].account, OTHER_ACCOUNT);
   assert.equal(parsed.trust_lines[0].currency, "USD");
+  const lowercase = accountLinesPayload();
+  lowercase.result.lines[0].currency = "usd";
+  assert.equal(xrpl.parseAccountLines(lowercase, ACCOUNT).trust_lines[0].currency, "usd");
   assert.equal(parsed.trust_lines[0].balance, "-12.5");
   assert.equal(parsed.trust_lines[0].no_ripple_peer, true);
 
