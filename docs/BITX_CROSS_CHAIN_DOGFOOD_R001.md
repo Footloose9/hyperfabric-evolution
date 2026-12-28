@@ -145,4 +145,4 @@ Before an adapter is treated as integrated:
 
 ## Next bounded work
 
-The next safe increment is one small adapter contract or fixture family at a time, beginning with a synthetic EVM event-versus-balance-delta case and an XRPL same-symbol/different-issuer negative case. A later increment may add a public-source replay only after the exact source bytes, network, finality, and reproduction procedure are pinned.
+The synthetic EVM event-versus-balance-delta and Cosmos/IBC denom-trace fixture families are integrated. The next safe increment is the XRPL same-symbol/different-issuer negative fixture or a public-source replay only after the exact source bytes, network, finality, and reproduction procedure are pinned.
