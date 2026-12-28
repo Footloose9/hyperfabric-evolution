@@ -16,8 +16,8 @@ The hashes below are public transaction identifiers. Their inclusion does not es
 |---|---|---|---|---|
 | Wave 1 host transfer including EVR | Xahau | 5C4801381CF8E47F0FBAE505A66DB6ABB163E029CFFA779EB79C6287907686DB | [XAHSCAN](https://xahscan.com/tx/5C4801381CF8E47F0FBAE505A66DB6ABB163E029CFFA779EB79C6287907686DB) | hash linked by public trace; fields pending |
 | Wave 1 EVR sale | Xahau | FA87935FF959AB8E92FEEFEDB49E9FAF2B9EC56779D8EA59C60FA7DCB6AFE63F | [XAHSCAN](https://xahscan.com/tx/FA87935FF959AB8E92FEEFEDB49E9FAF2B9EC56779D8EA59C60FA7DCB6AFE63F) | hash linked by public trace; fields pending |
-| Wave 2 large Teleport transfer | Xahau | 48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51 | [XRPL.to locator](https://xrpl.to/tx/48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51) | hash linked by public trace; fields pending |
-| Teleport refund request | Xahau | 565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405 | [XAHSCAN](https://xahscan.com/tx/565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405) | hash linked by public trace; fields pending |
+| Wave 2 large Teleport transfer and refund request | Xahau | 565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405 | [XAHSCAN](https://xahscan.com/tx/565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405) | hash linked by public trace; fields pending |
+| Wave 2 XRP movement at 02:57 UTC | XRPL | 48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51 | [XRPL.to locator](https://xrpl.to/tx/48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51) | source page associates this movement; network/hash reconciliation pending |
 | Subsequent refund/credit request | Xahau | 92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E | [XAHSCAN](https://xahscan.com/tx/92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E) | hash linked by public trace; fields pending |
 | Third refund/credit request | Xahau | 2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49 | [XAHSCAN](https://xahscan.com/tx/2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49) | hash linked by public trace; fields pending |
 
@@ -25,7 +25,7 @@ The hashes below are public transaction identifiers. Their inclusion does not es
 
 | Role in reported trace | Network | Transaction hash | Locator | Replay status |
 |---|---|---|---|---|
-| 2,800 XRP movement at 02:57 UTC | XRPL | 48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51 | [XRPL.to locator](https://xrpl.to/tx/48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51) | source page associates this movement; network/hash reconciliation pending |
+| Teleport credit transaction | XRPL | 1153043C3238734DD6F151B7F5628E6F2F65606DC93A0567684CDCC82AF1BBD0 | [XRPL.to locator](https://xrpl.to/tx/1153043C3238734DD6F151B7F5628E6F2F65606DC93A0567684CDCC82AF1BBD0) | hash linked by public trace; fields pending |
 | Teleport credit transaction | XRPL | 1153043C3238734DD6F151B7F5628E6F2F65606DC93A0567684CDCC82AF1BBD0 | [XRPL.to locator](https://xrpl.to/tx/1153043C3238734DD6F151B7F5628E6F2F65606DC93A0567684CDCC82AF1BBD0) | hash linked by public trace; fields pending |
 
 ## Correction guard
