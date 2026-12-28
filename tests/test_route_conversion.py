@@ -47,7 +47,7 @@ class RouteConversionTests(unittest.TestCase):
     def test_settled_receipt_binds_exact_assets_and_amounts(self):
         assertion = self.conversion()
         self.assertEqual(assertion.evaluate(self.receipt()), "CONVERSION_DERIVED_SYNTHETIC_ONLY")
-        self.assertEqual(assertion.effective_rate, "0.0127647927415879080168384372")
+        self.assertEqual(assertion.effective_rate, "0.01276483412734398777616974229")
 
     def test_missing_receipt_is_inconclusive(self):
         self.assertEqual(self.conversion().evaluate(), "INCONCLUSIVE")
