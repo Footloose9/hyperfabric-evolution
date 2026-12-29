@@ -316,7 +316,7 @@ test("watch-only state provider failure is visibly unavailable and never becomes
       }
     })};
   };
-  vm.runInNewContext(source, {document, fetch: fakeFetch, setTimeout, clearTimeout},
+  vm.runInNewContext(source, {document, fetch: fakeFetch, setTimeout, clearTimeout, crypto: webcrypto, TextEncoder},
     {filename: "xrpl-live.js", timeout: 3000});
   ready();
   await items["read-account-state"].click();
