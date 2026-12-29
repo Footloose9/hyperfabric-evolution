@@ -1,0 +1,84 @@
+{
+  "schema_version": "hyperfabric.evernode_xahau_source_capture.v1",
+  "case_id": "evernode-xahau-host-compromise-2026-12-r002",
+  "captured_utc": "2026-12-28",
+  "status": "source_capture_only",
+  "parent_case": "evernode-xahau-host-compromise-2026-12-r001",
+  "sources": [
+    {
+      "id": "S1",
+      "evidence_class": "REPORTED_NOT_CANONICAL",
+      "source_role": "official_account_mirror",
+      "account": "@EvernodeXRPL",
+      "mirror_url": "https://nitter.gq/EvernodeXRPL/status/2135881161935364138",
+      "inferred_canonical_url": "https://x.com/EvernodeXRPL/status/2135881161935364138",
+      "status_id": "2135881161935364138",
+      "published_utc": "2026-12-23T23:32:00Z",
+      "statement": "The mirrored official-account post announces that Evernode is shutting down and relaunching and points to a community update.",
+      "limit": "The canonical X page was not directly retrievable; the mirror is not independent validation of the incident or its accounting."
+    },
+    {
+      "id": "S2",
+      "evidence_class": "REPORTED_NOT_CANONICAL",
+      "source_role": "official_account_mirror",
+      "account": "@XahauNetwork",
+      "mirror_urls": [
+        "https://nitter.gq/XahauNetwork",
+        "https://www.teapawt.net/XahauNetwork"
+      ],
+      "published_date": "2026-12-24",
+      "statement": "The mirrored statement attributes the incident to Evernode application infrastructure and says the Xahau network remained operational.",
+      "limit": "No exact status ID or canonical permalink was recovered; this is not an independent protocol audit."
+    },
+    {
+      "id": "S3",
+      "evidence_class": "REPORTED_NOT_CANONICAL",
+      "source_role": "secondary_technical_reporting",
+      "source_urls": [
+        "https://stalkchain.com/news/evernode-xahau-host-exploit-2049-accounts-drained",
+        "https://xrpl.to/insights/evernode-host-exploit-two-waves"
+      ],
+      "statement": "Secondary reports provide a candidate transaction hash and other public identifiers for later reproduction.",
+      "limit": "No ledger claim is promoted without independent validated reproduction."
+    }
+  ],
+  "ledger_anchors": [],
+  "unvalidated_candidates": [
+    {
+      "candidate_id": "C1",
+      "network": "xahau",
+      "transaction_hash": "565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405",
+      "status": "CANDIDATE_NOT_VALIDATED",
+      "reported_by": [
+        "S3"
+      ],
+      "prohibited_use": [
+        "proof of transfer",
+        "proof of bridge failure",
+        "proof of account control",
+        "proof of loss amount",
+        "proof of actor identity"
+      ]
+    }
+  ],
+  "required_ledger_fields": [
+    "network",
+    "exact asset identity",
+    "validated ledger index and hash",
+    "transaction hash and transaction index",
+    "timestamp",
+    "engine result",
+    "transaction and memo fields",
+    "pagination completeness",
+    "public source URL and retrieval method",
+    "capture UTC",
+    "source digest when raw content is retained"
+  ],
+  "prohibited_inferences": [
+    "official-account mirror implies canonical fetch",
+    "source-code vulnerability implies successful exploitation",
+    "matching address text implies common controller",
+    "Evernode application compromise implies Xahau validator or base-protocol compromise",
+    "secondary accounting implies complete validated ledger accounting"
+  ]
+}

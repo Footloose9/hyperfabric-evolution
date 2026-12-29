@@ -191,7 +191,7 @@ class TestXRPLHostedOrigin(unittest.TestCase):
                              "The page must not contact XRPL on load")
             self.assertEqual(initial["panels"], 2)
             self.assertEqual(initial["borderRadius"], "12px")
-            self.assertEqual(initial["controls"], ["read-ledger", "read-account"])
+            self.assertEqual(initial["controls"], ["read-ledger", "read-account", "read-account-state"])
             self.assertEqual(initial["ariaLive"], "polite")
             self.assertEqual(initial["secretInputs"], 0)
             self.assertEqual(initial["css"], 1)

@@ -1,0 +1,91 @@
+{
+  "schema": "hyperfabric.bitx_evm_event_delta",
+  "version": "R002",
+  "status": "PUBLIC_SYNTHETIC",
+  "case_purpose": "Distinguish an ERC-20 Transfer event from independently reconciled account balance deltas.",
+  "source": {
+    "network": "evm:ethereum-mainnet",
+    "chain_id": 1,
+    "source_kind": "synthetic-fixture",
+    "finality": "FINALIZED",
+    "completeness": "COMPLETE"
+  },
+  "cases": [
+    {
+      "id": "reconciled_transfer",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "transaction": {
+        "block_number": 21000000,
+        "block_hash": "0xsynthetic_block_21000000",
+        "transaction_hash": "0xsynthetic_tx_reconciled",
+        "transaction_index": 7,
+        "receipt_status": 1
+      },
+      "asset": {
+        "network": "evm:ethereum-mainnet",
+        "kind": "evm_contract",
+        "contract": "0x1111111111111111111111111111111111111111",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "event": {
+        "event_type": "ERC20.Transfer",
+        "contract": "0x1111111111111111111111111111111111111111",
+        "from": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "to": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "amount_base_units": "1000000"
+      },
+      "independently_observed_balance_delta": {
+        "from_base_units": "-1000000",
+        "to_base_units": "1000000"
+      },
+      "assessment": "RECONCILED_EVENT_AND_BALANCE"
+    },
+    {
+      "id": "event_only_without_balance_reconciliation",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "transaction": {
+        "block_number": 21000001,
+        "block_hash": "0xsynthetic_block_21000001",
+        "transaction_hash": "0xsynthetic_tx_event_only",
+        "transaction_index": 2,
+        "receipt_status": 1
+      },
+      "asset": {
+        "network": "evm:ethereum-mainnet",
+        "kind": "evm_contract",
+        "contract": "0x1111111111111111111111111111111111111111",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "event": {
+        "event_type": "ERC20.Transfer",
+        "contract": "0x1111111111111111111111111111111111111111",
+        "from": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "to": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "amount_base_units": "1000000"
+      },
+      "independently_observed_balance_delta": null,
+      "assessment": "EVIDENCE_GAP_EVENT_ONLY"
+    },
+    {
+      "id": "same_symbol_different_contract",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "asset_a": {
+        "network": "evm:ethereum-mainnet",
+        "kind": "evm_contract",
+        "contract": "0x1111111111111111111111111111111111111111",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "asset_b": {
+        "network": "evm:ethereum-mainnet",
+        "kind": "evm_contract",
+        "contract": "0x2222222222222222222222222222222222222222",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      "assessment": "REJECTED_SAME_SYMBOL_NOT_IDENTITY"
+    }
+  ]
+}

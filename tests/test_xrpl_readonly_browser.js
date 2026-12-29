@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {createHash, webcrypto} = require("node:crypto");
 const view = require("../docs/xrpl-live.js");
 const HASH = "A".repeat(64);
 // Deliberately invented, shape-only fixture; never a real wallet/account lookup.
@@ -171,7 +172,7 @@ test("isolated DOM fixture: no automatic RPC; manual clicks render pinned real-s
     const value=wire.method==="ledger" ? recentLedger : account;
     return {ok:true,json:async()=>value};
   };
-  const sandbox={document,fetch:fakeFetch,setTimeout,clearTimeout};
+  const sandbox={document,fetch:fakeFetch,setTimeout,clearTimeout,crypto:webcrypto,TextEncoder};
   vm.runInNewContext(source,sandbox,{filename:"xrpl-live.js",timeout:3000});
   assert.equal(typeof onReady,"function");
   onReady();
@@ -205,7 +206,7 @@ test("isolated DOM fixture: provider failure visibly reports UNAVAILABLE and nev
     getElementById(id){return items[id]||null;},
     addEventListener(name,cb){if(name==="DOMContentLoaded")ready=cb;}
   };
-  vm.runInNewContext(source,{document,fetch:async()=>({ok:false,status:429}),setTimeout,clearTimeout},
+  vm.runInNewContext(source,{document,fetch:async()=>({ok:false,status:429}),setTimeout,clearTimeout,crypto:webcrypto,TextEncoder},
     {filename:"xrpl-live.js",timeout:3000});
   ready();
   await items["read-account"].click();
@@ -213,3 +214,156 @@ test("isolated DOM fixture: provider failure visibly reports UNAVAILABLE and nev
   assert.doesNotMatch(items["account-result"].textContent,/holds 0/);
   assert.equal(items["read-ledger"].disabled,false);
 });
+
+test("isolated DOM fixture: watch-only state renders three pinned reads and complete trust lines", async()=>{
+  const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
+  const source = fs.readFileSync(path.resolve(__dirname,"../docs/xrpl-live.js"),"utf8");
+  const OTHER = "rBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+  const items = {};
+  for (const id of [
+    "read-ledger","read-account","read-account-state","ledger-result",
+    "account-result","state-result","state-lines","public-address"
+  ]) {
+    items[id] = {
+      value: id === "public-address" ? ADDR : "",
+      textContent: "", disabled: false,
+      addEventListener(name, handler) { if (name === "click") this.click = handler; }
+    };
+  }
+  let ready;
+  const document = {
+    getElementById(id) { return items[id] || null; },
+    addEventListener(name, cb) { if (name === "DOMContentLoaded") ready = cb; }
+  };
+  const calls = [];
+  const stateAccount = {
+    result: {
+      ...account.result,
+      account_data: {...account.result.account_data, Sequence: 7, OwnerCount: 3}
+    }
+  };
+  const lines = {
+    result: {
+      status: "success", validated: true, account: ADDR,
+      ledger_index: 108466979, ledger_hash: HASH,
+      lines: [{
+        account: OTHER, currency: "USD", balance: "1.25",
+        limit: "10", limit_peer: "20", no_ripple: false,
+        no_ripple_peer: true, freeze: false, freeze_peer: false,
+        authorized: true, peer_authorized: false
+      }]
+    }
+  };
+  const fakeFetch = async (_url, options) => {
+    const wire = JSON.parse(options.body);
+    calls.push(wire);
+    const payload = wire.method === "ledger" ? recentLedger
+      : wire.method === "account_info" ? stateAccount : lines;
+    return {ok: true, json: async () => payload};
+  };
+  vm.runInNewContext(source, {document, fetch: fakeFetch, setTimeout, clearTimeout, crypto: webcrypto, TextEncoder},
+    {filename: "xrpl-live.js", timeout: 3000});
+  ready();
+  assert.equal(calls.length, 0);
+  await items["read-account-state"].click();
+  assert.deepEqual(calls.map(x => x.method), ["ledger", "account_info", "account_lines"]);
+  assert.deepEqual(calls[1].params[0], {account: ADDR, ledger_hash: HASH});
+  assert.deepEqual(calls[2].params[0], {
+    account: ADDR, ledger_hash: HASH, limit: 200
+  });
+  assert.match(items["state-result"].textContent, /Watch-only state at validated ledger/);
+  assert.match(items["state-result"].textContent, /native XRP/);
+  assert.match(items["state-result"].textContent, /complete reported trust line/);
+  assert.match(items["state-result"].textContent, /not ownership, spendability, or signing authority/);
+  assert.match(items["state-lines"].textContent, /USD \| peer/);
+  assert.match(items["state-lines"].textContent, /balance 1\.25/);
+  assert.equal(items["read-account-state"].disabled, false);
+});
+
+test("watch-only state provider failure is visibly unavailable and never becomes zero", async()=>{
+  const vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
+  const source = fs.readFileSync(path.resolve(__dirname,"../docs/xrpl-live.js"),"utf8");
+  const items = {};
+  for (const id of [
+    "read-ledger","read-account","read-account-state","ledger-result",
+    "account-result","state-result","state-lines","public-address"
+  ]) {
+    items[id] = {
+      value: ADDR, textContent: "", disabled: false,
+      addEventListener(name, handler) { if (name === "click") this.click = handler; }
+    };
+  }
+  let ready;
+  const document = {
+    getElementById(id) { return items[id] || null; },
+    addEventListener(name, cb) { if (name === "DOMContentLoaded") ready = cb; }
+  };
+  const stateAccount = {
+    result: {
+      ...account.result,
+      account_data: {...account.result.account_data, Sequence: 7, OwnerCount: 3}
+    }
+  };
+  const fakeFetch = async (_url, options) => {
+    const wire = JSON.parse(options.body);
+    if (wire.method === "ledger") return {ok: true, json: async () => recentLedger};
+    if (wire.method === "account_info") return {ok: true, json: async () => stateAccount};
+    return {ok: true, json: async () => ({
+      result: {
+        status: "success", validated: true, account: ADDR,
+        ledger_index: 108466979, ledger_hash: HASH,
+        lines: [], marker: {ledger: 108466979}
+      }
+    })};
+  };
+  vm.runInNewContext(source, {document, fetch: fakeFetch, setTimeout, clearTimeout, crypto: webcrypto, TextEncoder},
+    {filename: "xrpl-live.js", timeout: 3000});
+  ready();
+  await items["read-account-state"].click();
+  assert.match(items["state-result"].textContent, /^UNAVAILABLE/);
+  assert.doesNotMatch(items["state-result"].textContent, /holds 0/);
+  assert.equal(items["read-account-state"].disabled, false);
+});
+
+test("manual observations expose durable source receipts without storing or polling", async()=>{
+  const stateAccount = {
+    result: {
+      ...account.result,
+      account_data: {...account.result.account_data, Sequence: 7, OwnerCount: 3}
+    }
+  };
+  const lines = {
+    result: {
+      status: "success", validated: true, account: ADDR,
+      ledger_index: 108466979, ledger_hash: HASH, lines: []
+    }
+  };
+  const response = payload => {
+    const raw = JSON.stringify(payload);
+    return {ok: true, text: async () => raw};
+  };
+  const observed = await view.readAccountState(ADDR, async (_url, options) => {
+    const wire = JSON.parse(options.body);
+    return response(wire.method === "ledger" ? recentLedger
+      : wire.method === "account_info" ? stateAccount : lines);
+  });
+  const receipts = observed.observation_receipts;
+  assert.equal(receipts.length, 3);
+  assert.deepEqual(receipts.map(x => x.source_method),
+    ["ledger", "account_info", "account_lines"]);
+  assert.equal(receipts[0].ledger_index, 108466979);
+  assert.equal(receipts[0].ledger_hash, HASH);
+  assert.equal(receipts[0].pagination, "NOT_APPLICABLE");
+  assert.equal(receipts[2].pagination, "COMPLETE");
+  for (const receipt of receipts) {
+    assert.match(receipt.captured_at_utc, /^20[0-9]{2}-[0-9]{2}-[0-9]{2}T/);
+    assert.match(receipt.raw_response_sha256, /^[0-9A-F]{64}$/);
+    assert.equal(receipt.provider_reports_validated, true);
+  }
+  const expected = createHash("sha256")
+    .update(JSON.stringify(recentLedger), "utf8").digest("hex").toUpperCase();
+  assert.equal(receipts[0].raw_response_sha256, expected);
+  assert.equal(Object.prototype.hasOwnProperty.call(observed, "seed"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(observed, "private_key"), false);
+});
+

@@ -1,0 +1,93 @@
+{
+  "schema": "hyperfabric.bitx_xrpl_issuer_identity",
+  "version": "R002",
+  "status": "PUBLIC_SYNTHETIC",
+  "case_purpose": "Reject same-symbol or cross-network asset equivalence without exact XRPL identity.",
+  "protocol_reference": "https://xrpl.org/docs/references/protocol/data-types/currency-formats",
+  "source": {
+    "network": "xrpl:synthetic",
+    "ledger_index": 101,
+    "ledger_hash": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "source_kind": "synthetic-fixture",
+    "finality": "SIMULATED_VALIDATED",
+    "completeness": "COMPLETE"
+  },
+  "cases": [
+    {
+      "id": "same_currency_different_issuer",
+      "network_a": "xrpl",
+      "network_b": "xrpl",
+      "asset_a": {
+        "kind": "issued",
+        "currency": "USD",
+        "issuer": "sim:issuer_alpha",
+        "display": "USD"
+      },
+      "asset_b": {
+        "kind": "issued",
+        "currency": "USD",
+        "issuer": "sim:issuer_beta",
+        "display": "USD"
+      },
+      "expected": "REJECT_NON_EQUIVALENT"
+    },
+    {
+      "id": "same_issuer_different_currency",
+      "network_a": "xrpl",
+      "network_b": "xrpl",
+      "asset_a": {
+        "kind": "issued",
+        "currency": "USD",
+        "issuer": "sim:issuer_alpha",
+        "display": "USD"
+      },
+      "asset_b": {
+        "kind": "issued",
+        "currency": "EUR",
+        "issuer": "sim:issuer_alpha",
+        "display": "EUR"
+      },
+      "expected": "REJECT_NON_EQUIVALENT"
+    },
+    {
+      "id": "issued_xrp_reserved",
+      "network": "xrpl",
+      "asset": {
+        "kind": "issued",
+        "currency": "XRP",
+        "issuer": "sim:issuer_alpha",
+        "display": "XRP"
+      },
+      "expected": "REFUSE_CONTRADICTORY_IDENTITY"
+    },
+    {
+      "id": "native_xrp_with_issuer",
+      "network": "xrpl",
+      "asset": {
+        "kind": "native",
+        "currency": "XRP",
+        "issuer": "sim:issuer_alpha",
+        "display": "XRP"
+      },
+      "expected": "REFUSE_CONTRADICTORY_IDENTITY"
+    },
+    {
+      "id": "same_display_cross_network",
+      "network_a": "xrpl",
+      "network_b": "xahau",
+      "asset_a": {
+        "kind": "issued",
+        "currency": "USD",
+        "issuer": "sim:issuer_alpha",
+        "display": "USD"
+      },
+      "asset_b": {
+        "kind": "issued",
+        "currency": "USD",
+        "issuer": "sim:issuer_alpha",
+        "display": "USD"
+      },
+      "expected": "REJECT_NON_EQUIVALENT"
+    }
+  ]
+}

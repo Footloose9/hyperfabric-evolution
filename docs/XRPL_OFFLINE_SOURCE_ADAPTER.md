@@ -4,6 +4,10 @@
 
 This deliberately separate decoder complements [the existing synthetic typed-event claim contract](XRPL_TYPED_EVENT_CONFORMANCE.md). That contract does not decode RPC bytes; this one parses **API-v2-shaped fabricated account_tx JSON** and hashes the **exact caller-supplied bytes**. It does not invoke xrpl-py, HTTP, WebSocket, a signer, or GitHub API.
 
+## Shared observation-receipt contract
+
+The browser read-only adapter in `docs/xrpl-live.js` emits provider-observation receipts with `source`, `source_method`, `captured_at_utc`, `raw_response_sha256`, `ledger_index`, `ledger_hash`, `pagination`, and `provider_reports_validated`. Those fields map to the provider-neutral [Observation Receipt v1 contract](https://github.com/Footloose9/agent-conformance-lab/blob/main/schemas/observation-receipt-v1.schema.json) maintained by Agent Conformance Lab. The contract is a structural interchange boundary only: it does not authenticate the provider, prove XRPL consensus, establish ownership or spendability, or turn this offline synthetic adapter into a live RPC consumer. Hyperfabric remains responsible for source-specific XRPL semantics and its own fail-closed tests; Agent Conformance Lab validates the neutral receipt shape and its run-result integration.
+
 ## Why another narrow component?
 
 An account_tx response, a validated transaction, a successful transaction, a delivered payment, an executed DEX fill, and a complete historical account record are **different statements**. Combining them into one boolean would create false confidence.

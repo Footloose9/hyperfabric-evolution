@@ -1,0 +1,72 @@
+{
+  "schema_version": "hyperfabric.evernode_solana_route_slice.v1",
+  "case_id": "evernode-solana-route-slice-2026-r005",
+  "captured_utc": "2026-12-28",
+  "status": "partial_finalized_slice",
+  "parent_case": "evernode-xahau-crosschain-2026-12-r004",
+  "source": {
+    "endpoint": "https://api.mainnet-beta.solana.com",
+    "method": "getTransaction",
+    "encoding": "json",
+    "commitment": "finalized",
+    "max_supported_transaction_version": 0,
+    "program_id": "dahPEoZGXfyV58JqqH85okdHmpN8U2q8owgPUXSCPxe",
+    "instruction_log": "FinalizeTransferSol"
+  },
+  "sender_account": "6tckHFBpiJ8YgYN8FUskvtvTpXQZ55g5LHeo1kvELoDQ",
+  "anchors": [
+    {
+      "id": "SOLANA_SLICE_01",
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "52ecFJYJEDMrPvNmDs4Wk8p6fZbNuaheBShMqbNt1Ggq1jPsaZwn21rajr72q8iuktEHguXKwqXuhiCpU4UtpUrg1",
+      "receiver_account": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW",
+      "slot": 484580142,
+      "block_time": "2026-12-22T11:16:50Z",
+      "execution_error": null,
+      "sender_pre_lamports": "42383778112770",
+      "sender_post_lamports": "42369255682748",
+      "receiver_pre_lamports": "0",
+      "receiver_post_lamports": "14522430022",
+      "delta_lamports": "14522430022",
+      "delta_sol": "14.522430022"
+    },
+    {
+      "id": "SOLANA_SLICE_02",
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "signature": "4dXSKNcTf9BgBJqVUskBHfK6bhanop28XXqdvJn5UNrz99GYaUrfukr6ApapZsf9TZ1gyX88MiM1WzEoU7r3matr",
+      "receiver_account": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L",
+      "slot": 484532987,
+      "block_time": "2026-12-22T08:26:44Z",
+      "execution_error": null,
+      "sender_pre_lamports": "43489765575218",
+      "sender_post_lamports": "43476938802751",
+      "receiver_pre_lamports": "12829002705",
+      "receiver_post_lamports": "25655775172",
+      "delta_lamports": "12826772467",
+      "delta_sol": "12.826772467"
+    }
+  ],
+  "reported_context": {
+    "evidence_class": "REPORTED_NOT_CANONICAL",
+    "source_urls": [
+      "https://stalkchain.com/news/evernode-xahau-host-exploit-2049-accounts-drained",
+      "https://xrpl.to/insights/evernode-host-exploit-two-waves"
+    ],
+    "reported_transfer_count": 17,
+    "reported_total_sol": "411.02",
+    "limit": "Remaining transfers and service-level relationships are not independently reconciled in this fixture."
+  },
+  "prohibited_inferences": [
+    "two finalized transfers imply the complete 17-transfer route",
+    "reported aggregate implies complete validated accounting",
+    "sender account implies attacker identity",
+    "transaction proximity implies NEAR Intents linkage",
+    "Solana finality implies Xahau or XRPL incident provenance"
+  ],
+  "safety_boundary": {
+    "signing": false,
+    "submission": false,
+    "wallet_operation": false,
+    "private_material_included": false
+  }
+}
