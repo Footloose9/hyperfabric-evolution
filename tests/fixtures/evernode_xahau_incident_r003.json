@@ -1,0 +1,68 @@
+{
+  "schema_version": "hyperfabric.evernode_xahau_ledger_anchor.v1",
+  "case_id": "evernode-xahau-host-compromise-2026-12-r003",
+  "captured_utc": "2026-12-28",
+  "status": "validated_ledger_fact_only",
+  "parent_case": "evernode-xahau-host-compromise-2026-12-r002",
+  "source": {
+    "network": "xahau",
+    "endpoint": "https://xahau.network/",
+    "methods": [
+      "tx",
+      "ledger"
+    ],
+    "request_mode": "read_only",
+    "documentation_urls": [
+      "https://xahau.network/docs/features/http-websocket-apis/request-formatting-guide/",
+      "https://xahau.network/docs/features/http-websocket-apis/public-api-methods/",
+      "https://xahau.network/docs/protocol-reference/data-types/"
+    ]
+  },
+  "ledger_anchor": {
+    "evidence_class": "LEDGER-DERIVED FACT",
+    "network": "xahau",
+    "network_id": 21337,
+    "transaction_hash": "565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405",
+    "transaction_type": "Payment",
+    "account": "rHEPZgmG9aTprSbMR444LD3n1uc16vMGcv",
+    "destination": "rTeLeproT3BVgjWoYrDYpKbBLXPaVMkge",
+    "amount": {
+      "asset": "XAH",
+      "asset_type": "native",
+      "drops": "454835543132",
+      "decimal": "454835.543132"
+    },
+    "destination_tag": 0,
+    "transaction_result": "tesSUCCESS",
+    "validated": true,
+    "status": "success",
+    "ledger_index": 28013362,
+    "ledger_hash": "64A3F92A5C0FE02CCB579E7B625DC3BB1A08ECAA021417317EE8050107E4E8D0",
+    "transaction_index": 66,
+    "ledger_close_time": "2026-12-23T01:36:41Z",
+    "ctid": "C1AB733200425359",
+    "source_fields": {
+      "tx_in_ledger": 28013362,
+      "tx_date": 851305001
+    }
+  },
+  "incident_relation": {
+    "statement": "The validated ledger anchor confirms inclusion and successful execution of the candidate payment on Xahau.",
+    "limit": "Ledger inclusion does not establish exploit provenance, key compromise, account control, loss accounting, bridge failure, actor identity, or intent."
+  },
+  "prohibited_inferences": [
+    "validated payment implies exploit provenance",
+    "sender account implies attacker identity",
+    "destination account implies service ownership or control",
+    "payment amount implies incident loss amount",
+    "ledger success implies bridge payout success on another network",
+    "one validated transaction implies complete incident accounting",
+    "Xahau application incident implies Xahau protocol compromise"
+  ],
+  "safety_boundary": {
+    "signing": false,
+    "submission": false,
+    "wallet_operation": false,
+    "private_material_included": false
+  }
+}

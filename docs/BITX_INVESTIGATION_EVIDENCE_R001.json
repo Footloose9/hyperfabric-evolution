@@ -1,0 +1,30 @@
+{
+  "schema": "hyperfabric.bitx-investigation-evidence.v1",
+  "record": "BITx/XRPL public synthesis R001",
+  "repository": "Footloose9/hyperfabric-evolution",
+  "integration_date": "2026-12-28",
+  "capability_class": "RESEARCH_DOC_ONLY",
+  "publication_class": "PUBLIC_ORIGINAL",
+  "claims": [
+    {"id":"incident-ledger","class":"LEDGER-VERIFIED","network":"xrpl-mainnet","ledger_index":108241726,"ledger_hash":"E97DF07D4FF36C599075AAF70DA9F7DF3206E10549B9C593D21A5F884F5E594C"},
+    {"id":"bitx","class":"LEDGER-VERIFIED","currency":"4249547800000000000000000000000000000000","issuer":"rBitcoiNXev8VoVxV7pwoQx1sSfonVP9i3"},
+    {"id":"dipking","class":"LEDGER-VERIFIED","currency":"4469704B696E6700000000000000000000000000","issuer":"rNMgRjuWoU42XX5jWbBRgqhncgDn2citVD"},
+    {"id":"amm-create","class":"SOURCE-REPLAYED","ledger_index":108241726,"transaction_index":101,"transaction_hash":"521CACA85904265BFFE0E98D6C1A0E48321C9D7FD0510686743AA97A84C5B734"},
+    {"id":"first-conversion","class":"SOURCE-REPLAYED","ledger_index":108241726,"transaction_index":105,"transaction_hash":"44D3868F6091289ACAD56B58405C566D04B7A3BDB80202268490E49DE46B3896","delivered_xrp":"635.415811"},
+    {"id":"second-conversion","class":"SOURCE-REPLAYED","ledger_index":108241726,"transaction_index":118,"transaction_hash":"86A49FC6F3F0383F535C69AF544E6AD27AABAE3E645BD37288B682B8D65283BB","delivered_xrp":"108.342005"},
+    {"id":"aggregate-conservation","class":"DERIVED","dipking_debited":"119.194077886","xrp_delivered":"743.757816","xrp_from_bitx_xrp_amm":"382.447924","xrp_from_other_xrp_bearing_accounts":"361.309892","qualified_offer_portions":42,"unqualified_deleted_offers":7,"ordered_path":"NOT_ESTABLISHED"},
+    {"id":"reserve-ratio","class":"DERIVED","before":{"ledger_index":108241725,"bitx":"8.504843577","xrp":"424.801234","xrp_per_bitx":"49.948154"},"after":{"ledger_index":108241726,"bitx":"85.313563281","xrp":"42.353310","xrp_per_bitx":"0.496443"},"interpretation":"pool-reserve marginal ratio only"},
+    {"id":"september-corpus","class":"SOURCE-REPLAYED","ledger_index":106694469,"selected_primary_amm_pools":523,"selected_bitx_reserve":"92.106784","selected_non_meme_bitx_coverage_percent":"95.79","pool_control_counts":{"active_only":469,"fully_permanent":38,"partially_permanent":16},"scope":"historical selected sample"},
+    {"id":"rippling-lane","class":"PUBLIC_REPORTED","status":"separate mechanism requiring independent reproduction","prohibited_inference":"same ticker, funding edge, shared venue, timing, or later swap does not establish same controller or incident participation"}
+  ],
+  "public_sources": [
+    "https://livenet.xrpl.org/transactions/521CACA85904265BFFE0E98D6C1A0E48321C9D7FD0510686743AA97A84C5B734",
+    "https://livenet.xrpl.org/transactions/44D3868F6091289ACAD56B58405C566D04B7A3BDB80202268490E49DE46B3896",
+    "https://livenet.xrpl.org/transactions/86A49FC6F3F0383F535C69AF544E6AD27AABAE3E645BD37288B682B8D65283BB",
+    "https://xrpl.org/docs/references/protocol/transactions/types/batch",
+    "https://xrpl.org/docs/references/protocol/transactions/metadata",
+    "https://xrpl.org/docs/concepts/tokens/decentralized-exchange/offers",
+    "https://xrpl.org/docs/concepts/tokens/decentralized-exchange/automated-market-makers"
+  ],
+  "monitoring_status":{"repository_monitor":"NOT_DEPLOYED","historical_external_observer":"recovered research describes an external observer; not production infrastructure","public_deliverable":"bounded read-only watch specification"}
+}

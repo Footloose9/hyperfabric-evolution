@@ -1,0 +1,186 @@
+{
+  "schema": "hyperfabric.bitx_cosmos_ibc_denom_trace",
+  "version": "R001",
+  "status": "PUBLIC_SYNTHETIC",
+  "case_purpose": "Distinguish IBC/ICS-20 denom provenance and packet outcome from ticker identity or incomplete cross-chain evidence.",
+  "source": {
+    "network": "cosmos-ibc-synthetic",
+    "framework": "IBC",
+    "application": "ICS-20",
+    "source_kind": "synthetic-fixture",
+    "finality": "SIMULATED_FINALIZED",
+    "completeness": "COMPLETE"
+  },
+  "protocol_references": [
+    "https://github.com/cosmos/ibc/blob/main/spec/app/ics-020-fungible-token-transfer/README.md",
+    "https://github.com/cosmos/ibc/blob/main/spec/core/ics-004-channel-and-packet-semantics/README.md"
+  ],
+  "cases": [
+    {
+      "id": "successful_ics20_transfer",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "history_completeness": "COMPLETE",
+      "packet": {
+        "source_chain_id": "sim-cosmos-a",
+        "destination_chain_id": "sim-cosmos-b",
+        "declared_counterparty_chain_id": "sim-cosmos-b",
+        "source_height": 100,
+        "destination_height": 101,
+        "source_tx_hash": "sim:tx:send-001",
+        "packet_sequence": 7,
+        "source_port": "transfer",
+        "source_channel": "channel-0",
+        "destination_port": "transfer",
+        "destination_channel": "channel-3",
+        "timeout_height": {
+          "revision_number": 1,
+          "revision_height": 150
+        }
+      },
+      "denom": {
+        "base_denom": "uatom",
+        "trace_path": "transfer/channel-0/uatom",
+        "trace_hash": "ibc/simhash001",
+        "display_denom": "ibc/simhash001",
+        "origin_chain_id": "sim-cosmos-a"
+      },
+      "acknowledgement": {
+        "status": "success",
+        "value": "AQ=="
+      },
+      "event_types": [
+        "send_packet",
+        "recv_packet",
+        "write_acknowledgement"
+      ],
+      "assessment": "REPLAYABLE_SYNTHETIC"
+    },
+    {
+      "id": "missing_acknowledgement",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "history_completeness": "COMPLETE",
+      "packet": {
+        "source_chain_id": "sim-cosmos-a",
+        "destination_chain_id": "sim-cosmos-b",
+        "declared_counterparty_chain_id": "sim-cosmos-b",
+        "source_height": 200,
+        "destination_height": 201,
+        "source_tx_hash": "sim:tx:send-002",
+        "packet_sequence": 8,
+        "source_port": "transfer",
+        "source_channel": "channel-0",
+        "destination_port": "transfer",
+        "destination_channel": "channel-3",
+        "timeout_height": {
+          "revision_number": 1,
+          "revision_height": 250
+        }
+      },
+      "denom": {
+        "base_denom": "uatom",
+        "trace_path": "transfer/channel-0/uatom",
+        "trace_hash": "ibc/simhash001",
+        "display_denom": "ibc/simhash001",
+        "origin_chain_id": "sim-cosmos-a"
+      },
+      "acknowledgement": null,
+      "event_types": [
+        "send_packet"
+      ],
+      "assessment": "EVIDENCE_GAP_MISSING_ACK"
+    },
+    {
+      "id": "unknown_counterparty_chain",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "history_completeness": "COMPLETE",
+      "packet": {
+        "source_chain_id": "sim-cosmos-a",
+        "destination_chain_id": "sim-cosmos-b",
+        "declared_counterparty_chain_id": "sim-cosmos-unlisted",
+        "source_height": 300,
+        "destination_height": 301,
+        "source_tx_hash": "sim:tx:send-003",
+        "packet_sequence": 9,
+        "source_port": "transfer",
+        "source_channel": "channel-1",
+        "destination_port": "transfer",
+        "destination_channel": "channel-4",
+        "timeout_height": {
+          "revision_number": 1,
+          "revision_height": 350
+        }
+      },
+      "denom": {
+        "base_denom": "uosmo",
+        "trace_path": "transfer/channel-1/uosmo",
+        "trace_hash": "ibc/simhash002",
+        "display_denom": "ibc/simhash002",
+        "origin_chain_id": "sim-cosmos-a"
+      },
+      "acknowledgement": {
+        "status": "success",
+        "value": "AQ=="
+      },
+      "event_types": [
+        "send_packet",
+        "recv_packet",
+        "write_acknowledgement"
+      ],
+      "assessment": "REJECTED_UNKNOWN_COUNTERPARTY"
+    },
+    {
+      "id": "incomplete_historical_event_data",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "history_completeness": "PARTIAL",
+      "packet": {
+        "source_chain_id": "sim-cosmos-a",
+        "destination_chain_id": "sim-cosmos-b",
+        "declared_counterparty_chain_id": "sim-cosmos-b",
+        "source_height": null,
+        "destination_height": 401,
+        "source_tx_hash": null,
+        "packet_sequence": 10,
+        "source_port": "transfer",
+        "source_channel": "channel-2",
+        "destination_port": "transfer",
+        "destination_channel": "channel-5",
+        "timeout_height": null
+      },
+      "denom": {
+        "base_denom": "ustake",
+        "trace_path": "transfer/channel-2/ustake",
+        "trace_hash": null,
+        "display_denom": "ibc/simhash003",
+        "origin_chain_id": "sim-cosmos-a"
+      },
+      "acknowledgement": {
+        "status": "success",
+        "value": "AQ=="
+      },
+      "event_types": [
+        "recv_packet"
+      ],
+      "assessment": "EVIDENCE_GAP_INCOMPLETE_HISTORY"
+    },
+    {
+      "id": "same_display_denom_different_origin",
+      "claim_class": "PUBLIC_SYNTHETIC",
+      "history_completeness": "COMPLETE",
+      "denom_a": {
+        "base_denom": "uatom",
+        "trace_path": "transfer/channel-0/uatom",
+        "trace_hash": "ibc/simhash001",
+        "display_denom": "ibc/same-display",
+        "origin_chain_id": "sim-cosmos-a"
+      },
+      "denom_b": {
+        "base_denom": "uatom",
+        "trace_path": "transfer/channel-9/uatom",
+        "trace_hash": "ibc/simhash999",
+        "display_denom": "ibc/same-display",
+        "origin_chain_id": "sim-cosmos-z"
+      },
+      "assessment": "REJECTED_SAME_DISPLAY_NOT_IDENTITY"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": "hyperfabric.evernode_crosschain_ledger.v1",
+  "case_id": "evernode-xahau-crosschain-2026-12-r004",
+  "captured_utc": "2026-12-28",
+  "status": "validated_anchors_with_unpromoted_route",
+  "parent_case": "evernode-xahau-host-compromise-2026-12-r003",
+  "source_methods": [
+    {
+      "network": "xahau",
+      "endpoint": "https://xahau.network/",
+      "methods": [
+        "tx",
+        "ledger"
+      ],
+      "request_mode": "read_only",
+      "ledger_index": 28014181,
+      "ledger_hash": "1C5C5CCCE18BF7BED4998336EF36DA33264CEDE3CCCA814B9C1446C9B07F997B"
+    },
+    {
+      "network": "xrpl",
+      "endpoint": "https://xrplcluster.com/",
+      "methods": [
+        "tx",
+        "ledger"
+      ],
+      "request_mode": "read_only",
+      "ledger_index": 109175190,
+      "ledger_hash": "9DA70FE280EFB66DD6069B8712C7945DA267BF294065C2AEC743C680BECA5582"
+    },
+    {
+      "network": "solana",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "methods": [
+        "getTransaction"
+      ],
+      "request_mode": "read_only",
+      "commitment": "finalized",
+      "encoding": "json"
+    }
+  ],
+  "anchors": [
+    {
+      "id": "XAH_REFUND_REQUEST",
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "network": "xahau",
+      "native_asset": "XAH",
+      "transaction_hash": "92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E",
+      "ledger_index": 28014181,
+      "ledger_hash": "1C5C5CCCE18BF7BED4998336EF36DA33264CEDE3CCCA814B9C1446C9B07F997B",
+      "transaction_index": 29,
+      "ledger_close_time": "2026-12-23T02:34:10Z",
+      "transaction_result": "tesSUCCESS",
+      "validated": true,
+      "account": "rHEPZgmG9aTprSbMR444LD3n1uc16vMGcv",
+      "destination": "rTeLeproT3BVgjWoYrDYpKbBLXPaVMkge",
+      "amount_drops": "1000000",
+      "amount_decimal": "1",
+      "destination_tag": 1797993500,
+      "memo_format": "text/plain",
+      "memo_type": "REFUND_REQUEST",
+      "memo_references_transaction": "565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405"
+    },
+    {
+      "id": "XRPL_CASH_OUT",
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "network": "xrpl",
+      "native_asset": "XRP",
+      "transaction_hash": "48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51",
+      "ledger_index": 109175190,
+      "ledger_hash": "9DA70FE280EFB66DD6069B8712C7945DA267BF294065C2AEC743C680BECA5582",
+      "transaction_index": 40,
+      "ledger_close_time": "2026-12-23T02:57:52Z",
+      "transaction_result": "tesSUCCESS",
+      "validated": true,
+      "account": "rHEPZgmG9aTprSbMR444LD3n1uc16vMGcv",
+      "destination": "rw3SZjQ5dYcuGtoD9KhAjSiae7yWB3jAMh",
+      "amount_drops": "2800000000",
+      "amount_decimal": "2800",
+      "memo_hex": "383434303733343436",
+      "memo_text": "844073446"
+    },
+    {
+      "id": "SOLANA_FINALIZE_TRANSFER",
+      "evidence_class": "LEDGER-DERIVED FACT",
+      "network": "solana",
+      "native_asset": "SOL",
+      "signature": "52ecFJYJEDMrPvNmDs4Wk8p6fZbNuaheBShMqbNt1Ggq1jPsaZwn21rajr72q8iuktEHguXKwqXuhiCp4UtpUrg1",
+      "slot": 484580142,
+      "block_time": "2026-12-22T11:16:50Z",
+      "commitment": "finalized",
+      "execution_error": null,
+      "program_id": "dahPEoZGXfyV58JqqH85okdHmpN8U2q8owgPUXSCPxe",
+      "instruction_log": "FinalizeTransferSol",
+      "sender_account": "6tckHFBpiJ8YgYN8FUskvtvTpXQZ55g5LHeo1kvELoDQ",
+      "receiver_account": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW",
+      "sender_pre_lamports": "42383778112770",
+      "sender_post_lamports": "42369255682748",
+      "receiver_pre_lamports": "0",
+      "receiver_post_lamports": "14522430022",
+      "net_transfer_lamports": "14522430022",
+      "net_transfer_decimal": "14.522430022"
+    }
+  ],
+  "route_context": {
+    "evidence_class": "REPORTED_NOT_CANONICAL",
+    "source_urls": [
+      "https://stalkchain.com/news/evernode-xahau-host-exploit-2049-accounts-drained",
+      "https://xrpl.to/insights/evernode-host-exploit-two-waves"
+    ],
+    "statement": "Secondary reports describe these anchors as parts of a refund, XRPL cash-out, and NEAR Intents/Solana route.",
+    "limit": "The ledger anchors do not independently prove service-level linkage, common control, exploit provenance, or complete incident accounting."
+  },
+  "network_asset_matrix": [
+    {
+      "network": "xahau",
+      "asset": "XAH",
+      "asset_type": "native",
+      "issuer": null
+    },
+    {
+      "network": "xrpl",
+      "asset": "XRP",
+      "asset_type": "native",
+      "issuer": null
+    },
+    {
+      "network": "solana",
+      "asset": "SOL",
+      "asset_type": "native",
+      "issuer": null
+    }
+  ],
+  "prohibited_inferences": [
+    "Xahau payment failure implies XRPL bridge payout",
+    "XRPL payment and Solana transaction imply NEAR Intents linkage",
+    "same account text implies common controller",
+    "validated transaction implies attacker identity",
+    "one Solana finalized transaction represents all 17 reported transfers",
+    "native ticker equality implies cross-network asset identity",
+    "ledger adjacency implies exploit provenance"
+  ],
+  "safety_boundary": {
+    "signing": false,
+    "submission": false,
+    "wallet_operation": false,
+    "private_material_included": false
+  }
+}
