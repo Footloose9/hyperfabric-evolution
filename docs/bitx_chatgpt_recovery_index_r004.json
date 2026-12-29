@@ -1,0 +1,68 @@
+{
+  "schema": "hyperfabric.bitx-chatgpt-recovery.v4",
+  "integration_date": "2026-12-28",
+  "capability_class": "RESEARCH_DOC_ONLY",
+  "publication_class": [
+    "PUBLIC_ORIGINAL",
+    "PUBLIC_PROTOCOL"
+  ],
+  "library_search": {
+    "matching_records": 99,
+    "unique_artifact_names": 19
+  },
+  "batch": {
+    "validated_ledger": 108241726,
+    "parent_indices": [
+      102,
+      116
+    ],
+    "parents": 2,
+    "children": 5,
+    "child_successes": 5,
+    "outer_fees_drops": [
+      "66",
+      "60"
+    ],
+    "combined_outer_fees_drops": "126",
+    "historical_offline_assertions": 32
+  },
+  "mesh": {
+    "synthetic_token_count": 10,
+    "internal_pair_edges": 45,
+    "one_bridge_failure_reachable": "0/10",
+    "three_bridge_failure_reachable": "10/10"
+  },
+  "offer_classification": {
+    "maker_reconciled_portions": 42,
+    "deleted_unqualified": 7
+  },
+  "watch": {
+    "deployment": "external_scheduled_observer_and_historical_local_candidate",
+    "production_24_7": "NOT_ESTABLISHED",
+    "automatic_intervention": false,
+    "account_history_completeness": "historically incomplete"
+  },
+  "cross_chain": {
+    "status": "synthetic_dogfood_only",
+    "chains": [
+      "xrpl",
+      "xahau",
+      "evm",
+      "bitcoin",
+      "solana",
+      "cosmos_ibc",
+      "litecoin",
+      "privacy_chains"
+    ],
+    "live_adapters": false,
+    "bridge_edge_requires_both_chain_evidence": true
+  },
+  "nonclaims": [
+    "no identity attribution",
+    "no intent or crime finding",
+    "no profit or damages finding",
+    "no live cross-chain monitor",
+    "no signer or wallet behavior",
+    "no automatic publication"
+  ]
+}

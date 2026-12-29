@@ -1,0 +1,30 @@
+{
+  "schema": "hyperfabric.bitx-investigation-assimilation.v2",
+  "record": "BITx/XRPL batch and threat-vector assimilation R002",
+  "integration_date": "2026-12-28",
+  "capability_class": "RESEARCH_DOC_ONLY",
+  "publication_class": "PUBLIC_ORIGINAL",
+  "claims": [
+    {"id":"precrash-batch-108241628","class":"SOURCE-REPLAYED","ledger_index":108241628,"validated_transactions":507,"batch_parents":396,"same_actor_inner_signer_records":290,"unique_parent_sponsors":273,"exact_crash_family_matches":0},
+    {"id":"precrash-batch-108241629","class":"SOURCE-REPLAYED","ledger_index":108241629,"validated_transactions":560,"batch_parents":458,"same_actor_inner_signer_records":133,"unique_parent_sponsors":133,"exact_crash_family_matches":0},
+    {"id":"batch-role-separation","class":"DERIVED","status":"outer account, sponsor, BatchSigner, inner executor and raw transaction account are separate typed roles"},
+    {"id":"signer-cohort","class":"SOURCE-REPLAYED","sampled_accounts":22,"observed_shared_authorization_accounts":9,"successful_signed_transactions":180,"recipient_histories":7,"identity_or_illicit_purpose":"NOT_ESTABLISHED"},
+    {"id":"expanded-cohort","class":"SOURCE-REPLAYED","accounts":73,"unique_validated_transactions":1983,"extended_accounts":74,"extended_transactions":2014,"raw_account_tx_rows_for_new_accounts":864,"complete_controller_universe":"NOT_ESTABLISHED"},
+    {"id":"native-xrp-conservation","class":"DERIVED","opening_xrp":"2087.157213","closing_xrp":"2762.188818","net_change_xrp":"+675.031605","self_conversion_delta_xrp":"+670.894752","external_xrp_in_xrp":"17.606640","fees_xrp":"13.469787","accountroot_reconciled":true},
+    {"id":"nine-sale-conservation","class":"SOURCE-REPLAYED","dipking_bought":"76.34564430906468","dipking_sold":"51.50511890478628","dipking_retained":"24.8405254042784","xrp_acquisition_cost":"81.010632","xrp_sale_receipts":"649.047353","xrp_net_delta":"568.036721","bitx_xrp_amm_xrp_out":"316.970618","qualified_dex_xrp_out":"332.076735","qualified_dex_offer_portions":39,"route_classes":3,"actual_execution_order":"NOT_ESTABLISHED"},
+    {"id":"funding-rippling-lane","class":"PUBLIC_REPORTED","labels":["rover","rapido5","rogue5","rammer","rhubarb","runner","royce"],"later_rogue5_dipking_bitx_interaction_ledger":108289992,"crash_participation_or_common_controller":"NOT_ESTABLISHED"},
+    {"id":"watch-state","class":"PUBLIC_REPORTED","repository_monitor":"NOT_DEPLOYED","historical_external_observer":"external observer only","account_history_completeness":"historically incomplete","automatic_intervention":"none"}
+  ],
+  "threat_vectors":["low_fee_bridge_pool","shallow_connected_liquidity","batch_partial_payment","deleted_offer_ambiguity","same_code_rippling","issuer_policy_transition","lp_concentration","funding_convergence","shared_authorization","stablecoin_roundtrips","custodian_outflow_identity_inheritance","source_failure"],
+  "required_controls":["ordinary arbitrage cohort","delivered metadata versus nominal fields","Offer cancellation expiration unfunded removal and fill classification","exact issuer control","issuer chronology","pagination and provider agreement","benign signer cohort","stale source and incomplete history"],
+  "source_families":["ChatGPT Library master R001","ChatGPT Library master R002","BITx/DipKing forensic reports","September Phase 3-8 corpus","incident R001-R003","evidence-map R004","evidence-map R009","evidence-map R010","evidence-map R011","evidence-map R012","lineage-engine R001-R012","historical threat-watch design"],
+  "public_sources":[
+    "https://livenet.xrpl.org/transactions/521CACA85904265BFFE0E98D6C1A0E48321C9D7FD0510686743AA97A84C5B734",
+    "https://livenet.xrpl.org/transactions/44D3868F6091289ACAD56B58405C566D04B7A3BDB80202268490E49DE46B3896",
+    "https://livenet.xrpl.org/transactions/86A49FC6F3F0383F535C69AF544E6AD27AABAE3E645BD37288B682B8D65283BB",
+    "https://xrpl.org/docs/references/protocol/transactions/types/batch",
+    "https://xrpl.org/docs/references/protocol/transactions/metadata",
+    "https://xrpl.org/docs/concepts/tokens/decentralized-exchange/offers",
+    "https://xrpl.org/docs/concepts/tokens/decentralized-exchange/automated-market-makers"
+  ]
+}

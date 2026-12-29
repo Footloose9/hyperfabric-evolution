@@ -1,0 +1,67 @@
+{
+  "schema": "hyperfabric.bitx_chatgpt_recovery_index",
+  "version": "R006",
+  "date": "2026-12-28",
+  "status": "research_preview",
+  "parent": "R005",
+  "verified_source_lineage": [
+    "R026",
+    "R027",
+    "R029",
+    "R030"
+  ],
+  "historical_values": {
+    "validated_amm_related_transactions": 133,
+    "designated_wallet_authored": 88,
+    "lp_mint_burn_reconciliations": 83,
+    "historical_wallet_lp_amm_accounts": 155,
+    "outer_mesh_candidates": 81,
+    "historical_watch_subjects": 245,
+    "r028_reservoir_sides_quantified": "307/310",
+    "unresolved_native_xrp_sides": 3,
+    "pre_redemption_exact_assets": 86,
+    "r028_paper_risk_tests": 50,
+    "r026_focused_tests": 34,
+    "r029_member_hashes": "19/19",
+    "r029_offline_tests": "67/67"
+  },
+  "registry_scope": {
+    "evidence_maps": "R001-R041",
+    "incident_rounds": [
+      "R001",
+      "R002",
+      "R003"
+    ],
+    "lineage_engine_rounds": [
+      "R001",
+      "R002",
+      "R003",
+      "R004",
+      "R005",
+      "R006",
+      "R007",
+      "R008",
+      "R009"
+    ],
+    "evidence_families": [
+      "Batch roles",
+      "funding lineage",
+      "signer authority",
+      "conservation",
+      "AMM/DEX effects",
+      "LP continuity",
+      "stablecoin/multiasset",
+      "deleted Offers",
+      "source manifests",
+      "QA receipts"
+    ]
+  },
+  "claim_boundary": [
+    "historical not current",
+    "cohort scoped",
+    "no unsupported attribution",
+    "no live service claim",
+    "no deleted-Offer fill inference"
+  ],
+  "no_deletions": true
+}
