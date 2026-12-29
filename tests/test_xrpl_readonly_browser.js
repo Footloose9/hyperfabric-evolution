@@ -235,6 +235,12 @@ test("isolated DOM fixture: watch-only state renders three pinned reads and comp
     addEventListener(name, cb) { if (name === "DOMContentLoaded") ready = cb; }
   };
   const calls = [];
+  const stateAccount = {
+    result: {
+      ...account.result,
+      account_data: {...account.result.account_data, Sequence: 7, OwnerCount: 3}
+    }
+  };
   const lines = {
     result: {
       status: "success", validated: true, account: ADDR,
@@ -251,7 +257,7 @@ test("isolated DOM fixture: watch-only state renders three pinned reads and comp
     const wire = JSON.parse(options.body);
     calls.push(wire);
     const payload = wire.method === "ledger" ? recentLedger
-      : wire.method === "account_info" ? account : lines;
+      : wire.method === "account_info" ? stateAccount : lines;
     return {ok: true, json: async () => payload};
   };
   vm.runInNewContext(source, {document, fetch: fakeFetch, setTimeout, clearTimeout},
@@ -291,10 +297,16 @@ test("watch-only state provider failure is visibly unavailable and never becomes
     getElementById(id) { return items[id] || null; },
     addEventListener(name, cb) { if (name === "DOMContentLoaded") ready = cb; }
   };
+  const stateAccount = {
+    result: {
+      ...account.result,
+      account_data: {...account.result.account_data, Sequence: 7, OwnerCount: 3}
+    }
+  };
   const fakeFetch = async (_url, options) => {
     const wire = JSON.parse(options.body);
     if (wire.method === "ledger") return {ok: true, json: async () => recentLedger};
-    if (wire.method === "account_info") return {ok: true, json: async () => account};
+    if (wire.method === "account_info") return {ok: true, json: async () => stateAccount};
     return {ok: true, json: async () => ({
       result: {
         status: "success", validated: true, account: ADDR,
