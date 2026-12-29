@@ -1,0 +1,86 @@
+{
+  "schema": "hyperfabric.evernode_host_trace.r002",
+  "version": 1,
+  "status": "replay_ready_primary_object_index",
+  "parent": "docs/evernode_host_exploit_r001.json",
+  "source_trace": "https://xrpl.to/insights/evernode-host-exploit-two-waves",
+  "promotion_status": "PUBLIC_SECONDARY_TRACE_LOCATOR",
+  "candidate_objects": [
+    {
+      "role": "wave_1_host_transfer_including_evr",
+      "network": "xahau",
+      "hash": "5C4801381CF8E47F0FBAE505A66DB6ABB163E029CFFA779EB79C6287907686DB",
+      "explorer": "https://xahscan.com/tx/5C4801381CF8E47F0FBAE505A66DB6ABB163E029CFFA779EB79C6287907686DB"
+    },
+    {
+      "role": "wave_1_evr_sale",
+      "network": "xahau",
+      "hash": "FA87935FF959AB8E92FEEFEDB49E9FAF2B9EC56779D8EA59C60FA7DCB6AFE63F",
+      "explorer": "https://xahscan.com/tx/FA87935FF959AB8E92FEEFEDB49E9FAF2B9EC56779D8EA59C60FA7DCB6AFE63F"
+    },
+    {
+      "role": "wave_2_large_teleport_transfer_referenced_by_later_refund_memo",
+      "network": "xahau",
+      "hash": "565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405",
+      "explorer": "https://xahscan.com/tx/565AFE4450A2F14E3492162D8BD91DD1335F1644FDE5477DCE8D5DF060741405"
+    },
+    {
+      "role": "first_subsequent_refund_credit_request",
+      "network": "xahau",
+      "hash": "92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E",
+      "explorer": "https://xahscan.com/tx/92523F10AC7FC2F5E21EABCF0C18A14F7E425F3CD6496707B9930992F253212E"
+    },
+    {
+      "role": "second_subsequent_refund_credit_request",
+      "network": "xahau",
+      "hash": "A297393605042D3A561469D54B4F86114E7161B3CA241F754B7E6740146EA957",
+      "explorer": "https://xahscan.com/tx/A297393605042D3A561469D54B4F86114E7161B3CA241F754B7E6740146EA957"
+    },
+    {
+      "role": "third_subsequent_refund_credit_request",
+      "network": "xahau",
+      "hash": "2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49",
+      "explorer": "https://xahscan.com/tx/2D736C4440E06CA95A068D90BFB78577608A76C5DBE245ECE41AA62B33B97A49"
+    },
+    {
+      "role": "wave_2_2800_xrp_movement_at_0257_utc",
+      "network": "xrpl",
+      "hash": "48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51",
+      "explorer": "https://xrpl.to/tx/48DF0CECB32E30B0B3F79A303D46CE571EC222C0315832DBCA933EB5D3A94F51"
+    },
+    {
+      "role": "teleport_credit_transaction",
+      "network": "xrpl",
+      "hash": "1153043C3238734DD6F151B7F5628E6F2F65606DC93A0567684CDCC82AF1BBD0",
+      "explorer": "https://xrpl.to/tx/1153043C3238734DD6F151B7F5628E6F2F65606DC93A0567684CDCC82AF1BBD0"
+    }
+  ],
+  "interpretation_guard": [
+    "The linked hashes are candidate objects extracted from a secondary trace; serialized ledger fields remain pending.",
+    "Do not join Xahau and XRPL rows solely because amounts or timestamps appear adjacent.",
+    "Do not infer attacker identity from receiving funds.",
+    "Promotion requires independent retrieval of the relevant network object and deterministic amount/result/causal checks."
+  ],
+  "required_fields": [
+    "network",
+    "validated_rpc_endpoint",
+    "ledger_index",
+    "close_time",
+    "transaction_type",
+    "source_account",
+    "destination_account",
+    "delivered_amount",
+    "fees",
+    "currency",
+    "issuer",
+    "destination_tag",
+    "memos",
+    "transaction_result",
+    "metadata_effects",
+    "hook_state_effects",
+    "predecessor_successor_links",
+    "conservation_check",
+    "second_source_reproduction"
+  ],
+  "candidate_count": 8
+}

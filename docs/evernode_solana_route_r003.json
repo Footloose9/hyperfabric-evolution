@@ -1,0 +1,98 @@
+{
+  "schema": "hyperfabric.evernode_solana_route.r003",
+  "version": 1,
+  "status": "public_cross_chain_route_model",
+  "parent_documents": [
+    "docs/evernode_host_exploit_r001.json",
+    "docs/evernode_host_trace_r002.json"
+  ],
+  "qualified_wording": "The first-wave proceeds were reportedly converted on XRPL and routed through 17 NEAR Intents cross-chain swaps, resulting in approximately 411 SOL delivered on Solana.",
+  "terminology_guard": {
+    "near_intents": "cross_chain_intent_and_swap_service_layer",
+    "near_blockchain_transfer": "not_established",
+    "solana_destination_settlement": "reported"
+  },
+  "reported_route": {
+    "xahau_loss": {
+      "xah": 530000,
+      "evr": 62835
+    },
+    "xahau_to_xrpl_bridge": {
+      "asset": "XAH",
+      "amount": 849001,
+      "bridge": "XAH Teleport"
+    },
+    "xrpl_conversion": {
+      "asset_in": "XAH",
+      "asset_out": "XRP",
+      "amount_out": 32199.4
+    },
+    "near_intents": {
+      "swap_count": 17,
+      "service": "NEAR Intents"
+    },
+    "solana_settlement": {
+      "asset": "SOL",
+      "amount": 411.02,
+      "recipient_wallet_count": 4,
+      "sender": "6tckHFBpiJ8YgYN8FUskvtvTpXQZ55g5LHeo1kvELoDQ"
+    },
+    "downstream": {
+      "reported_destination_count": 23,
+      "round_trip_candidates": 5,
+      "net_after_round_trips": 410.96
+    }
+  },
+  "route_nodes": [
+    {
+      "xrpl_wallet": "rPbeDNTPh4g2UhLqKP71a9UHjhCbRJRtWq",
+      "xrp_out": 7099.99,
+      "swap_count": 6,
+      "solana_destination": "EzgjBamvnsm9BJrQT5BFRcChsCqUcZDd7cX7sdtad15L"
+    },
+    {
+      "xrpl_wallet": "rvyDE7JniqvqmAJxbidxJ2dwtyLMAGZdy",
+      "xrp_out": 6370.03,
+      "swap_count": 6,
+      "solana_destination": "ESAfXpNs5cmAndwRXM6r4FVA3Q5sdN8NkTN2642fMR54"
+    },
+    {
+      "xrpl_wallet": "rHMaAzDEkwaDjjoWHQ2aHMSxLa3yLU3k9z",
+      "xrp_out": 4560.63,
+      "swap_count": 3,
+      "solana_destination": "HBrfJy9dKGhw3JAFUyCMQJUYarbFa7xupamqba6f97RW"
+    },
+    {
+      "xrpl_wallet": "rhQHRDnuY2w24Gpfj3Cd4UZTJUxBrFayYz",
+      "xrp_out": 14168.75,
+      "swap_count": 2,
+      "solana_destination": "2MvedfmXiKJzuSn8e7FXQnn6A5jHxaEqJW1XmD5ZjwPi"
+    }
+  ],
+  "edge_types": [
+    "BridgeTransfer",
+    "AssetConversion",
+    "IntentOrder",
+    "SolverSettlement",
+    "DestinationChainTransfer",
+    "DownstreamHop",
+    "RoundTripCandidate",
+    "EvidenceGap"
+  ],
+  "evidence_gaps": [
+    "NEAR Intents order IDs or solver receipts",
+    "exact XRP payment-to-order mapping",
+    "exact Solana transaction signatures for all 17 settlements",
+    "bridge or solver route selected for each order",
+    "fees, spread, and delivered SOL per order",
+    "whether a NEAR-chain account or contract was used as an intermediate settlement layer",
+    "service records needed to distinguish automated routing from deliberate obfuscation"
+  ],
+  "sources": [
+    "https://xrpl.to/insights/evernode-host-exploit-two-waves",
+    "https://stalkchain.com/news/evernode-xahau-host-exploit-2049-accounts-drained",
+    "https://intents.near.org/use-cases/cross-chain-swaps",
+    "https://intents.near.org/use-cases/bridging",
+    "https://www.near.org/intents"
+  ]
+}
