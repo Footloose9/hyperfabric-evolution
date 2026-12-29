@@ -171,7 +171,19 @@
       source: ENDPOINT, provider_reports_validated: true
     });
   }
-  async function request(method, args, fetcher) {
+  async function sha256Text(text) {
+    if (typeof TextEncoder !== "function" ||
+        !root.crypto || !root.crypto.subtle ||
+        typeof root.crypto.subtle.digest !== "function") {
+      refuse("Web Crypto is unavailable; observation receipt cannot be established.");
+    }
+    const bytes = new TextEncoder().encode(text);
+    const digest = await root.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map(function (value) {
+      return value.toString(16).padStart(2, "0");
+    }).join("").toUpperCase();
+  }
+  async function requestWithReceipt(method, args, fetcher) {
     if (method !== "ledger" && method !== "account_info" && method !== "account_lines") {
       refuse("This public view supports read-only ledger, account_info and account_lines only.");
     }
@@ -187,13 +199,51 @@
         body: JSON.stringify({method: method, params: [args]}),
         signal: controller ? controller.signal : undefined
       });
-      if (!response || response.ok !== true || typeof response.json !== "function") {
+      if (!response || response.ok !== true ||
+          (typeof response.text !== "function" && typeof response.json !== "function")) {
         refuse("The public XRPL provider did not return HTTP success.");
       }
-      return await response.json();
+      var raw, payload;
+      if (typeof response.text === "function") {
+        raw = await response.text();
+        try {
+          payload = JSON.parse(raw);
+        } catch (error) {
+          refuse("Malformed JSON-RPC response. Observation unavailable.");
+        }
+      } else {
+        // Compatibility path for deterministic test doubles; real Fetch Responses
+        // use text() so the receipt hashes the provider's raw response bytes.
+        payload = await response.json();
+        raw = JSON.stringify(payload);
+      }
+      if (typeof raw !== "string") {
+        refuse("Provider response bytes are unavailable. Observation receipt cannot be established.");
+      }
+      return Object.freeze({
+        method: method,
+        captured_at_utc: new Date().toISOString(),
+        raw_response_sha256: await sha256Text(raw),
+        payload: payload
+      });
     } finally {
       if (timeout !== null) { clearTimeout(timeout); }
     }
+  }
+  async function request(method, args, fetcher) {
+    return (await requestWithReceipt(method, args, fetcher)).payload;
+  }
+  function observationReceipt(call, observation, pagination) {
+    return Object.freeze({
+      source: ENDPOINT,
+      source_method: call.method,
+      captured_at_utc: call.captured_at_utc,
+      raw_response_sha256: call.raw_response_sha256,
+      ledger_index: observation.ledger_index,
+      ledger_hash: observation.ledger_hash,
+      pagination: pagination,
+      provider_reports_validated: true
+    });
   }
   function requireRecentLedger(ledger) {
     // Device time is a bounded freshness heuristic, not cryptographic proof.
@@ -207,39 +257,50 @@
     return ledger;
   }
   async function readLedger(fetcher) {
-    return requireRecentLedger(parseLedger(await request("ledger", {
+    var call = await requestWithReceipt("ledger", {
       ledger_index: "validated", transactions: false, expand: false
-    }, fetcher)));
+    }, fetcher);
+    var ledger = requireRecentLedger(parseLedger(call.payload));
+    return Object.freeze(Object.assign({}, ledger, {
+      observation_receipt: observationReceipt(call, ledger, "NOT_APPLICABLE")
+    }));
   }
   async function readAccount(address, fetcher) {
     checkAddressShape(address);
     // Account observation is pinned to one provider-reported validated ledger.
     var ledger = await readLedger(fetcher);
-    var account = parseAccount(await request("account_info", {
+    var call = await requestWithReceipt("account_info", {
       account: address, ledger_hash: ledger.ledger_hash
-    }, fetcher), address);
+    }, fetcher);
+    var account = parseAccount(call.payload, address);
     if (account.ledger_index !== ledger.ledger_index ||
         account.ledger_hash !== ledger.ledger_hash) {
       refuse("Account response disagrees with the pinned validated ledger.");
     }
     return Object.freeze(Object.assign({}, account, {
       ledger_close_time_utc: ledger.ledger_close_time_utc,
-      pinned_to_observed_ledger: true
+      pinned_to_observed_ledger: true,
+      observation_receipts: Object.freeze([
+        ledger.observation_receipt,
+        observationReceipt(call, account, "NOT_APPLICABLE")
+      ])
     }));
   }
   async function readAccountState(address, fetcher) {
     checkAddressShape(address);
     // The complete watch-only state is pinned to one provider-reported validated ledger.
     var ledger = await readLedger(fetcher);
-    var account = parseAccount(await request("account_info", {
+    var accountCall = await requestWithReceipt("account_info", {
       account: address, ledger_hash: ledger.ledger_hash
-    }, fetcher), address);
+    }, fetcher);
+    var account = parseAccount(accountCall.payload, address);
     if (account.sequence === null || account.owner_count === null) {
       refuse("Provider omitted required account state fields.");
     }
-    var lines = parseAccountLines(await request("account_lines", {
+    var linesCall = await requestWithReceipt("account_lines", {
       account: address, ledger_hash: ledger.ledger_hash, limit: MAX_ACCOUNT_LINES
-    }, fetcher), address);
+    }, fetcher);
+    var lines = parseAccountLines(linesCall.payload, address);
     for (var observation of [account, lines]) {
       if (observation.ledger_index !== ledger.ledger_index ||
           observation.ledger_hash !== ledger.ledger_hash) {
@@ -252,6 +313,11 @@
       trust_line_count: lines.trust_line_count,
       trust_line_page_complete: lines.page_complete,
       pinned_to_observed_ledger: true,
+      observation_receipts: Object.freeze([
+        ledger.observation_receipt,
+        observationReceipt(accountCall, account, "NOT_APPLICABLE"),
+        observationReceipt(linesCall, lines, "COMPLETE")
+      ]),
       state_scope: "Provider-reported account_info and complete account_lines at one validated ledger."
     }));
   }
@@ -260,7 +326,8 @@
     parseLedger: parseLedger, parseAccount: parseAccount,
     parseAccountLines: parseAccountLines,
     readLedger: readLedger, readAccount: readAccount,
-    readAccountState: readAccountState, request: request
+    readAccountState: readAccountState, request: request,
+    requestWithReceipt: requestWithReceipt
   });
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   root.HyperfabricXRPLReadOnly = api;
