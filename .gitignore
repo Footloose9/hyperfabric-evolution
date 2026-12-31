@@ -56,6 +56,9 @@
 !.github/PULL_REQUEST_TEMPLATE.md
 !.github/workflows/
 !.github/workflows/tests.yml
+!.github/workflows/actions.lock
+!.github/workflows/portfolio-governance-gate.yml
+!.github/workflows/workflow-lockfile-onboarding.yml
 !hyperfabric_public/
 !hyperfabric_public/__init__.py
 !hyperfabric_public/identity.py

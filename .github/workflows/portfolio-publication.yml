@@ -133,12 +133,12 @@ jobs:
           fi
           python3 -m tools.rara_publication "$scoped"
           python3 -m tools.upstream_publication "$scoped"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always() && steps.replay.outputs.completed != 'true'
         with:
           name: native-engineering-receipts
           path: ${{ runner.temp }}/native-projection
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
           name: native-execution-binding
